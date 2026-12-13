@@ -688,10 +688,23 @@ function mapGuide(root,c,facility=false){
 function directorySights(root,c){detailIntro(root,c);detailPhoto(root,c);detailTravel(root,c);detailBear(root,c);window.CASTLE_HISTORY_LIBRARY?.mountRelated?.(root,c,'castle');const other=el('section',null,'detail-priority-card detail-other');other.append(el('h3','その他の情報'));root.append(other);root=other;eagerMissingReference(root,c,'overview','追加資料・情報の確認');visitFold(root,'行き方・公開範囲・見学の詳細',body=>visitGuideCard(body,c));visitFold(root,'案内図・地図',body=>mapGuide(body,c));visitFold(root,'写真・歴史・見どころ',body=>{editorialLead(body,c,null);storyCard(body,c);sightPanel(body,c);editorialDiagram(body,c);});const box=el('details',null,'guide-source-fold'),target=el('div');box.append(el('summary','昔と今の画像・関連資料（保存済み・オンライン）'),target);box.addEventListener('toggle',()=>{if(box.open){target.replaceChildren();window.CASTLE_WIKI_LIVE?.mount(target,c,'photos')}else{window.CASTLE_WIKI_LIVE?.stop(target);target.replaceChildren()}});root.append(box);}
 const renderers={overview,intermediate,advanced,traffic,museum,hist,sights,mapguide:(root,c)=>mapGuide(root,c)};
 const guideStates=new WeakMap();
-const guideTabs=[['overview','初心者'],['traffic','中級者'],['hist','上級者'],['record','記録']];
-const guideTabNotes={overview:'概要',traffic:'見学・地図',hist:'歴史・史料',record:'訪問記録'};
+const guideTabs=[['overview','概要'],['traffic','見学'],['hist','歴史'],['record','記録']];
+const guideTabNotes={overview:'基本情報・写真',traffic:'交通・見学・地図・資料館',hist:'沿革・人物・史料',record:'訪問記録'};
 const guideGroups={overview:[['overview','概要']],traffic:[['traffic','交通・見学'],['mapguide','城郭図・地図'],['sights','遺構・見どころ'],['museum','資料館']],hist:[['hist','歴史・年表'],['advanced','人物・時代背景'],['photos','写真・史料']],record:[['record','記録']]};
 const guideLanding=key=>key;
+// Reading preference changes only the initial expansion of supplementary explanations.
+function guideReadingHelp(root){
+ const outer=el('details',null,'guide-source-fold guide-reading-help');
+ outer.append(el('summary','用語・史料の読み方'));
+ const level=window.CASTLE_EXPERIENCE?.level?.()||'beginner';
+ const entries=[
+ ['beginner','基本用語','曲輪（くるわ）は城内の区画、堀は敵の侵入を妨げるための溝、土塁は土を盛った防御施設、縄張りは城の区画・防御施設の配置です。'],
+ ['intermediate','歴史・見学の補足','築城・改修・廃城の時期と城主の交代を分けて読むと、遺構の役割や時代ごとの城の変化を理解しやすくなります。現存する遺構と復元された施設は区別してください。'],
+ ['advanced','史料・研究の補足','発掘調査報告書、同時代史料、自治体・博物館の解説を区別し、記載年代や出典、解釈の違いを照合してください。未確認の事項は確定した史実と区別します。']
+ ];
+ for(const [id,title,body] of entries){const d=el('details',null,'guide-reading-note');d.open=id===level;d.append(el('summary',title),el('p',body));outer.append(d);}
+ root.append(outer);
+}
 const guideGroup=key=>Object.keys(guideGroups).find(group=>guideGroups[group].some(([k])=>k===key));
 function stopGuideWiki(state){for(const host of state.panel?.querySelectorAll?.('.ed-photo-host')||[])window.CASTLE_WIKI_LIVE?.stopPreview?.(host);if(state.wikiRoot)window.CASTLE_WIKI_LIVE?.stop?.(state.wikiRoot);state.wikiRoot=null;}
 
@@ -751,7 +764,7 @@ function mount(c,extra=false,keepTab=false){
   dlg.addEventListener('close',()=>{stopGuideWiki(state);stopStorySpeech();});
  }
  const {nav,subnav,scroll,common,panel,groups,record,calendar,uid}=state;
- const preserve=!!keepTab&&state.castleId===String(c.id),prior=preserve?state.active:(window.CASTLE_EXPERIENCE?.tab?.()||'overview'),priorScroll=preserve?scroll.scrollTop:0;
+ const preserve=!!keepTab&&state.castleId===String(c.id),prior=preserve?state.active:'overview',priorScroll=preserve?scroll.scrollTop:0;
  if(!preserve)state.positions.clear();
  state.castleId=String(c.id);
  if(!preserve)window.CASTLE_VISIT_LIVE?.checkBear?.(c);
@@ -775,6 +788,7 @@ function mount(c,extra=false,keepTab=false){
    const errors=[];
    const rendered=detailTask(errors,'詳細タブ',()=>renderers[key](panel,c,select));
    if(!rendered){panel.replaceChildren();panel.append(el('h3',c.name,'guide-section-heading'));detailTask(errors,'地図へのリンク',()=>routeLinks(panel,c));}
+   if(key==='overview'||key==='hist')detailTask(errors,'読み方の補足',()=>guideReadingHelp(panel));
    if(['overview','hist','traffic','museum','sights'].includes(key)&&missingReferenceModes(c,key).length)detailTask(errors,'不足情報の補完',()=>eagerMissingReference(panel,c,key));
    if(['hist','traffic','museum'].includes(key))detailTask(errors,'追加資料',()=>optionalWiki(state,c,key));
    if(key==='hist')detailTask(errors,'関連動画',()=>window.CASTLE_HISTORY_LIBRARY?.mountRelated?.(panel,c,'castle'));
@@ -786,7 +800,7 @@ function mount(c,extra=false,keepTab=false){
   if(!restore)window.CASTLE_VISUAL?.motion(panel,'panel');
  };
  state.select=select;nav.replaceChildren();
- for(const [key,label] of guideTabs){const b=button('',()=>select(guideLanding(key)));b.append(el('strong',label),el('small',guideTabNotes[key]));b.setAttribute('aria-label',label+'・'+guideTabNotes[key]);b.dataset.tab=key;b.id=uid+'-tab-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);b.addEventListener('keydown',e=>{const i=guideTabs.findIndex(t=>t[0]===key);let index;if(e.key==='ArrowRight'||e.key==='ArrowDown')index=(i+1)%guideTabs.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')index=(i+guideTabs.length-1)%guideTabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=guideTabs.length-1;else return;e.preventDefault();select(guideLanding(guideTabs[index][0]));nav.querySelectorAll('button')[index].focus({preventScroll:true});});nav.append(b);}
+ for(const [key,label] of guideTabs){const b=button('',()=>select(guideLanding(key)));b.append(el('strong',label));b.setAttribute('aria-label',label+'・'+guideTabNotes[key]);b.dataset.tab=key;b.id=uid+'-tab-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);b.addEventListener('keydown',e=>{const i=guideTabs.findIndex(t=>t[0]===key);let index;if(e.key==='ArrowRight'||e.key==='ArrowDown')index=(i+1)%guideTabs.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')index=(i+guideTabs.length-1)%guideTabs.length;else if(e.key==='Home')index=0;else if(e.key==='End')index=guideTabs.length-1;else return;e.preventDefault();select(guideLanding(guideTabs[index][0]));nav.querySelectorAll('button')[index].focus({preventScroll:true});});nav.append(b);}
  select(prior,{restore:priorScroll});
 }
 function selectTab(key,extra=false){const dlg=$(extra?'premium-castle-detail':'detail');guideStates.get(dlg)?.select?.(key);}

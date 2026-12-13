@@ -226,3 +226,62 @@ dialog :is(.dialog-title,.museum-header)>button,dialog .dialog-title button[data
 
 /* Visit state stays visible in the title even when changing detail tabs. */
 .visit-header-actions{display:flex;flex:none;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:55%}.visit-header-actions button{font-size:12px;min-height:44px;padding:6px 9px;white-space:nowrap}.visit-header-actions button[aria-pressed=true],#full-visit[aria-pressed=true],.museum-list-actions button[aria-pressed=true]{color:var(--accent);background:var(--u-tint);border-color:var(--accent);font-weight:750}.visit-header-actions button:first-child{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}.visit-header-actions button:first-child[aria-pressed=true]{background:var(--u-tint);color:var(--accent)}#full-visit{min-height:44px;white-space:nowrap}@media(max-width:360px){.visit-header-actions{max-width:48%;gap:3px}.visit-header-actions button{padding:5px;font-size:11px}#full-visit{font-size:12px;padding-inline:5px}}
+
+/* Compact detail navigation: information categories are independent of experience. */
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;
+ padding:calc(env(safe-area-inset-top) + 5px) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));border-top:0;
+}
+#detail.guide-ready.detail-fullscreen>.dialog-title>div:first-child{display:contents}
+#detail.guide-ready.detail-fullscreen>.dialog-title #detail-group{grid-column:1/-1;font-size:11px;font-weight:550;letter-spacing:0;line-height:1.4;overflow-wrap:anywhere}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title h2{
+ font-size:clamp(19px,5.4vw,26px);font-weight:700;line-height:1.2;letter-spacing:0;margin:0;min-width:0;overflow-wrap:anywhere;
+}
+:is(#detail,#premium-castle-detail,#directory-castle-detail,#museum-detail) .dialog-title>.visit-header-actions{
+ display:flex;align-items:center;flex:none;flex-wrap:nowrap;max-width:none;min-width:0;gap:4px;justify-content:flex-end;
+}
+:is(#detail,#premium-castle-detail,#directory-castle-detail,#museum-detail) .dialog-title>.visit-header-actions button{
+ min-height:44px;padding:4px 7px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;border-radius:9px;
+}
+:is(#detail,#premium-castle-detail,#directory-castle-detail,#museum-detail) .dialog-title>.visit-header-actions button:last-child{
+ min-width:44px;width:44px;min-height:44px;font-size:0;position:relative;flex:none;padding:0;background:var(--u-subtle);color:var(--text);border:0;border-radius:50%;
+}
+:is(#detail,#premium-castle-detail,#directory-castle-detail,#museum-detail) .dialog-title>.visit-header-actions button:last-child::after{
+ content:'×';font-size:24px;font-weight:500;line-height:1;position:absolute;inset:0;display:grid;place-items:center;
+}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple{gap:3px;padding:3px max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left))}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple button{
+ min-height:44px;padding:3px 2px;background:transparent;border:1px solid transparent;border-radius:8px;line-height:1.2;
+}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple button[aria-selected=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple strong{font-size:14px;font-weight:650;line-height:1.2}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav:not([hidden]){
+ display:flex;flex-wrap:nowrap;gap:3px;padding:3px max(10px,env(safe-area-inset-right)) 3px max(10px,env(safe-area-inset-left));
+}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{
+ flex:1 1 0;min-width:0;min-height:44px;padding:3px 2px;font-size:12px;font-weight:550;border:1px solid transparent;border-radius:8px;background:transparent;line-height:1.25;white-space:normal;overflow-wrap:anywhere;
+}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button[aria-pressed=true]{background:var(--u-tint);color:var(--accent);border-color:var(--accent);font-weight:650;box-shadow:none}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{padding:10px max(12px,calc((100vw - 1000px)/2)) calc(20px + env(safe-area-inset-bottom))}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel h3:not(.guide-section-heading),:is(#detail,#premium-castle-detail).guide-ready .guide-panel .guide-section-heading{
+ font-size:17px;font-weight:700;line-height:1.4;letter-spacing:0;border-left:0;padding-left:0;margin:0 0 8px;
+}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel h4{font-size:15px;font-weight:650}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel p{font-size:15px;line-height:1.7;margin:4px 0 8px}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .detail-note,:is(#detail,#premium-castle-detail).guide-ready .guide-panel .guide-note{font-size:12px;line-height:1.6}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .detail-priority-card{padding:10px;margin-bottom:9px;border-radius:11px}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel :is(.guide-source-fold,.guide-legacy){margin:6px 0;padding:0 10px;border-radius:9px}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel :is(.guide-source-fold,.guide-legacy)>summary{padding:8px 0;min-height:44px;font-size:13px;font-weight:600}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel :is(.guide-sources,.wiki-links){gap:2px;margin:4px 0}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel :is(.guide-sources,.guide-auto-reference) a{font-size:13px;font-weight:500;line-height:1.5;margin:0;padding:8px 0;min-height:44px}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .guide-reading-note{margin:2px 0;padding:0 6px}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .guide-reading-note>summary{min-height:44px;font-weight:600;font-size:13px;padding:9px 0}
+@media(max-width:360px){
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{font-size:11px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title h2{font-size:19px}
+}
+@media(max-width:320px){
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title{grid-template-columns:minmax(0,1fr) auto;gap:3px 5px;padding-inline:8px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title h2{font-size:18px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{padding-inline:9px}
+}
