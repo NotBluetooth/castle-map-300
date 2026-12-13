@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
-const makeStore=(code)=>new Function('validate','valid','check','digest',code.slice(code.indexOf('function store(adapter'),code.indexOf('async function idbAdapter('))+';return store')((m)=>m,async(blob,p)=>!!blob&&blob.size===p.bytes&&blob.hash===p.sha256,check,()=>{});
+const makeStore=(code)=>new Function('validate','valid','check','digest',code.slice(code.indexOf('function mapIO('),code.indexOf('async function idbAdapter('))+';return store')((m)=>m,async(blob,p)=>!!blob&&blob.size===p.bytes&&blob.hash===p.sha256,check,()=>{});
 async function test(mapCode,wikiCode){
  const store=makeStore(mapCode),packs=Array.from({length:9},(_,i)=>({id:'p'+i,sha256:'h'+i,bytes:8})),manifest={datasetVersion:'test',packs};
  let active=null,commits=0,concurrent=0,peak=0,calls=0;const blobs=new Map();
@@ -22,3 +22,19 @@ async function test(mapCode,wikiCode){
  return {mapParallel:peak,resumeMissing:1,rateLimitRetries:2,historyBatches:3};
 }
 test(fs.readFileSync(__dirname+'/shared-map.js','utf8'),fs.readFileSync(__dirname+'/wiki-live.js','utf8')).then(r=>console.log('PASS bulk download',r),e=>{console.error(e);process.exitCode=1;});
+
+async function extraTests(wiki,map){
+ const extract=(source,from,to,ret,args=[],vals=[])=>new Function(...args,source.slice(source.indexOf(from),source.indexOf(to))+';return '+ret)(...vals);
+ const idle=extract(wiki,'function idlePrep(','async function runTravelInfoSteps(','idlePrep',['AbortController','setTimeout','clearTimeout'],[AbortController,setTimeout,clearTimeout]);
+ let child,stopped=false;const ctl=new AbortController();
+ try{await idle(s=>{child=s;return new Promise(()=>{})},ctl.signal,()=>{},15)}catch(e){stopped=/応答が途絶/.test(e.message);}
+ if(!stopped||!child.aborted||ctl.signal.aborted)throw Error('isolated idle watchdog failed');
+ const order=extract(wiki,'function resumePhotoOrder(','function travelPrepCounts(','resumePhotoOrder');
+ const rows=order(['old','new','saved'],x=>x,x=>x==='saved',{old:10});if(rows.join(',')!=='saved,new,old')throw Error('fair resume order failed');
+ const io=extract(map,'function mapIO(','function store(adapter','mapIO',['setTimeout','clearTimeout'],[setTimeout,clearTimeout]);
+ let late=false;try{await io(new Promise(()=>{}),15,()=>{late=true})}catch(e){if(!late||!/保存領域/.test(e.message))throw e;}
+ if(!late)throw Error('map I/O timeout failed');
+ return {idle:true,rotation:true,storage:true};
+}
+
+extraTests(fs.readFileSync(__dirname+'/wiki-live.js','utf8'),fs.readFileSync(__dirname+'/shared-map.js','utf8')).then(r=>console.log('PASS',r),e=>{console.error(e);process.exitCode=1});

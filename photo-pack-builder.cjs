@@ -49,10 +49,10 @@ async function gatherGallery(c,rows,signal){
  return true;
 }
 (async()=>{
- const now=Date.now(),queue=ordered(targets.filter(c=>!covered.has(api.photoIdentity(c))&&due(state.checked,api.photoIdentity(c),now,86400000)),state.checked).slice(0,maxSites);
+ const now=Date.now();state.quickAttempts=state.quickAttempts||{};const queue=ordered(targets.filter(c=>!covered.has(api.photoIdentity(c))&&due(state.checked,api.photoIdentity(c),now,86400000)),state.quickAttempts).slice(0,maxSites);
  console.log('Pack coverage',covered.size,'of',targets.length,'; selected',queue.length);
  for(let i=0;i<queue.length&&!blocked&&requests<Math.floor(REQUEST_LIMIT*.78)&&total<MAX_TOTAL;i+=20){
-  const batch=queue.slice(i,i+20),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),180000);
+  const batch=queue.slice(i,i+20),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),180000);for(const c of batch)state.quickAttempts[api.photoIdentity(c)]=Date.now();saveIndex();
   try{const r=await api.quickRepresentativeBatch(batch,ctrl.signal,(c,f,kind)=>add(c,f,kind,ctrl.signal),s=>console.log(s));if(!ctrl.signal.aborted&&!blocked&&!r.warnings.length)for(const c of batch)state.checked[api.photoIdentity(c)]=Date.now();if(r.warnings.length)console.log('Warnings',r.warnings.slice(0,4));processed+=batch.length;}
   catch(e){console.log('Batch incomplete:',String(e?.message||e));if(api.photoRateLimited(e)){blocked=true;publisherPauseUntil=Math.max(publisherPauseUntil,Date.now()+1800000);}else if(/budget/i.test(String(e)))blocked=true;}finally{clearTimeout(timer);ctrl.abort();flush();}
  }
@@ -62,7 +62,7 @@ async function gatherGallery(c,rows,signal){
   catch(e){console.log('Alternate',c.name,String(e?.message||e).slice(0,100));if(api.photoRateLimited(e)){blocked=true;publisherPauseUntil=Math.max(publisherPauseUntil,Date.now()+1800000);}else if(/budget/i.test(String(e)))blocked=true;}
   finally{clearTimeout(timer);ctrl.abort();flush();}
  }
- const galleries=ordered(targets.filter(c=>covered.has(api.photoIdentity(c))&&due(state.galleryChecked,api.photoIdentity(c),now,30*86400000)),state.galleryChecked).slice(0,12);
+ const galleries=ordered(targets.filter(c=>covered.has(api.photoIdentity(c))&&due(state.galleryChecked,api.photoIdentity(c),now,30*86400000)),state.galleryChecked).slice(0,covered.size<targets.length/2?2:12);
  const records=recordsFor(new Set(galleries.map(api.photoIdentity)));let galleryProcessed=0;
  for(const c of galleries){if(blocked||requests>=Math.floor(REQUEST_LIMIT*.98)||total>=MAX_TOTAL)break;const id=api.photoIdentity(c),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
   try{const ok=await gatherGallery(c,records.get(id)||[],ctrl.signal);if(ok&&!ctrl.signal.aborted&&!blocked){state.galleryChecked[id]=Date.now();galleryProcessed++;}}

@@ -11,9 +11,9 @@ function prepare(meta,packApi,lib){
  for(let i=0;i<m.packs.length;i++)check(m.packs[i].file==='map-japan-compact-20261206-'+String(i).padStart(3,'0')+'.bin'&&m.packs[i].bounds.every((v,j)=>v===bounds[j]),'全国地図の分割情報が不正です');
  return m
 }
-async function fetchPart(p,{fetcher=fetch,base=location.href,signal,timeout=90000}={}){
+async function fetchPart(p,{fetcher=fetch,base=location.href,signal,timeout=90000,onBytes=()=>{}}={}){
  const ctl=new AbortController(),cancel=()=>ctl.abort(),timer=setTimeout(cancel,timeout);if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});try{
- const url=new URL(p.file,base);check(url.protocol==='https:'&&url.origin===new URL(base).origin,'地図配布URLが不正です');
+ onBytes(0);const url=new URL(p.file,base);check(url.protocol==='https:'&&url.origin===new URL(base).origin,'地図配布URLが不正です');
  // Protocol 1 worker explicitly permits this URL only for user-initiated acquisition.
  url.searchParams.set('offline-install',RELEASE);
  const r=await fetcher(url.href,{signal:ctl.signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
@@ -22,7 +22,7 @@ async function fetchPart(p,{fetcher=fetch,base=location.href,signal,timeout=9000
  // Fetch body. GitHub Pages sends gzip (including incompressible chunks).
  // The bounded decoded-byte count and SHA-256 are authoritative.
  const rd=r.body.getReader(),parts=[];let received=0;
- try{for(;;){const x=await rd.read();if(x.done)break;received+=x.value.byteLength;check(received<=p.bytes,'展開後の地図データ容量超過：'+p.id);parts.push(x.value)}}
+ try{for(;;){const x=await rd.read();if(x.done)break;received+=x.value.byteLength;check(received<=p.bytes,'展開後の地図データ容量超過：'+p.id);parts.push(x.value);onBytes(received)}}
  finally{try{await rd.cancel()}catch{}}
  check(received===p.bytes,'地図データ容量不一致：'+p.id+'（受信 '+received+' / 必要 '+p.bytes+' バイト）');
  return new Blob(parts,{type:'application/octet-stream'})
@@ -39,7 +39,7 @@ async function retryMapPart(p,options,stop=()=>{},wait=(ms,s)=>new Promise((reso
 async function install(meta,{adapter,packApi,lib,Archive,estimate,signal,onProgress=()=>{},allowed=()=>true,fetcher,base}){
  const m=prepare(meta,packApi,lib),total=m.archive.bytes;
  const stop=()=>check(!signal?.aborted&&allowed(),'通信を中止しました。再度ボタンを押すと再開できます');
- let reused=0;
+ let reused=0,committed=0,lastPaint=0;const inFlight=new Map();const emit=(force=false)=>{const now=Date.now();if(!force&&now-lastPaint<250)return;lastPaint=now;const incoming=[...inFlight.values()].reduce((n,v)=>n+v,0);onProgress({phase:'download',loaded:Math.min(total,reused+committed),received:Math.min(total,reused+committed+incoming),total})};
  // Validate the complete stored archive before atomically replacing the active pointer.
  const facade={...adapter,activate:async(old,next)=>{
   stop();const blob=lib.virtualBlob(next,adapter,packApi);
@@ -49,8 +49,8 @@ async function install(meta,{adapter,packApi,lib,Archive,estimate,signal,onProgr
  stop();onProgress({phase:'check',loaded:0,total});
  const result=await packApi.store(facade,{estimate}).install(m,{signal,parallel:3,
  onInspect:v=>{stop();reused=v.reusedBytes;onProgress({phase:'check',loaded:reused,total})},
- load:async p=>{stop();const b=await retryMapPart(p,{signal,fetcher,base},stop);stop();return b},
- onProgress:v=>onProgress({phase:'download',loaded:Math.min(total,reused+v.downloaded),total}),
+ load:async p=>{stop();const b=await retryMapPart(p,{signal,fetcher,base,onBytes:n=>{inFlight.set(p.id,n);emit();}},stop);stop();return b},
+ onProgress:v=>{inFlight.delete(v.id);committed=v.downloaded;emit(true)},
  onVerify:v=>onProgress({phase:'verify',loaded:v.bytes,total})});
  onProgress({phase:'complete',loaded:total,total});
  return result
@@ -177,26 +177,29 @@ async function digest(blob){
 async function valid(blob,p,hash){
  return !!blob&&blob.size===p.bytes&&await hash(blob)===p.sha256
 }
+function mapIO(promise,ms=25000,onTimeout=()=>{}){
+ return new Promise((resolve,reject)=>{let finished=false;const timer=setTimeout(()=>{if(finished)return;finished=true;try{onTimeout()}catch{}reject(Error('地図の保存領域が応答しません。保存済み分を保持しました'));},ms);Promise.resolve(promise).then(v=>{if(finished)return;finished=true;clearTimeout(timer);resolve(v)},e=>{if(finished)return;finished=true;clearTimeout(timer);reject(e)});});
+}
 function store(adapter,{hash=digest,estimate=async()=>null}={}){
  let busy=false;
  async function install(manifest,{load,signal,parallel=1,onProgress=()=>{},onInspect=()=>{},onVerify=()=>{}}={}){
   check(!busy,'install already running');check(typeof load==='function','missing explicit loader');busy=true;
   const stop=()=>check(!signal?.aborted,'installation cancelled');
   try{
-   const m=validate(manifest),previous=await adapter.getActive(),unique=new Map(),missing=[];
+   const m=validate(manifest),previous=await mapIO(adapter.getActive()),unique=new Map(),missing=[];
    for(const p of m.packs){const old=unique.get(p.sha256);check(!old||old.bytes===p.bytes,'conflicting content length');if(!old)unique.set(p.sha256,p)}
-   let pendingBytes=0,reusedBytes=0,inspected=0;for(const p of unique.values()){stop();if(!await valid(await adapter.getBlob(p.sha256),p,hash)){missing.push(p);pendingBytes+=p.bytes}else reusedBytes+=p.bytes;onInspect({inspected:++inspected,total:unique.size,reusedBytes,pendingBytes})}
+   let pendingBytes=0,reusedBytes=0,inspected=0;for(const p of unique.values()){stop();if(!await mapIO(valid(await mapIO(adapter.getBlob(p.sha256)),p,hash))){missing.push(p);pendingBytes+=p.bytes}else reusedBytes+=p.bytes;onInspect({inspected:++inspected,total:unique.size,reusedBytes,pendingBytes})}
    check(Number.isSafeInteger(pendingBytes),'size overflow');
-   const e=await estimate();if(e&&Number.isFinite(e.quota)&&Number.isFinite(e.usage))check(pendingBytes<=Math.max(0,e.quota-e.usage),'insufficient storage');
+   const e=await mapIO(Promise.resolve().then(estimate),10000).catch(()=>null);if(e&&Number.isFinite(e.quota)&&Number.isFinite(e.usage))check(pendingBytes<=Math.max(0,e.quota-e.usage),'insufficient storage');
    let downloaded=0,cursor=0,failure=null;
    const worker=async()=>{while(!failure&&cursor<missing.length){const p=missing[cursor++];try{
     stop();const blob=await load(p,signal);stop();check(await valid(blob,p,hash),'pack hash or length mismatch: '+p.id);
-    await adapter.putBlob(p.sha256,blob);stop();downloaded+=p.bytes;onProgress({downloaded,total:pendingBytes,id:p.id});
+    await mapIO(adapter.putBlob(p.sha256,blob),30000);stop();downloaded+=p.bytes;onProgress({downloaded,total:pendingBytes,id:p.id});
    }catch(e){failure=failure||e;}}};
    await Promise.all(Array.from({length:Math.min(missing.length,Math.max(1,Math.min(4,Math.floor(parallel)||1)))},worker));if(failure)throw failure;
    // Keep old active manifest on cancellation, quota failure or corrupt data.
-   let verifiedBytes=0;for(const p of unique.values()){stop();check(await valid(await adapter.getBlob(p.sha256),p,hash),'stored pack failed verification: '+p.id);verifiedBytes+=p.bytes;onVerify({bytes:verifiedBytes,id:p.id})}
-   stop();check(await adapter.activate(previous,m),'active dataset changed during installation');
+   let verifiedBytes=0;for(const p of unique.values()){stop();check(await mapIO(valid(await mapIO(adapter.getBlob(p.sha256)),p,hash)),'stored pack failed verification: '+p.id);verifiedBytes+=p.bytes;onVerify({bytes:verifiedBytes,id:p.id})}
+   stop();check(await mapIO(adapter.activate(previous,m),30000),'active dataset changed during installation');
    return {datasetVersion:m.datasetVersion,downloaded,reused:unique.size-missing.length,packs:m.packs.length};
   }finally{busy=false}
  }
@@ -215,8 +218,8 @@ function store(adapter,{hash=digest,estimate=async()=>null}={}){
  return {install,audit,open};
 }
 async function idbAdapter(name='offline-map-packs-v1'){
- const db=await new Promise((ok,bad)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('blobs');r.result.createObjectStore('control')};r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error);r.onblocked=()=>bad(Error('database upgrade blocked'))});
- function tx(table,mode,fn){return new Promise((ok,bad)=>{const t=db.transaction(table,mode),r=fn(t.objectStore(table));t.oncomplete=()=>ok(r?.result);t.onabort=t.onerror=()=>bad(t.error||Error('storage transaction failed'))})}
+ let expired=false;const db=await mapIO(new Promise((ok,bad)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{if(expired){r.transaction.abort();return;}r.result.createObjectStore('blobs');r.result.createObjectStore('control')};r.onsuccess=()=>{if(expired)r.result.close();else ok(r.result)};r.onerror=()=>bad(r.error);r.onblocked=()=>bad(Error('database upgrade blocked'))}),20000,()=>{expired=true;});
+ function tx(table,mode,fn){let t;return mapIO(new Promise((ok,bad)=>{t=db.transaction(table,mode);const r=fn(t.objectStore(table));t.oncomplete=()=>ok(r?.result);t.onabort=t.onerror=()=>bad(t.error||Error('storage transaction failed'))}),20000,()=>t?.abort())}
  return {
   getActive:()=>tx('control','readonly',s=>s.get('active')).then(v=>v||null),
   getBlob:k=>tx('blobs','readonly',s=>s.get(k)),
@@ -236,7 +239,7 @@ async function idbAdapter(name='offline-map-packs-v1'){
   close:()=>db.close()
  }
 }
-const api={validate,store,idbAdapter,digest};
+const api={validate,store,idbAdapter,digest,mapIO};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.OFFLINE_MAP_PACKS=api;
 
@@ -551,11 +554,11 @@ function mountAtlasControls(panel,h,importBusy){
   let adapter;try{
    adapter=await adapterFor(COMMON_DB,{canCompress:false});const prev=await adapter.getActive(),target=compact.prepare(meta,packApi,lib);
    if(prev&&prev.datasetVersion!==target.datasetVersion)throw Error('別の全国地図が保存済みです。上書きせず既存地図を使用してください。');
-   try{await navigator.storage?.persist?.()}catch{}
-   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB');batch?.onProgress?.(msg.textContent,p)}});
-   await refresh();if(!records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/')))throw Error('保存した全国地図を再度開けません');needsRepair=false;h.redraw();say('全国地図の保存・検証完了。通信なしで利用できます。');return result(true,'全国地図：保存・検証完了');
+   try{Promise.resolve(navigator.storage?.persist?.()).catch(()=>{})}catch{}
+   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(1)+' / '+(p.total/1e6).toFixed(1)+' MB'+(p.phase==='download'&&Number.isFinite(p.received)?'（受信 '+(p.received/1e6).toFixed(1)+' MB）':''));batch?.onProgress?.(msg.textContent,p)}});
+   await packApi.mapIO((async()=>{while(loading){if(ctl.signal.aborted)throw Error('中止');await new Promise(r=>setTimeout(r,100));}await refresh();})(),30000);if(!records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/')))throw Error('保存した全国地図を再度開けません');needsRepair=false;h.redraw();say('全国地図の保存・検証完了。通信なしで利用できます。');return result(true,'全国地図：保存・検証完了');
   }catch(e){say((ctl.signal.aborted?'保存を中止しました。':/insufficient storage|quota/i.test(String(e?.name)+' '+String(e?.message))?'端末の空き容量不足：全国地図を保存できません。':'保存できません：'+String(e?.message||e))+'。取得済み分割は保持し、次回再開できます。');return result(false,msg.textContent)}
-  finally{batch?.signal?.removeEventListener('abort',externalCancel);const resultMessage=msg.textContent;adapter?.close();window.removeEventListener('offline',abort);conn?.removeEventListener?.('change',abort);ac=null;setBusy(false);progress.hidden=true;await syncStatus();say(resultMessage)}
+  finally{batch?.signal?.removeEventListener('abort',externalCancel);const resultMessage=msg.textContent;adapter?.close();window.removeEventListener('offline',abort);conn?.removeEventListener?.('change',abort);ac=null;setBusy(false);progress.hidden=true;packApi.mapIO(syncStatus(),15000).catch(()=>{});say(resultMessage)}
  }
  save.onclick=()=>acquire(false);repair.onclick=()=>acquire(true);stop.onclick=()=>ac?.abort();
  const saveBlob=(blob,name)=>{clearURL();url=URL.createObjectURL(blob);const a=make('a',name+' を保存');a.download=name;a.href=url;ready.append(a);urlTimer=setTimeout(clearURL,180000);say('ファイルを準備しました。下のファイル名を押して保存してください。')};

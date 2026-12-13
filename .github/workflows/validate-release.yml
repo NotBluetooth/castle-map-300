@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
       - name: Verify release manifest and all file hashes before update tests
         run: node tools/release-integrity.cjs
+      - name: Verify resumable bulk download and stalled storage recovery
+        run: node bulk-download-regression.cjs
       - name: Verify actual shoreline and ferry geometry
         run: |
           node map-cartography-regression.cjs
