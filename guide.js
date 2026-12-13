@@ -746,7 +746,7 @@ function mount(c,extra=false,keepTab=false){
   const form=record.querySelector('#record-panel');if(form)record.prepend(form);
   if(datePanel)calendar.append(datePanel);
   subnav.setAttribute('aria-label','選択中の目的の詳細');subnav.hidden=true;const common=el('section',null,'guide-common-visit detail-alerts');scroll.append(common,panel,calendar,record,...groups.values());dlg.append(nav,subnav,scroll);dlg.classList.add('guide-ready','detail-fullscreen');
-  header.querySelector('button')?.setAttribute('aria-label','詳細を閉じて地図に戻る');
+  header.querySelector(extra?'#premium-detail-close':'#detail-close')?.setAttribute('aria-label','詳細を閉じて地図に戻る');
   state={dlg,nav,subnav,scroll,common,panel,groups,record,calendar,uid,active:'overview',castleId:null,wikiRoot:null,select:null,positions:new Map()};guideStates.set(dlg,state);
   dlg.addEventListener('close',()=>{stopGuideWiki(state);stopStorySpeech();});
  }
@@ -767,9 +767,9 @@ function mount(c,extra=false,keepTab=false){
   for(const b of nav.querySelectorAll('button')){const current=b.dataset.tab===group;b.setAttribute('aria-selected',String(current));b.setAttribute('aria-pressed',String(current));b.tabIndex=current?0:-1;}
   subnav.replaceChildren();subnav.hidden=guideGroups[group].length<2;
   if(!subnav.hidden)for(const [id,label] of guideGroups[group]){const b=button(label,()=>{select(id);subnav.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});});b.setAttribute('aria-pressed',String(id===key));b.setAttribute('aria-controls',panel.id);subnav.append(b);}
-  common.replaceChildren();common.hidden=true;
+  common.replaceChildren();common.hidden=key==='overview'||key==='traffic'||key==='record';if(!common.hidden)detailSafety(common,c,false,true);
   panel.replaceChildren();
-  if(key==='record'){panel.append(el('h3',extra?'訪問記録':'城巡りの記録','guide-section-heading'));if(extra&&!record.children.length)note(panel,'訪問記録の操作は補足情報から利用できます。');}
+  if(key==='record'){panel.append(el('h3',extra?'訪問記録':'城巡りの記録','guide-section-heading'));if(extra&&!record.children.length)note(panel,'画面上部の「訪問済みにする」から記録・解除できます。');}
   else if(key==='photos'){panel.append(el('h3','写真・史料','guide-section-heading'));optionalWiki(state,c,key);}
   else {
    const errors=[];
