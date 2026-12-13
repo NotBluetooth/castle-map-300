@@ -5,7 +5,7 @@ on:
     paths: ['photo-pack-builder.cjs', 'wiki-live.js', '.github/workflows/photo-packs.yml']
   workflow_dispatch:
   schedule:
-    - cron: '13 0,6,12,18 * * *'
+    - cron: '13 */2 * * *'
 permissions:
   contents: write
 concurrency:
@@ -24,7 +24,9 @@ jobs:
         with:
           node-version: '22'
       - name: Test builder format
-        run: node photo-pack-builder.cjs --selftest
+        run: |
+          node photo-pack-builder.cjs --selftest
+          node bulk-download-regression.cjs
       - name: Install HTML entity decoder
         run: npm install --prefix "$RUNNER_TEMP/photo-pack-deps" --no-package-lock --ignore-scripts he@1.2.0
       - name: Open independent pack branch
@@ -41,6 +43,7 @@ jobs:
       - name: Build and verify bounded licensed packs
         env:
           PACK_MAX_SITES: '600'
+          PACK_MAX_REQUESTS: '600'
         run: NODE_PATH="$RUNNER_TEMP/photo-pack-deps/node_modules" node photo-pack-builder.cjs "$RUNNER_TEMP/castle-photo-packs"
       - name: Publish immutable pack shards and index
         if: always()

@@ -11,11 +11,12 @@ function prepare(meta,packApi,lib){
  for(let i=0;i<m.packs.length;i++)check(m.packs[i].file==='map-japan-compact-20261206-'+String(i).padStart(3,'0')+'.bin'&&m.packs[i].bounds.every((v,j)=>v===bounds[j]),'全国地図の分割情報が不正です');
  return m
 }
-async function fetchPart(p,{fetcher=fetch,base=location.href,signal}={}){
+async function fetchPart(p,{fetcher=fetch,base=location.href,signal,timeout=90000}={}){
+ const ctl=new AbortController(),cancel=()=>ctl.abort(),timer=setTimeout(cancel,timeout);if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});try{
  const url=new URL(p.file,base);check(url.protocol==='https:'&&url.origin===new URL(base).origin,'地図配布URLが不正です');
  // Protocol 1 worker explicitly permits this URL only for user-initiated acquisition.
  url.searchParams.set('offline-install',RELEASE);
- const r=await fetcher(url.href,{signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
+ const r=await fetcher(url.href,{signal:ctl.signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
  if(r.status!==200||!r.body?.getReader){try{await r.body?.cancel()}catch{}throw Error('全国地図を取得できません（HTTP '+r.status+'・'+p.id+'）')}
  // Content-Length describes the encoded HTTP representation, not the decoded
  // Fetch body. GitHub Pages sends gzip (including incompressible chunks).
@@ -25,13 +26,14 @@ async function fetchPart(p,{fetcher=fetch,base=location.href,signal}={}){
  finally{try{await rd.cancel()}catch{}}
  check(received===p.bytes,'地図データ容量不一致：'+p.id+'（受信 '+received+' / 必要 '+p.bytes+' バイト）');
  return new Blob(parts,{type:'application/octet-stream'})
+ }catch(e){if(ctl.signal.aborted&&!signal?.aborted)throw Error('全国地図の通信タイムアウト：'+p.id);throw e;}finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
 }
 // Retry interrupted transport only; keep hash, size and same-origin checks strict.
 async function retryMapPart(p,options,stop=()=>{},wait=(ms,s)=>new Promise((resolve,reject)=>{if(s?.aborted){reject(Error('中止'));return;}const cancel=()=>{clearTimeout(timer);reject(Error('中止'));};const timer=setTimeout(()=>{s?.removeEventListener('abort',cancel);resolve()},ms);s?.addEventListener('abort',cancel,{once:true})})){
  for(let i=0;;i++){
   stop();
   try{return await fetchPart(p,options)}
-  catch(e){stop();const message=String(e?.message||e);if(i>=2||options.signal?.aborted||(!/HTTP (408|500|502|503|504)\b|network|load failed|failed to fetch|接続|展開後の地図データ容量不一致|地図データ容量不一致/i.test(message)&&!(e instanceof TypeError)))throw e;await wait(2000*2**i,options.signal);}
+  catch(e){stop();const message=String(e?.message||e);if(i>=2||options.signal?.aborted||(!/HTTP (408|500|502|503|504)\b|network|load failed|failed to fetch|接続|通信タイムアウト|展開後の地図データ容量不一致|地図データ容量不一致/i.test(message)&&!(e instanceof TypeError)))throw e;await wait(2000*2**i,options.signal);}
  }
 }
 async function install(meta,{adapter,packApi,lib,Archive,estimate,signal,onProgress=()=>{},allowed=()=>true,fetcher,base}){
@@ -45,7 +47,7 @@ async function install(meta,{adapter,packApi,lib,Archive,estimate,signal,onProgr
   finally{blob.release()}
  }};
  stop();onProgress({phase:'check',loaded:0,total});
- const result=await packApi.store(facade,{estimate}).install(m,{signal,
+ const result=await packApi.store(facade,{estimate}).install(m,{signal,parallel:3,
  onInspect:v=>{stop();reused=v.reusedBytes;onProgress({phase:'check',loaded:reused,total})},
  load:async p=>{stop();const b=await retryMapPart(p,{signal,fetcher,base},stop);stop();return b},
  onProgress:v=>onProgress({phase:'download',loaded:Math.min(total,reused+v.downloaded),total}),
@@ -177,7 +179,7 @@ async function valid(blob,p,hash){
 }
 function store(adapter,{hash=digest,estimate=async()=>null}={}){
  let busy=false;
- async function install(manifest,{load,signal,onProgress=()=>{},onInspect=()=>{},onVerify=()=>{}}={}){
+ async function install(manifest,{load,signal,parallel=1,onProgress=()=>{},onInspect=()=>{},onVerify=()=>{}}={}){
   check(!busy,'install already running');check(typeof load==='function','missing explicit loader');busy=true;
   const stop=()=>check(!signal?.aborted,'installation cancelled');
   try{
@@ -186,11 +188,12 @@ function store(adapter,{hash=digest,estimate=async()=>null}={}){
    let pendingBytes=0,reusedBytes=0,inspected=0;for(const p of unique.values()){stop();if(!await valid(await adapter.getBlob(p.sha256),p,hash)){missing.push(p);pendingBytes+=p.bytes}else reusedBytes+=p.bytes;onInspect({inspected:++inspected,total:unique.size,reusedBytes,pendingBytes})}
    check(Number.isSafeInteger(pendingBytes),'size overflow');
    const e=await estimate();if(e&&Number.isFinite(e.quota)&&Number.isFinite(e.usage))check(pendingBytes<=Math.max(0,e.quota-e.usage),'insufficient storage');
-   let downloaded=0;
-   for(const p of missing){
+   let downloaded=0,cursor=0,failure=null;
+   const worker=async()=>{while(!failure&&cursor<missing.length){const p=missing[cursor++];try{
     stop();const blob=await load(p,signal);stop();check(await valid(blob,p,hash),'pack hash or length mismatch: '+p.id);
     await adapter.putBlob(p.sha256,blob);stop();downloaded+=p.bytes;onProgress({downloaded,total:pendingBytes,id:p.id});
-   }
+   }catch(e){failure=failure||e;}}};
+   await Promise.all(Array.from({length:Math.min(missing.length,Math.max(1,Math.min(4,Math.floor(parallel)||1)))},worker));if(failure)throw failure;
    // Keep old active manifest on cancellation, quota failure or corrupt data.
    let verifiedBytes=0;for(const p of unique.values()){stop();check(await valid(await adapter.getBlob(p.sha256),p,hash),'stored pack failed verification: '+p.id);verifiedBytes+=p.bytes;onVerify({bytes:verifiedBytes,id:p.id})}
    stop();check(await adapter.activate(previous,m),'active dataset changed during installation');
@@ -516,7 +519,7 @@ function mountAtlasControls(panel,h,importBusy){
  const compact=window.OFFLINE_COMPACT_MAP,meta=window.OFFLINE_COMPACT_META;
  const clearURL=()=>{if(urlTimer)clearTimeout(urlTimer);urlTimer=null;if(url)URL.revokeObjectURL(url);url=null;ready.replaceChildren()};
  const say=s=>{msg.textContent=s};
- async function adapterFor(name){return window.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter(name),packApi)}
+ async function adapterFor(name,settings){return window.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter(name),packApi,settings)}
  function setBusy(v){busy=v;save.disabled=repair.disabled=prepare.disabled=select.disabled=v;for(const b of partBox.querySelectorAll('button'))b.disabled=v;stop.hidden=!(v&&ac)}
  async function syncStatus(){
   if(busy)return;
@@ -546,7 +549,7 @@ function mountAtlasControls(panel,h,importBusy){
   const ctl=new AbortController(),externalCancel=()=>ctl.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ctl.abort();ac=ctl;setBusy(true);progress.hidden=false;progress.value=0;
   const abort=()=>{if(!allowed())ctl.abort()};window.addEventListener('offline',abort);conn?.addEventListener?.('change',abort);
   let adapter;try{
-   adapter=await adapterFor(COMMON_DB);const prev=await adapter.getActive(),target=compact.prepare(meta,packApi,lib);
+   adapter=await adapterFor(COMMON_DB,{canCompress:false});const prev=await adapter.getActive(),target=compact.prepare(meta,packApi,lib);
    if(prev&&prev.datasetVersion!==target.datasetVersion)throw Error('別の全国地図が保存済みです。上書きせず既存地図を使用してください。');
    try{await navigator.storage?.persist?.()}catch{}
    await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB');batch?.onProgress?.(msg.textContent,p)}});
