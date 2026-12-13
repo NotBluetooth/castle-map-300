@@ -78,8 +78,8 @@
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 207215,
-      "sha256": "5d058362dee57ff5d56daea8ec66194b409acd6b45ed18d10b271e982c7b04e6"
+      "bytes": 208210,
+      "sha256": "810267b52de7bd082b545614ce08a4f258ab839626d0fe561d032ae4af39c975"
     },
     "data.js": {
       "bytes": 221390,
@@ -158,8 +158,8 @@
       "sha256": "75d9483d5061637ecd73cdb04b163b30a74f3e00d0f4654ce63d3ccfea51e410"
     },
     "premium.js": {
-      "bytes": 17686,
-      "sha256": "32ee2a361c9484a7a35cc3af74158395dae1ed40845cb9a5f684c6d2b571702c"
+      "bytes": 17711,
+      "sha256": "8f756b3c9215619cffc22d823491a92ec2b7ffda1b41c763e03fbafad4f8677a"
     },
     "online-map.js": {
       "bytes": 626,
@@ -274,8 +274,8 @@
       "sha256": "dd5f72939ba25b3a47741df7babd2680bd58d40059d547778c3f392dc80a559b"
     },
     "trophy-collection.js": {
-      "bytes": 14483,
-      "sha256": "d1c831dc2255540fe80dceb7cf18f01671c3bb55140352a7234052eada7e4889"
+      "bytes": 15594,
+      "sha256": "e9a6d7c9cd8ec810c99371301b2c68a5fd5364ac0c9ea4cc61598ace129062df"
     },
     "trophy-collection.css": {
       "bytes": 7677,
