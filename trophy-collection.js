@@ -12,6 +12,7 @@ function create(storage,namespace,defs,clock=Date.now){
  const ids=new Set(defs.map(d=>d.id)),prefix=namespace+':',key=id=>prefix+'earned:'+id,showKey=prefix+'display';
  function get(k){try{return storage.getItem(k)}catch{return null}}
  function set(k,v){try{storage.setItem(k,v);return storage.getItem(k)===v}catch{return false}}
+ function remove(k){try{storage.removeItem(k);return storage.getItem(k)===null}catch{return false}}
  function readDate(id){try{const v=JSON.parse(get(key(id)));return v&&integer(v.at)&&v.at<=8640000000000000?v.at:null}catch{return null}}
  function saveDate(id){const previous=readDate(id);if(previous!==null)return {ok:true,fresh:false,at:previous};const at=clock();if(!integer(at)||at>8640000000000000)return {ok:false};return {ok:set(key(id),JSON.stringify({at})),fresh:true,at}}
  function display(){try{const v=JSON.parse(get(showKey));return Array.isArray(v)?[...new Set(v.filter(id=>ids.has(id)))].slice(0,3):[]}catch{return []}}
@@ -19,9 +20,19 @@ function create(storage,namespace,defs,clock=Date.now){
   const featured=new Set(display());return defs.map(d=>{const raw=metrics[d.metric],value=integer(raw)?Math.min(raw,d.target):0,at=readDate(d.id),earned=d.derived?value>=d.target:at!==null;return {...d,value:d.derived?value:earned?d.target:value,earned,at:earned?at:null,featured:earned&&featured.has(d.id)}})
  }
  function evaluate(metrics,{derived=false,quiet=false}={}){
-  const fresh=[];let failed=false;
-  for(const d of defs){if(!!d.derived!==derived||!integer(metrics[d.metric])||metrics[d.metric]<d.target)continue;const a=saveDate(d.id);if(!a.ok){failed=true;continue}if(a.fresh&&!quiet)fresh.push({...d,at:a.at})}
-  return {fresh,failed};
+  const fresh=[],revoked=[];let failed=false;
+  const featured=display(),locked=new Set();
+  for(const d of defs){
+   if(!!d.derived!==derived||!integer(metrics?.[d.metric]))continue;
+   if(metrics[d.metric]<d.target){
+    // Derived awards are projections of current verified records, not permanent unlocks.
+    if(derived){locked.add(d.id);const hadDate=get(key(d.id))!==null;if(hadDate||featured.includes(d.id))revoked.push(d);if(hadDate&&!remove(key(d.id)))failed=true;}
+    continue;
+   }
+   const a=saveDate(d.id);if(!a.ok){failed=true;continue}if(a.fresh&&!quiet)fresh.push({...d,at:a.at});
+  }
+  if(derived&&featured.some(id=>locked.has(id))&&!set(showKey,JSON.stringify(featured.filter(id=>!locked.has(id)))))failed=true;
+  return {fresh,revoked,failed};
  }
  function toggle(id,metrics={}){
   if(!rows(metrics).some(d=>d.id===id&&d.earned))return {ok:false,reason:'未獲得の記念品は飾れません。'};
@@ -91,7 +102,7 @@ function mount(parent,book,options={}){
  render();return {render,section,notice,show};
 }
 function announce(target,result,motion=true){if(!target||!result)return;target.hidden=!result.fresh.length&&!result.failed;target.textContent=result.fresh.length?'新しい記念品：'+result.fresh.map(d=>d.name).join('・')+(result.failed?'（一部保存失敗）':''):result.failed?'記念品を保存できません。':'';target.classList.toggle('tc-unlock',!!motion&&result.fresh.length>0)}
-// Acknowledgement is explicit. The original award dates remain the sole source of truth.
+// Acknowledgement is explicit; record-derived medals can be revoked when their conditions cease to hold.
 let celebration=null;
 function celebrate(result,{motion=true,sound}={}){
  const awards=(result?.fresh||[]).filter(d=>validId(d.id)&&tiers.includes(d.tier)&&typeof d.name==='string');
@@ -110,7 +121,7 @@ function celebrate(result,{motion=true,sound}={}){
  for(const d of awards)c.items.set(d.id,d);
  c.dialog.dataset.motion=String(!!motion);c.body.replaceChildren();
  for(const d of c.items.values()){
-  const row=make('article',null,'tc-celebration-award');row.dataset.tier=d.tier;
+  const row=make('article',null,'tc-celebration-award');row.dataset.tier=d.tier;row.dataset.id=d.id;
   const stage=make('div',null,'tc-celebration-stage'),rays=make('div',null,'tc-celebration-rays');rays.setAttribute('aria-hidden','true');
   for(let i=0;i<12;i++){const ray=make('i');ray.style.setProperty('--angle',(i*30)+'deg');rays.append(ray);}
   stage.append(rays,art(d,doc));row.append(stage,make('small',tierName[d.tier]+'の記念章','tc-celebration-tier'),make('h3',d.name),make('p',d.description||''));c.body.append(row);
@@ -118,5 +129,12 @@ function celebrate(result,{motion=true,sound}={}){
  c.progress.textContent=c.items.size+'個の記念章を獲得しました。展示室に保存済みです。';
  try{if(!c.dialog.open){c.dialog.showModal();c.done.focus({preventScroll:true});}sound?.();return true;}catch{return false;}
 }
-root.TrophyCollection=Object.freeze({create,local,mount,announce,celebrate});
+function reconcileCelebration(earnedIds){
+ const c=celebration;if(!c)return;
+ const allowed=new Set(earnedIds);for(const id of c.items.keys())if(!allowed.has(id))c.items.delete(id);
+ for(const row of c.body.children)if(!allowed.has(row.dataset.id))row.hidden=true;
+ if(!c.items.size){if(c.dialog.open)c.dialog.close();c.body.replaceChildren();}
+ else c.progress.textContent=c.items.size+'個の記念章を獲得しました。展示室に保存済みです。';
+}
+root.TrophyCollection=Object.freeze({create,local,mount,announce,celebrate,reconcileCelebration});
 })(typeof window==='undefined'?globalThis:window);
