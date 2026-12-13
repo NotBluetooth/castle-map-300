@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pack:
-    if: github.repository == 'azutaku202/castle-map-300' && github.ref == 'refs/heads/main'
+    if: github.repository == 'NotBluetooth/castle-map-300' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:

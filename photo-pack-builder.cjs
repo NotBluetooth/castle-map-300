@@ -9,10 +9,10 @@ function shard(rows){const b=encode(rows),sha256=digest(b);assert(b.length<=MAX_
 function verifyIndex(j,dir){assert.equal(j.schema,1);const ids=new Set();for(const p of j.packs){assert.match(p.sha256,/^[a-f0-9]{64}$/);assert.equal(p.path,'packs/'+p.sha256+'.json');const b=fs.readFileSync(path.join(dir,p.path));assert.equal(b.length,p.bytes);assert.equal(digest(b),p.sha256);for(const id of p.ids)ids.add(id);}return ids;}
 if(process.argv.includes('--selftest')){const x=shard([{id:'a',representative:true,f:{data:'test'}}]);assert.equal(x.info.ids[0],'a');assert.equal(x.info.bytes,x.b.length);assert.equal(x.info.path,'packs/'+digest(x.b)+'.json');console.log('Pack builder format self-test passed');process.exit(0);}
 global.window=global;for(const f of ['data.js','premium-data.js','research.js','extras.js','accuracy-data.js','museum-data.js','castle-directory-data.js','historic-spots.js','guide-data.js','guide.js','people.js','museums.js'])require('./'+f);
-const he=require('he');global.location={href:'https://azutaku202.github.io/castle-map-300/'};
+const he=require('he');global.location={href:'https://notbluetooth.github.io/castle-map-300/'};
 global.document={readyState:'loading',addEventListener(){},dispatchEvent(){},createElement(tag){if(tag!=='textarea')throw Error('Unexpected DOM use');return {value:'',set innerHTML(s){this.value=he.decode(String(s));}};}};
 if(typeof global.CustomEvent!=='function')global.CustomEvent=class{constructor(type,options){this.type=type;this.detail=options?.detail;}};
-const originalFetch=global.fetch,UA='CastlePhotoPackBuilder/1.0 (https://github.com/azutaku202/castle-map-300; contact via repository issues)';
+const originalFetch=global.fetch,UA='CastlePhotoPackBuilder/1.0 (https://github.com/NotBluetooth/castle-map-300; contact via repository issues)';
 let blocked=false,requests=0;
 global.fetch=async(input,opts={})=>{
  const u=new URL(typeof input==='string'||input instanceof URL?input:input.url);
