@@ -70,16 +70,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 89183,
-      "sha256": "d7fa70360df4cd1594e1300c705987d3092e2cfd5615d1df7102606a737bac76"
+      "bytes": 89741,
+      "sha256": "6b79db93c9cac41791474f4f3848774414ebe91e5bdf04446b18dcfeb8c8ef1f"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 208210,
-      "sha256": "810267b52de7bd082b545614ce08a4f258ab839626d0fe561d032ae4af39c975"
+      "bytes": 208207,
+      "sha256": "4f042b63b994c6b38a6a9b4ea55ce94802b233f0aaa4539f745718c8f8603d97"
     },
     "data.js": {
       "bytes": 221390,
@@ -222,8 +222,8 @@
       "sha256": "64cba2de1ae33f09f58d351d7586ff3140e11d747a06dd49c5a113b82da32383"
     },
     "castle-game.js": {
-      "bytes": 22396,
-      "sha256": "7c722f1eee586ff449aacee41c8e9bcbc726603ceb0fed09e0eaa03bdc61740a"
+      "bytes": 22419,
+      "sha256": "dba87daadbc026940d038513e3f343d2c9c05f5096826a478e0c16053f118936"
     },
     "castle-game.css": {
       "bytes": 8791,
@@ -282,8 +282,8 @@
       "sha256": "faef599fad7d66fd410ea61fd924cde4a905eee7493d37302a9eb0b4d0e130f9"
     },
     "castle-bgm.js": {
-      "bytes": 34555,
-      "sha256": "ff5bbb1c22807a0215a9192d41d5e619076ca0e000bae542f5f3944ce47d6af8"
+      "bytes": 40160,
+      "sha256": "d3996bfedc48379e4985b3e68b34c8e59e48fe21766f3e57a0289d8c481b73f9"
     },
     "historic-spots.js": {
       "bytes": 1513705,
