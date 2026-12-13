@@ -1,0 +1,26 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
+const passed=(()=>{
+const memory=new Map(),storage={getItem:k=>memory.has(k)?memory.get(k):null,setItem:(k,v)=>memory.set(k,String(v)),removeItem:k=>memory.delete(k)};
+let t=100;const root={};new Function('window',read('trophy-collection.js'))(root);
+const T=root.TrophyCollection,defs=[{id:'first',metric:'visits',target:1,tier:'bronze',derived:true},{id:'ten',metric:'visits',target:10,tier:'silver',derived:true},{id:'stamp',metric:'stamps',target:1,tier:'bronze',derived:true},{id:'game',metric:'score',target:100,tier:'gold',derived:false}];
+let count=0;const check=(ok,label)=>{if(!ok)throw Error(label);count++},book=T.create(storage,'fixture',defs,()=>t++),row=(id,m)=>book.rows(m).find(d=>d.id===id),m=(visits,stamps=0)=>({visits,stamps});
+check(book.evaluate(m(10),{derived:true}).fresh.length===2,'unlock two thresholds');
+check(book.toggle('ten',m(10)).ok,'feature earned medal');
+check(book.evaluate({score:100}).fresh.length===1,'game unlock');
+const drop=book.evaluate(m(9),{derived:true});check(drop.revoked.length===1&&drop.revoked[0].id==='ten','only unmet medal revoked');
+check(!row('ten',m(9)).earned&&row('ten',m(9)).at===null&&row('first',m(9)).earned,'live proportional rows');
+check(!book.display().includes('ten')&&storage.getItem('fixture:earned:ten')===null,'remove stale date and display');
+check(row('game',m(0)).earned,'game achievement retained');
+check(!book.toggle('ten',m(9)).ok,'cannot display locked award');
+const again=book.evaluate(m(10),{derived:true});check(again.fresh.length===1&&again.fresh[0].id==='ten'&&again.fresh[0].at>100,'legitimate re-earn');
+check(!row('ten',m(10)).featured,'no stale automatic display');
+const reload=T.create(storage,'fixture',defs,()=>t++);check(row('ten',m(10)).earned&&reload.rows(m(9)).find(d=>d.id==='ten').earned===false,'restart reflects current count');
+check(reload.evaluate({}, {derived:true,quiet:true}).revoked.length===0&&storage.getItem('fixture:earned:ten')!==null,'missing metrics do not revoke');
+check(reload.evaluate(m(0),{derived:true,quiet:true}).revoked.length===2,'quiet reconcile after restore');
+check(reload.evaluate(m(0,1),{derived:true}).fresh[0].id==='stamp','independent stamp metric');
+check(reload.evaluate(m(0,0),{derived:true}).revoked[0].id==='stamp','stamp undo');
+check(reload.rows(m(0)).filter(d=>d.earned).map(d=>d.id).join(',')==='game','all record derived awards locked');
+return count;})();
+console.log('PASS: '+passed+' record-derived medal regression assertions');
