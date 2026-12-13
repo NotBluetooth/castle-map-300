@@ -527,24 +527,24 @@ function mountAtlasControls(panel,h,importBusy){
   say(needsRepair?'保存済み地図を読み込めません。軽量版は不足分を修復できます。':current?'保存済み：'+current.name+'。OFFLINEでも共用できます（保存領域が同じ場合）。':'全国地図は未保存。地域地図・同梱地図は引き続き使えます。');
  }
  window.CASTLE_MAP_STORAGE_STATUS=syncStatus;
- async function acquire(force){
-  if(busy||importBusy())return;
+ async function acquire(force,batch=null){
+  const result=(ok,status)=>({ok,status});if(busy||importBusy()||batch?.signal?.aborted)return result(false,'全国地図の保存を開始できません。');
   const existing=records.find(r=>r.managed&&r.id.startsWith(COMMON_DB+'/'));
-  if(existing&&!force&&!needsRepair){await refresh(false);h.redraw();if(records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/'))){say('保存済み全国地図を使用中。通信なし。');return}needsRepair=true;}
-  if(!navigator.onLine){say('初回保存・修復はWi-Fi接続が必要です。');return}
+  if(existing&&!force&&!needsRepair){await refresh(false);h.redraw();if(records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/'))){say('保存済み全国地図を使用中。通信なし。');return result(true,'全国地図：保存済み');}needsRepair=true;}
+  if(!navigator.onLine){say('初回保存・修復はWi-Fi接続が必要です。');return result(false,'全国地図：オフライン');}
   const conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection,allowed=()=>navigator.onLine!==false&&(!conn?.type||['wifi','ethernet','unknown','other'].includes(conn.type));
-  if(!allowed()){say('Wi-Fiに接続してください。');return}
-  if(!confirm('日本全国の軽量地図（最大約574 MB）を保存・検証します。Wi-Fi接続、モバイルデータ通信OFF、空き容量を確認してください。すでに保存した分割は再利用します。続けますか？'))return;
-  const ctl=new AbortController();ac=ctl;setBusy(true);progress.hidden=false;progress.value=0;
+  if(!allowed()){say('Wi-Fiに接続してください。');return result(false,'全国地図：Wi-Fiが必要です');}
+  if(!batch&&!confirm('日本全国の軽量地図（最大約574 MB）を保存・検証します。Wi-Fi接続、モバイルデータ通信OFF、空き容量を確認してください。すでに保存した分割は再利用します。続けますか？'))return result(false,'中止');
+  const ctl=new AbortController(),externalCancel=()=>ctl.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ctl.abort();ac=ctl;setBusy(true);progress.hidden=false;progress.value=0;
   const abort=()=>{if(!allowed())ctl.abort()};window.addEventListener('offline',abort);conn?.addEventListener?.('change',abort);
   let adapter;try{
    adapter=await adapterFor(COMMON_DB);const prev=await adapter.getActive(),target=compact.prepare(meta,packApi,lib);
    if(prev&&prev.datasetVersion!==target.datasetVersion)throw Error('別の全国地図が保存済みです。上書きせず既存地図を使用してください。');
    try{await navigator.storage?.persist?.()}catch{}
-   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB')}});
-   await refresh();if(!records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/')))throw Error('保存した全国地図を再度開けません');needsRepair=false;h.redraw();say('全国地図の保存・検証完了。通信なしで利用できます。');
-  }catch(e){say((ctl.signal.aborted?'保存を中止しました。':'保存できません：'+e.message)+'。既存地図は保持し、次回再開できます。')}
-  finally{const resultMessage=msg.textContent;adapter?.close();window.removeEventListener('offline',abort);conn?.removeEventListener?.('change',abort);ac=null;setBusy(false);progress.hidden=true;await syncStatus();say(resultMessage)}
+   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB');batch?.onProgress?.(msg.textContent)}});
+   await refresh();if(!records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/')))throw Error('保存した全国地図を再度開けません');needsRepair=false;h.redraw();say('全国地図の保存・検証完了。通信なしで利用できます。');return result(true,'全国地図：保存・検証完了');
+  }catch(e){say((ctl.signal.aborted?'保存を中止しました。':'保存できません：'+e.message)+'。既存地図は保持し、次回再開できます。');return result(false,msg.textContent)}
+  finally{batch?.signal?.removeEventListener('abort',externalCancel);const resultMessage=msg.textContent;adapter?.close();window.removeEventListener('offline',abort);conn?.removeEventListener?.('change',abort);ac=null;setBusy(false);progress.hidden=true;await syncStatus();say(resultMessage)}
  }
  save.onclick=()=>acquire(false);repair.onclick=()=>acquire(true);stop.onclick=()=>ac?.abort();
  const saveBlob=(blob,name)=>{clearURL();url=URL.createObjectURL(blob);const a=make('a',name+' を保存');a.download=name;a.href=url;ready.append(a);urlTimer=setTimeout(clearURL,180000);say('ファイルを準備しました。下のファイル名を押して保存してください。')};
@@ -567,7 +567,7 @@ function mountAtlasControls(panel,h,importBusy){
   }catch(e){say('準備できません：'+e.message)}finally{a?.close();setBusy(false)}
  };
  select.onchange=()=>{snapshot=null;partBox.replaceChildren();clearURL()};window.addEventListener('pagehide',()=>{ac?.abort();clearURL()});
- return {syncStatus,isBusy:()=>busy};
+ return {syncStatus,isBusy:()=>busy,saveBatch:options=>acquire(false,options)};
 }
 
 function mount(h){
@@ -582,7 +582,7 @@ function mount(h){
  const toggle=document.createElement('button');toggle.type='button';toggle.textContent='再利用地図：ON';toggle.setAttribute('aria-pressed','true');toggle.onclick=()=>{enabled=!enabled;toggle.textContent='再利用地図：'+(enabled?'ON':'OFF');toggle.setAttribute('aria-pressed',String(enabled));h.redraw()};
  const retry=document.createElement('button');retry.type='button';retry.textContent='保存済み地図を再確認';retry.onclick=refresh;
  const label=document.createElement('label');label.textContent='地図ファイルを取り込む（PMTiles、または転送用JSON＋全分割）';const file=document.createElement('input');file.type='file';file.accept='.pmtiles,.bin,.json';file.multiple=true;label.append(file);
- const msg=document.createElement('p');msg.setAttribute('role','status');const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取り込み中止';cancel.hidden=true;let ac=null;const atlasControls=mountAtlasControls(panel,h,()=>!!ac);cancel.onclick=()=>ac?.abort();
+ const msg=document.createElement('p');msg.setAttribute('role','status');const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取り込み中止';cancel.hidden=true;let ac=null;const atlasControls=mountAtlasControls(panel,h,()=>!!ac);window.CASTLE_NATIONAL_MAP_SAVE=atlasControls.saveBatch;cancel.onclick=()=>ac?.abort();
  file.onchange=async()=>{const files=Array.from(file.files||[]);file.value='';if(!files.length||ac||atlasControls.isBusy())return;if(!confirm('端末内の地図を城アプリへ保存します。通信はしません。容量が必要です。続けますか？'))return;ac=new AbortController();file.disabled=true;cancel.hidden=false;let adapter;try{adapter=window.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter(COMMON_DB),packApi);if(await adapter.getActive()){adapter.close();adapter=window.OFFLINE_MAP_COMPRESSION.wrap(await packApi.idbAdapter(LEGACY_DB),packApi);if(await adapter.getActive()&&!confirm('城アプリ専用に取り込んだ地図を切り替えますか？ 共通地図は保持します。'))return;}await importTransfer(files,adapter,ac.signal,p=>{msg.textContent=(p.phase==='hash'?'整合性確認':p.phase==='verify'?'保存データ検証':'保存中')+' '+Math.min(100,Math.floor(p.loaded/Math.max(1,p.total)*100))+'%'});msg.textContent='保存完了。通信なしで使用できます。';await refresh()}catch(e){msg.textContent='取り込めません：'+e.message+'。既存の地図は維持します。'}finally{adapter?.close();ac=null;file.disabled=false;cancel.hidden=true}};
  const credit=document.createElement('a');credit.href='https://www.openstreetmap.org/copyright';credit.textContent='© OpenStreetMap contributors / ODbL';credit.target='_blank';credit.rel='noopener noreferrer';panel.append(title,explanation,toggle,retry,label,cancel,msg,credit);panel.id='shared-map-panel';document.querySelector('.online-map-settings')?.append(panel);
  $('map-footer').insertBefore(credit.cloneNode(true),$('scale'));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ac&&!atlasControls.isBusy())refresh(false)});refresh();

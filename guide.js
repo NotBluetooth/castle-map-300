@@ -751,7 +751,7 @@ function mount(c,extra=false,keepTab=false){
   dlg.addEventListener('close',()=>{stopGuideWiki(state);stopStorySpeech();});
  }
  const {nav,subnav,scroll,common,panel,groups,record,calendar,uid}=state;
- const preserve=!!keepTab&&state.castleId===String(c.id),prior=preserve?state.active:'overview',priorScroll=preserve?scroll.scrollTop:0;
+ const preserve=!!keepTab&&state.castleId===String(c.id),prior=preserve?state.active:(window.CASTLE_EXPERIENCE?.tab?.()||'overview'),priorScroll=preserve?scroll.scrollTop:0;
  if(!preserve)state.positions.clear();
  state.castleId=String(c.id);
  if(!preserve)window.CASTLE_VISIT_LIVE?.checkBear?.(c);

@@ -121,27 +121,27 @@ async function limitedJSON(response){
  try{for(;;){const r=await reader.read();if(r.done)break;n+=r.value.byteLength;if(n>MAX_RAW){await reader.cancel();throw Error('地図データが大きすぎます。');}chunks.push(dec.decode(r.value,{stream:true}));}chunks.push(dec.decode());return JSON.parse(chunks.join(''));}
  finally{reader.releaseLock();}
 }
-async function save(){
- if(request||!ready||unavailable)return;
- if(!navigator.onLine)return say('通信できる場所で保存してください。');
- if(Date.now()-lastRequest<120000)return say('地図提供元への負荷を抑えるため、前回の要求から2分以上空けてください。');
- const t=target();if(!t)return say('保存する場所を選択してください。');
+async function save(batch=null){
+ const result=(ok,status)=>({ok,status});if(request||!ready||unavailable||batch?.signal?.aborted)return result(false,'周辺地図を開始できません。');
+ if(!navigator.onLine){say('通信できる場所で保存してください。');return result(false,'周辺地図：オフライン');}
+ if(Date.now()-lastRequest<120000){say('地図提供元への負荷を抑えるため、前回の要求から2分以上空けてください。');return result(false,'周辺地図：再取得間隔の制限');}
+ const t=target();if(!t){say('保存する場所を選択してください。');return result(false,'周辺地図：保存場所なし');}
  const km=Number($('offline-detail-size').value);let b;try{b=bounds(t.lon,t.lat,km);}catch(e){return say(e.message);}
- const id=t.region+':'+b.join(','),already=packs.some(p=>p.id===id);
+ const id=t.region+':'+b.join(','),already=packs.some(p=>p.id===id);if(batch&&already)return result(true,'周辺地図：保存済み');
  if(!already&&packs.length>=MAX_PACKS)return say('保存上限です。不要な地域を削除してから保存してください。');
  const net=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
  if(net?.type==='cellular')return say('Wi-Fiに接続してから保存してください。');
- if(!confirm(t.name+'の中心から東西南北約'+km+' kmの地図を取得します。座標をOverpass APIへ送信し、端末内に保存します。Wi-Fi接続を確認しましたか？'))return;
- const ac=new AbortController();request=ac;lastRequest=Date.now();let timeout=setTimeout(()=>ac.abort(),45000);
- updateControls();say('道路・鉄道・建物・水域等を取得中…');
+ if(!batch&&!confirm(t.name+'の中心から東西南北約'+km+' kmの地図を取得します。座標をOverpass APIへ送信し、端末内に保存します。Wi-Fi接続を確認しましたか？'))return result(false,'中止');
+ const ac=new AbortController(),externalCancel=()=>ac.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ac.abort();request=ac;lastRequest=Date.now();let timeout=setTimeout(()=>ac.abort(),45000);
+ updateControls();say('道路・鉄道・建物・水域等を取得中…');batch?.onProgress?.('周辺地図：道路・鉄道・建物等を取得中');
  try{
   const r=await fetch(END,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query(b)),credentials:'omit',signal:ac.signal});
   const raw=await limitedJSON(r);if(ac.signal.aborted)throw Error('取得を中止しました。');
-  const result=compile(raw),p={id,b,km,region:t.region,name:t.name==='地図中心'?'地図中心 '+t.lat.toFixed(3)+', '+t.lon.toFixed(3):t.name,savedAt:Date.now(),...result};
+  const compiled=compile(raw),p={id,b,km,region:t.region,name:t.name==='地図中心'?'地図中心 '+t.lat.toFixed(3)+', '+t.lon.toFixed(3):t.name,savedAt:Date.now(),...compiled};
   await transaction('readwrite',s=>s.put(p));packs=[p,...packs.filter(x=>x.id!==id)];revision++;renderList();hooks?.redraw();
-  say('保存完了：'+p.ways.toLocaleString()+'地物。機内モードでも表示できます。OSMデータの収録時点：'+(p.sourceDate||'不明'));
- }catch(e){say(ac.signal.aborted?'取得を中止しました。保存済み地図は維持されます。':(e.message||'地図を取得できませんでした。')+' 保存済み地図は維持されます。');}
- finally{clearTimeout(timeout);request=null;updateControls();}
+  say('保存完了：'+p.ways.toLocaleString()+'地物。機内モードでも表示できます。OSMデータの収録時点：'+(p.sourceDate||'不明'));return result(true,'周辺地図：保存完了');
+ }catch(e){say(ac.signal.aborted?'取得を中止しました。保存済み地図は維持されます。':(e.message||'地図を取得できませんでした。')+' 保存済み地図は維持されます。');return result(false,'周辺地図：未取得・中断');}
+ finally{batch?.signal?.removeEventListener('abort',externalCancel);clearTimeout(timeout);request=null;updateControls();}
 }
 function render(v){
  if(!layer)return;
@@ -198,7 +198,7 @@ function init(b){
  panel.append(node('h3','周辺の詳細地図を保存'),node('p','通信できるときに城や地図中心の周辺を保存。圏外でも道路・鉄道・水域・公園・建物の収録線形を表示します。未収録地物、複合ポリゴン、標高、通行可否、現況を保証しません。保存範囲の外は従来の概略地図です。'));
  const targetSelect=node('select',null,{id:'offline-detail-target','aria-label':'保存場所'});targetSelect.append(node('option','地図中心',{value:'center'}),node('option','選択中の城',{value:'castle',id:'offline-detail-castle'}));
  const size=node('select',null,{id:'offline-detail-size','aria-label':'保存範囲'});size.append(node('option','中心から東西南北0.5 km',{value:'0.5'}),node('option','中心から東西南北1 km',{value:'1'}));
- const down=node('button','この周辺を保存',{id:'offline-detail-download',type:'button',class:'primary'}),cancel=node('button','取得を中止',{id:'offline-detail-cancel',type:'button'});cancel.hidden=true;down.onclick=save;cancel.onclick=()=>request?.abort();targetSelect.onchange=updateControls;
+ const down=node('button','この周辺を保存',{id:'offline-detail-download',type:'button',class:'primary'}),cancel=node('button','取得を中止',{id:'offline-detail-cancel',type:'button'});cancel.hidden=true;down.onclick=()=>save();cancel.onclick=()=>request?.abort();targetSelect.onchange=updateControls;
  const row=node('div',null,{class:'actions'});row.append(down,cancel);
  const attribution=node('p','出典：OpenStreetMap contributors / ODbL。個人利用の小範囲をOverpass APIから取得（画像タイルの一括保存ではありません）。');attribution.append(node('a',' ライセンス',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener noreferrer'}));
  panel.append(targetSelect,size,node('p','保存場所を確認中',{id:'offline-detail-location',class:'detail-note'}),row,node('p','保存領域を確認中…',{id:'offline-detail-status',role:'status','aria-live':'polite'}),node('p','0 / 8 地域保存済み',{id:'offline-detail-count'}),node('div',null,{id:'offline-detail-list'}),attribution);
@@ -208,5 +208,5 @@ function init(b){
  window.addEventListener('online',updateControls);window.addEventListener('offline',()=>{request?.abort();updateControls();});window.addEventListener('pagehide',()=>request?.abort());
  updateControls();load();
 }
-window.CASTLE_OFFLINE_DETAIL={init,draw:render,preview,bounds,query,compile,box,validatePack};
+window.CASTLE_OFFLINE_DETAIL={init,draw:render,saveBatch:options=>save(options),preview,bounds,query,compile,box,validatePack};
 })();

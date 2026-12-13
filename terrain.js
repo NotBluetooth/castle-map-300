@@ -172,7 +172,7 @@ function mergePrevious(next,prev){
 }
 const dbName=()=> 'castle-terrain-v1:'+new URL('./',location.href).pathname;
 let dbPromise=null,tiles=new Map(),ready=false,enabled=true,contour=true,mode='elevation',layer=null,mask=null,panel=null,view=null,hooks=null,abort=null,revision=0,signature='',nodes=new Map(),images=new Map(),lastRequest=0;
-try{enabled=localStorage.getItem('castle.terrain.enabled')!=='0';contour=localStorage.getItem('castle.terrain.contour')!=='0';const m=localStorage.getItem('castle.terrain.mode');if(['elevation','shade','slope'].includes(m))mode=m;}catch{}
+try{const migrate='castle.terrain.default-on.v2';if(localStorage.getItem(migrate)!=='1'){localStorage.setItem('castle.terrain.enabled','1');localStorage.setItem(migrate,'1');}enabled=localStorage.getItem('castle.terrain.enabled')!=='0';contour=localStorage.getItem('castle.terrain.contour')!=='0';const m=localStorage.getItem('castle.terrain.mode');if(['elevation','shade','slope'].includes(m))mode=m;}catch{}
 function openDB(){
  if(dbPromise)return dbPromise;
  dbPromise=new Promise((resolve,reject)=>{
@@ -209,16 +209,17 @@ async function load(){
  try{const a=await tx('readonly',s=>s.getAll());tiles=new Map(a.filter(validTile).slice(0,MAX).map(t=>[t.id,t]));ready=true;revision++;controls();say(tiles.size?'保存済みの数値標高地形を利用できます。':'概観画像は同梱済みです。標高・等高線の詳細は通信できる場所で保存してください。');hooks?.redraw();}
  catch{ready=false;controls();say('地形の端末保存領域を開けません。通常の地図は利用できます。');}
 }
-async function save(){
- if(!ready||abort||!navigator.onLine)return;
- if(Date.now()-lastRequest<30000)return say('連続取得を避けるため、前回の要求から30秒以上空けてください。');
- const req=targetTiles();if(!req.length)return say('保存する範囲を選択してください。');
+async function save(batch=null){
+ const result=(ok,status)=>({ok,status});
+ if(!ready||abort||!navigator.onLine||batch?.signal?.aborted)return result(false,'標高の保存を開始できません。');
+ if(Date.now()-lastRequest<30000){const s='連続取得を避けるため、前回の要求から30秒以上空けてください。';say(s);return result(false,s);}
+ const req=batch?.overview&&view?overviewTiles(view.region):targetTiles();if(!req.length){say('保存する範囲を選択してください。');return result(false,'標高の保存範囲がありません。');}
  const refresh=$('terrain-refresh').checked,missing=req.filter(t=>!tiles.has(key(t)));
- if(tiles.size+missing.length>MAX)return say('保存上限です。地形保存を整理してください。');
+ if(tiles.size+missing.length>MAX){say('保存上限です。地形保存を整理してください。');return result(false,'標高保存上限です。');}
  const conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
- if(conn?.type==='cellular')return say('Wi-Fiに接続して保存してください。');
- if(!confirm('国土地理院からこの範囲の標高データ（基本'+req.length+'枚、欠測の場合は下位縮尺も）を取得し、端末内に保存します。Wi-Fi接続を確認しましたか？'))return;
- const ac=new AbortController();abort=ac;lastRequest=Date.now();const timer=setTimeout(()=>ac.abort(),120000),attempted=new Set();let saved=0,unavailable=0,limited=false;
+ if(conn?.type==='cellular'){say('Wi-Fiに接続して保存してください。');return result(false,'Wi-Fiに接続してください。');}
+ if(!batch&&!confirm('国土地理院からこの範囲の標高データ（基本'+req.length+'枚、欠測の場合は下位縮尺も）を取得し、端末内に保存します。Wi-Fi接続を確認しましたか？'))return result(false,'中止');
+ const ac=new AbortController();const externalCancel=()=>ac.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ac.abort();abort=ac;lastRequest=Date.now();const timer=setTimeout(()=>ac.abort(),120000),attempted=new Set();let saved=0,unavailable=0,limited=false;
  controls();
  async function obtain(t){
   const id=key(t),prev=tiles.get(id);if(prev&&!refresh)return prev;if(attempted.has(id))return tiles.get(id)||null;attempted.add(id);
@@ -230,7 +231,7 @@ async function save(){
  try{
   for(let i=0;i<req.length;i++){
    if(ac.signal.aborted)throw Error('中止');
-   const t=req[i];say('標高データ取得中 '+(i+1)+' / '+req.length+'（新規 '+saved+' 枚）');
+   const t=req[i];const message='標高データ取得中 '+(i+1)+' / '+req.length+'（新規 '+saved+' 枚）';say(message);batch?.onProgress?.(message);
    const a=await obtain(t);
    let fallback=a,p=t;
    while((!fallback||fallback.valid<N*N)&&(p=parentTile(p))){const b=await obtain(p);if(b)fallback=b;}
@@ -238,9 +239,9 @@ async function save(){
    await new Promise(r=>setTimeout(r,80));
   }
   setEnabled(true);
-  say('保存完了：新規・更新 '+saved+' 枚。'+(unavailable?' '+unavailable+' 枚分は標高取得不可。':'')+(limited?' 保存上限に達しました。':'')+' 欠測値は表示しません。');
- }catch(e){if(saved)setEnabled(true);say((ac.signal.aborted?'取得を中止しました。':(e.message||'取得に失敗しました。'))+' 保存済み '+saved+' 枚は維持しました。');}
- finally{clearTimeout(timer);abort=null;controls();hooks?.redraw();}
+  say('保存完了：新規・更新 '+saved+' 枚。'+(unavailable?' '+unavailable+' 枚分は標高取得不可。':'')+(limited?' 保存上限に達しました。':'')+' 欠測値は表示しません。');return result(!limited&&!unavailable,'標高：'+saved+'枚保存'+(unavailable?'／取得不可 '+unavailable+'枚':'')+(limited?'／上限到達':''));
+ }catch(e){if(saved)setEnabled(true);say((ac.signal.aborted?'取得を中止しました。':(e.message||'取得に失敗しました。'))+' 保存済み '+saved+' 枚は維持しました。');return result(false,'標高：中断・未取得あり（保存済みは維持）');}
+ finally{batch?.signal?.removeEventListener('abort',externalCancel);clearTimeout(timer);abort=null;controls();hooks?.redraw();}
 }
 function color(h){return rgb.find(p=>h<p[0])[1];}
 function spacing(t,y){return 40075016.68557849/(N*2**t.z)*Math.cos(lat(180-(t.y+(y+.5)/N)*span(t.z))*Math.PI/180);}
@@ -349,14 +350,15 @@ function draw(v){
  const land=$('land'),shape=land?.querySelector('path');if(shape&&mask){mask.setAttribute('d',shape.getAttribute('d')||'');mask.setAttribute('transform',land.getAttribute('transform')||'');}
  const box=viewRect(v),base=window.CASTLE_TERRAIN_OVERVIEW?.[v.region];
  const br=base?[base.bounds[0],merc(base.bounds[1]),base.bounds[2],merc(base.bounds[3])]:null;
- const showBase=!!(!live&&mode!=='slope'&&base&&intersects(br,box)&&(br[2]-br[0])*v.scale/base.width<=7);
+ // Keep the coarse relief as a fallback even when zoomed or a detailed map is present.
+ const showBase=!!(mode!=='slope'&&base&&intersects(br,box));
  const all=[...tiles.values()].filter(t=>t.region===v.region&&intersects(rect(t),box)&&span(t.z)*v.scale>=3&&(mode!=='slope'||t.z>=12));
  const nearby=all.sort((a,b)=>a.z-b.z||Math.hypot((rect(a)[0]+rect(a)[2])/2-v.center[0],(rect(a)[1]+rect(a)[3])/2-v.center[1])-Math.hypot((rect(b)[0]+rect(b)[2])/2-v.center[0],(rect(b)[1]+rect(b)[3])/2-v.center[1]));
  const visible=nearby.length<=24?nearby:[...nearby.slice(0,8),...nearby.slice(-16)];
  const sig=revision+'|'+v.region+'|'+mode+'|'+showBase+'|'+visible.map(t=>t.id+':'+visibleStep(t,v)).join(',');
  if(sig!==signature){
   signature=sig;layer.replaceChildren();nodes.clear();
-  if(showBase){const im=svg('image',{href:base.src,'preserveAspectRatio':'none','pointer-events':'none',opacity:'.58',class:'terrain-overview-image'});layer.append(im);nodes.set('overview',im);}
+  if(showBase){const im=svg('image',{href:base.src,'preserveAspectRatio':'none','pointer-events':'none',opacity:'.72',class:'terrain-overview-image'});layer.append(im);nodes.set('overview',im);}
   for(const t of visible){
    try{const image=svg('image',{href:terrainImage(t,visibleStep(t,v),mode),'preserveAspectRatio':'none','pointer-events':'none'});layer.append(image);nodes.set(t.id,image);}
    catch{/* Failed raster creation stays absent. */}
@@ -401,9 +403,9 @@ function init(b){
  $('map-footer').insertBefore(toggle,$('scale'));
  const info=el('section',null,{id:'terrain-info','aria-label':'地形凡例'});info.hidden=true;
  const row=el('div',null,{class:'terrain-top'}),legend=el('div',null,{id:'terrain-legend',class:'terrain-legend','aria-label':'地形の色分け'});
- const settings=el('button','地形を保存',{type:'button',id:'terrain-open'});settings.onclick=()=>{const c=hooks?.selected?.();$('terrain-target').value=c&&(c.group===3?'eu':'jp')===view?.region?'castle':'view';controls();window.CASTLE_SAVE_CENTER?.open('terrain-panel');};
+ const settings=el('button','保存',{type:'button',id:'terrain-open'});settings.onclick=()=>{const c=hooks?.selected?.();$('terrain-target').value=c&&(c.group===3?'eu':'jp')===view?.region?'castle':'view';controls();window.CASTLE_SAVE_CENTER?.open('terrain-panel');};
  const modeSelect=el('select',null,{id:'terrain-display-mode','aria-label':'地形表示モード'});for(const [value,label] of [['elevation','標高・起伏'],['shade','陰影のみ'],['slope','傾斜角']])modeSelect.append(el('option',label,{value}));modeSelect.value=mode;modeSelect.onchange=()=>setMode(modeSelect.value);
- row.append(modeSelect,settings);
+ settings.hidden=true;row.append(modeSelect,settings);
  const details=el('details',null,{id:'terrain-profile'});details.append(el('summary','城周辺の標高断面図'),el('div',null,{id:'terrain-profile-graph'}));details.addEventListener('toggle',()=>hooks?.redraw());
  const infoDetails=el('details',null,{id:'terrain-info-details'}),infoSummary=el('summary','地形情報 ');infoSummary.append(el('span','',{id:'terrain-compact-readout'}));infoDetails.append(infoSummary);infoDetails.addEventListener('toggle',()=>{if(infoDetails.open)hooks?.redraw()});
  infoDetails.append(row,legend,el('p','',{id:'terrain-readout'}),el('p','',{id:'terrain-coverage'}),details,el('a','出典：国土地理院・標高タイル（加工）',{href:'https://maps.gsi.go.jp/development/ichiran.html',target:'_blank',rel:'noopener noreferrer'}),el('a',' ／ NOAA/NCEI ETOPO1（縮小・再投影）',{id:'terrain-noaa',href:'https://doi.org/10.7289/V5C8276M',target:'_blank',rel:'noopener noreferrer'}));
@@ -415,7 +417,7 @@ function init(b){
  const check=el('input',null,{type:'checkbox',id:'terrain-contours'});check.checked=contour;check.onchange=()=>{contour=check.checked;try{localStorage.setItem('castle.terrain.contour',contour?'1':'0')}catch{}signature='';hooks?.redraw();};
  const label=el('label',' 等高線を表示（詳細データのみ）');label.prepend(check);
  const refresh=el('input',null,{type:'checkbox',id:'terrain-refresh'}),refreshLabel=el('label',' 保存済みタイルも再取得（既存の有効値は維持）');refreshLabel.prepend(refresh);
- const download=el('button','地形を取得・保存',{type:'button',id:'terrain-save',class:'primary'}),cancel=el('button','中止',{type:'button',id:'terrain-cancel'}),clear=el('button','保存した地形を全削除',{type:'button',id:'terrain-clear'});download.onclick=save;cancel.onclick=()=>abort?.abort();
+ const download=el('button','地形を取得・保存',{type:'button',id:'terrain-save',class:'primary'}),cancel=el('button','中止',{type:'button',id:'terrain-cancel'}),clear=el('button','保存した地形を全削除',{type:'button',id:'terrain-clear'});download.onclick=()=>save();cancel.onclick=()=>abort?.abort();
  clear.onclick=async()=>{if(abort||!confirm('保存した標高データだけを削除しますか？ 城・訪問記録・道路等の保存地図は削除されません。'))return;try{await tx('readwrite',s=>s.clear());tiles.clear();images.clear();revision++;controls();say('標高データを削除しました。');hooks?.redraw();}catch{say('地形を削除できませんでした。');}};
  const actions=el('div',null,{class:'actions'});actions.append(download,cancel,clear);
  panel.append(select,label,refreshLabel,actions,el('p','',{id:'terrain-count'}),el('p','保存領域を確認中…',{id:'terrain-status',role:'status','aria-live':'polite'}),el('p','※標高・傾斜・等高線は数値モデルの近似値です。登城路の安全性や歩行経路は判定しません。データ取得は明示操作のみ。'),el('a','国土地理院：PNG標高タイルの仕様',{href:'https://maps.gsi.go.jp/development/demtile.html',target:'_blank',rel:'noopener noreferrer'}));
@@ -423,5 +425,5 @@ function init(b){
  window.addEventListener('online',controls);window.addEventListener('offline',()=>{abort?.abort();controls();});window.addEventListener('pagehide',()=>abort?.abort());
  controls();load();
 }
-window.CASTLE_TERRAIN={init,draw,decodeRGB,unfilter,pngParts,rgbToElev,layout,castleTiles,overviewTiles,parentTile,fillMissing,mergePrevious,modelName,modelMesh,sources,rect,pointTile,merc,lat,spacing,gradient,sample,segments,contourStep,validTile,NA};
+window.CASTLE_TERRAIN={init,draw,saveBatch:options=>save(options),decodeRGB,unfilter,pngParts,rgbToElev,layout,castleTiles,overviewTiles,parentTile,fillMissing,mergePrevious,modelName,modelMesh,sources,rect,pointTile,merc,lat,spacing,gradient,sample,segments,contourStep,validTile,NA};
 })();

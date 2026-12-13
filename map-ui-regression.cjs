@@ -14,6 +14,7 @@ async function checkMap(){
  try{
   for(let i=0;i<50&&!zoom();i++)await pause(100);
   check(zoom()>0,'actual app initialized');
+  for(let i=0;i<40&&!$('experience-dialog').open&&!localStorage.getItem('castle.experience.v1');i++)await pause(50);if($('experience-dialog').open){$('experience-dialog').querySelector('[data-experience=beginner]').click();}check(localStorage.getItem('castle.experience.v1')==='beginner'||!!localStorage.getItem('castle.experience.v1'),'experience selection persisted');check($('terrain-quick').getAttribute('aria-pressed')==='true','terrain defaults on');
   check(!!document.querySelector('link[href="universal-ui.css"]')&&!!getComputedStyle(document.documentElement).getPropertyValue('--u-font').trim(),'universal interface stylesheet loaded');
   const primary=$('primary-nav');check(primary.querySelectorAll('button').length===4&&['primary-map','primary-search','primary-record','primary-more'].every(id=>primary.contains($(id)))&&!$('primary-learn'),'four primary destinations; former learning tab removed');const navRect=primary.getBoundingClientRect();check(navRect.bottom<=innerHeight+1&&navRect.height>=44,'primary navigation visible');
   // Real DOM integration, including an offline click that cannot request an external iframe.
@@ -24,7 +25,7 @@ async function checkMap(){
   $('primary-map').click();check(!$('journal').open&&$('app').dataset.primaryPage==='map','map restores from record');check($('atlas').getAttribute('viewBox')===navCamera,'page switches preserve map viewBox');
   $('primary-more').click();check($('mode-hub').open,'direct menu');$('mode-prep-feature').click();check($('travel-prep-dialog').open&&!$('mode-hub').open,'featured update destination');
   for(const id of ['offline-panel','shared-map-panel','offline-detail-panel','terrain-panel','v5-storage','castle-bgm-save'])check($('travel-prep-dialog').contains($(id)),id+' is in unified save center');
-  check([...$('travel-prep-dialog').querySelectorAll('details')].every(d=>!d.open),'advanced save controls initially collapsed');
+  check([...$('travel-prep-dialog').querySelectorAll('details')].every(d=>!d.open),'advanced save controls initially collapsed');check($('offline-photo-go').textContent==='まとめて保存'&&$('batch-map-include').checked,'one bulk save includes map');check(typeof CASTLE_NATIONAL_MAP_SAVE==='function'&&typeof CASTLE_TERRAIN.saveBatch==='function'&&typeof CASTLE_OFFLINE_DETAIL.saveBatch==='function','bulk map providers ready');
   const prep=$('offline-photo-panel'),preset=k=>prep.querySelector('[data-prep-preset="'+k+'"]');
   check($('offline-photo-scope').value==='all'&&$('offline-photo-depth').value==='6'&&$('travel-prep-related').checked&&$('travel-prep-history-include').checked&&$('travel-prep-old-include').checked&&$('travel-prep-maps-include').checked&&preset('full').getAttribute('aria-pressed')==='true','maximum download default');
   // Real browser image decode and render, with a local cache fixture and no external requests.
