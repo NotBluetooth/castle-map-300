@@ -285,3 +285,118 @@ dialog :is(.dialog-title,.museum-header)>button,dialog .dialog-title button[data
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title h2{font-size:18px}
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{padding-inline:9px}
 }
+
+/* Responsive shell: measure available viewport/container space, not device names.
+   Keep the map camera mounted and primary navigation reachable at every ratio. */
+:root{--primary-screen-nav-height:calc(59px + env(safe-area-inset-bottom))}
+html,body{width:100%;min-width:0;margin:0}
+#app:not(.full-map){width:100%;max-width:none;min-width:0;min-height:0;height:100vh;height:100dvh}
+#app:not(.full-map)>header{min-width:0;flex:none}
+#app>header :is(.top,.topbuttons,.map-header-nav,.regions){min-width:0}
+#app>header .topbuttons{flex:none;display:flex;align-items:center}
+#app #maparea{min-width:0;width:100%;flex:1 1 0}
+#app .searchbar input{flex:1 1 0;width:auto;min-width:0}
+#app .searchbar button{flex:none}
+#app:not(.full-map) #primary-nav{
+ width:100%;min-width:0;max-width:100%;height:var(--primary-screen-nav-height);
+ flex:none;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+ padding:5px max(8px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:2px;
+}
+#app[data-primary-page]:not([data-primary-page=map])>#primary-nav{position:fixed;inset:auto 0 0;height:var(--primary-screen-nav-height);margin:0;visibility:visible}
+#app:not(.full-map) #primary-nav button{min-width:0;min-height:0;height:100%;padding:3px 2px;overflow:visible;line-height:1.2}
+#app:not(.full-map) #primary-nav button span{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+:is(#list,#journal,#mode-hub,#history-library-dialog)[data-primary-screen][open]{
+ position:fixed;inset:0 0 var(--primary-screen-nav-height);margin:0;width:100%;max-width:100%;min-width:0;
+ height:calc(100vh - var(--primary-screen-nav-height));height:calc(100dvh - var(--primary-screen-nav-height));max-height:none;min-height:0;
+ border:0;border-radius:0;box-sizing:border-box;overscroll-behavior:contain;animation:none;transform:none;
+}
+:is(#list,#journal)[data-primary-screen][open]{padding:calc(10px + env(safe-area-inset-top)) max(12px,calc((100% - 1080px)/2)) 16px;overflow:auto}
+#mode-hub[data-primary-screen][open]{padding:env(safe-area-inset-top) 0 0;overflow:auto}
+#mode-hub[data-primary-screen][open] .mode-hub-head{padding-inline:max(12px,calc((100% - 1080px)/2))}
+#mode-hub[data-primary-screen][open] .mode-hub-body{width:100%;max-width:1080px;margin-inline:auto;min-width:0}
+#history-library-dialog[data-primary-screen][open]{padding:env(safe-area-inset-top) 0 0;overflow:hidden}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{
+ padding-inline:max(12px,calc((100% - 1000px)/2));flex:1 1 0;min-width:0;min-height:0;overflow:auto;
+}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title{flex:none;min-width:0}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple,
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav:not([hidden]){flex:none;min-width:0}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel :is(img,video,iframe,svg,canvas){max-width:100%}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel :is(.detail-priority-card,.guide-facts,.guide-field,.guide-history,.guide-museum,.story-card){min-width:0;max-width:100%}
+@media(min-width:880px){
+ :root{--primary-screen-nav-height:calc(53px + env(safe-area-inset-bottom))}
+ #app:not(.full-map)>header{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,auto);align-items:center;gap:12px;padding:7px 16px}
+ #app>header .map-header-nav{margin-top:0;gap:8px}
+ #app>header .map-header-nav .regions{width:clamp(240px,26vw,400px);max-width:400px}
+ #app>header .top{justify-content:space-between}
+ #app:not(.full-map) #primary-nav{padding:4px max(12px,calc((100% - 760px)/2)) calc(4px + env(safe-area-inset-bottom));gap:5px}
+ #app:not(.full-map) #primary-nav button{flex-direction:row;gap:7px;font-size:13px}
+ #app:not(.full-map) .floating{width:min(580px,calc(100% - 90px));max-width:580px;right:auto}
+ #app.full-map .floating{width:min(580px,calc(100% - 90px));max-width:580px;right:auto}
+ #app #map-selection-card{max-width:460px}
+}
+@media(min-width:800px) and (min-height:500px){
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen{
+  position:fixed;inset:0;margin:auto;width:min(1100px,calc(100% - 32px));max-width:calc(100% - 32px);
+  height:min(920px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+  border:1px solid var(--u-rule);border-radius:18px;overflow:hidden;box-shadow:0 20px 70px #0003;
+ }
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title{
+  grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 20px;
+ }
+ #detail.guide-ready.detail-fullscreen>.dialog-title>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+ #detail.guide-ready.detail-fullscreen>.dialog-title #detail-group{grid-column:auto}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title h2{font-size:24px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple,
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav:not([hidden]){max-width:none;padding-inline:20px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{padding:16px 20px 24px}
+ :is(#directory-castle-detail,#museum-detail){
+  position:fixed;inset:0;margin:auto;width:min(1000px,calc(100% - 32px));max-width:calc(100% - 32px);
+  height:min(920px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);
+  border:1px solid var(--u-rule);border-radius:18px;padding:16px 20px 24px;overflow:auto;
+ }
+}
+@media(max-height:480px){
+ :root{--primary-screen-nav-height:calc(43px + env(safe-area-inset-bottom))}
+ #app:not(.full-map)>header{padding-block:3px}
+ #app:not(.full-map) #primary-nav{padding-block:2px calc(2px + env(safe-area-inset-bottom))}
+ #app:not(.full-map) #primary-nav button{flex-direction:row;gap:4px;min-height:0;font-size:11px}
+ #app:not(.full-map) #primary-nav svg{width:18px;height:18px}
+ #app:not(.full-map) #maparea{min-height:0}
+ #app:not(.full-map) .controls{grid-template-columns:repeat(4,40px);gap:3px}
+ #app.full-map .controls{grid-template-columns:repeat(8,40px);gap:3px}
+ #app .controls button{width:40px;height:40px;min-height:40px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title{padding-block:calc(3px + env(safe-area-inset-top)) 3px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple,
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav:not([hidden]){padding-block:2px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-nav.guide-nav-simple button,
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{min-height:38px}
+}
+@media(min-width:700px) and (max-height:480px){
+ #app:not(.full-map)>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+ #app>header .map-header-nav{margin:0}
+ #app>header .map-header-nav .regions{width:250px;max-width:250px}
+ #detail.guide-ready.detail-fullscreen>.dialog-title>div:first-child{display:flex;flex-direction:column;gap:1px}
+ #detail.guide-ready.detail-fullscreen>.dialog-title #detail-group{grid-column:auto}
+}
+@media(max-width:480px) and (max-height:480px){#app.full-map .controls{grid-template-columns:repeat(4,40px)}}
+@media(max-width:340px){
+ #app>header .top{gap:4px}
+ #app>header .castle-brand{font-size:17px;gap:4px}
+ #app>header #unified-sync-open{font-size:11px;padding-inline:6px}
+ #app .searchbar{gap:3px;padding-left:6px}
+ #app .searchbar button{font-size:12px;padding-inline:5px}
+ #app #primary-nav button{font-size:10px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{padding-inline:9px}
+}
+@media(max-width:285px){
+ #app>header .top{flex-wrap:wrap}
+ #app>header .topbuttons{margin-inline-start:auto}
+ #app .searchbar .universal-search-icon{display:none}
+ #app:not(.full-map) #primary-nav svg{width:17px;height:17px}
+ #app:not(.full-map) #primary-nav button{gap:2px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title{grid-template-columns:minmax(0,1fr) auto}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title h2{font-size:16px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{font-size:10px}
+}

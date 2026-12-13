@@ -196,6 +196,29 @@ async function checkCompact(){
  }catch(e){return {ok:false,width:innerWidth,height:innerHeight,error:String(e.stack||e)};}
 }
 
+// Exercise the live app in desktop, ultrawide, portrait, and resized windows.
+async function checkResponsiveRatio(){
+ const $=id=>document.getElementById(id),check=(x,m)=>{if(!x)throw Error(m)},settle=()=>new Promise(r=>setTimeout(r,140));
+ const bounds=(n,m)=>{const r=n.getBoundingClientRect();check(r.width>0&&r.height>0&&r.left>=-2&&r.top>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2,m+' outside viewport '+JSON.stringify(r.toJSON()));return r};
+ try{
+  $('primary-map').click();await settle();
+  const nav=$('primary-nav'),checkNav=()=>{const bar=bounds(nav,'primary navigation');for(const b of nav.querySelectorAll('button')){const r=bounds(b,b.id);check(r.width>=36&&r.height>=32&&r.top>=bar.top-2&&r.bottom<=bar.bottom+2,b.id+' clipped or undersized');const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);check(hit===b||b.contains(hit),b.id+' is covered');}return bar;};
+  checkNav();check($('maparea').getBoundingClientRect().height>=Math.min(100,innerHeight/3),'map has no usable space');
+  for(const [button,screen] of [['primary-search','list'],['primary-record','journal'],['primary-more','mode-hub']]){
+   $(button).click();await settle();const d=$(screen);check(d.open&&!d.matches(':modal'),screen+' not a primary page');
+   const r=bounds(d,screen),bar=checkNav();check(Math.abs(r.width-innerWidth)<=2,screen+' not filling available width');check(r.bottom<=bar.top+2,screen+' overlaps navigation');
+   check(d.scrollWidth<=d.clientWidth+3,screen+' horizontal overflow');
+  }
+  $('primary-map').click();await settle();checkNav();
+  const d=$('detail');$('detail-title').textContent=CASTLES[0].name;CASTLE_GUIDE.mount(CASTLES[0]);if(!d.open)d.showModal();await settle();
+  bounds(d,'castle detail');const sc=d.querySelector('.guide-scroll');check(sc.clientHeight>=Math.min(80,innerHeight/5)&&sc.clientWidth>0,'detail reader squeezed');
+  for(const k of ['overview','traffic','hist','record']){CASTLE_GUIDE.selectTab(k);await settle();check(sc.scrollWidth<=sc.clientWidth+3,k+' detail horizontal overflow');bounds(d.querySelector('.guide-nav'),'detail tabs');}
+  if(innerWidth>=800&&innerHeight>=500)check(d.getBoundingClientRect().width<=1102,'desktop dialog too wide');
+  d.close();await settle();check(document.documentElement.scrollWidth<=innerWidth+2,'page horizontal overflow');
+  return {ok:true,width:innerWidth,height:innerHeight};
+ }catch(e){return {ok:false,width:innerWidth,height:innerHeight,error:String(e.stack||e)};}
+}
+
 async function main(){
  const chrome=process.env.CHROME_BIN||['google-chrome','chromium','chromium-browser'].find(c=>spawnSync(c,['--version'],{stdio:'ignore'}).status===0);if(!chrome)throw Error('Chromium not installed');
  if(typeof WebSocket==='undefined')throw Error('Node 22+ WebSocket required');
@@ -222,6 +245,13 @@ async function main(){
   for(const [width,height] of [[320,568],[740,390],[768,900]]){
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
     await delay(300);const c=await evaluate('('+checkCompact.toString()+')()',true,18000);if(!c?.ok)throw Error(JSON.stringify(c)+'\n'+errors.join('\n'));console.log('PASS: compact map '+width+'x'+height+' controls and search');
+  }
+  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+  for(const [width,height] of [[320,568],[390,844],[740,390],[600,900],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,720],[3440,1440],[3840,2160],[1024,360]]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false,screenWidth:width,screenHeight:height});
+    await delay(250);const c=await evaluate('('+checkResponsiveRatio.toString()+')()',true,20000);
+    if(!c?.ok)throw Error(JSON.stringify(c)+'\n'+errors.join('\n'));
+    console.log('PASS: responsive navigation and detail '+width+'x'+height);
   }
  }finally{ws?.close();browser.kill();await delay(400);fs.rmSync(dir,{recursive:true,force:true});}
 }

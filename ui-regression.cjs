@@ -2,7 +2,7 @@
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{pathToFileURL}=require('node:url'),{spawnSync}=require('node:child_process');
 const root=__dirname,dir=fs.mkdtempSync(path.join(os.tmpdir(),'castle-ui-')),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=['data.js','premium-data.js','research.js','extras.js','accuracy-data.js','museum-data.js','guide-data.js','visit-guide.js','guide.js','people.js','museums.js'];
-const styles=['style.css','daily.css','premium.css','accuracy.css','museums.css','guide.css','wiki-live.css'];
+const styles=['style.css','daily.css','premium.css','accuracy.css','museums.css','guide.css','wiki-live.css','universal-ui.css'];
 const tag=(id)=>{const m=html.match(new RegExp('<dialog[^>]*id="'+id+'"[^>]*>[\\s\\S]*?</dialog>'));if(!m)throw Error(id);return m[0]};
 async function fixture(){
  const $=id=>document.getElementById(id),check=(v,msg)=>{if(!v)throw Error(msg)};
