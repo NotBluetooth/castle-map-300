@@ -1,0 +1,168 @@
+/* Shared interface system: intentionally separate from map cartography, game artwork and stored data.
+ * Custom themes keep their verified palettes. All controls remain native and keyboard-accessible. */
+:root{
+  --u-font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif;
+  --u-radius:14px;--u-control:10px;--u-gap:12px;
+  --ui-radius:var(--u-radius);--ui-gap:var(--u-gap);
+  --ui-shadow:0 2px 12px #00000012;
+  --archive-shadow:none;--castle-radius:14px;--castle-shadow:0 2px 12px #00000012;
+  --primary-screen-nav-height:calc(59px + env(safe-area-inset-bottom));
+  font-family:var(--u-font);font-size:16px;-webkit-text-size-adjust:100%;
+}
+:root:not(.premium-theme):not(.premium-custom-background){
+  --paper:#F2F2F7;--surface:#FFFFFF;--text:#1C1C1E;--muted:#50505A;--line:#D1D1D6;
+  --accent:#005BC4;--on-accent:#FFFFFF;--focus:#005BC4;--warning:#963C12;
+}
+:root.dark-theme:not(.premium-theme):not(.premium-custom-background){
+  --paper:#151518;--surface:#242428;--text:#F5F5F7;--muted:#BFC0C7;--line:#494950;
+  --accent:#8ABCFF;--on-accent:#111827;--focus:#8ABCFF;--warning:#FFC08B;
+}
+:root{--u-tint:color-mix(in srgb,var(--accent) 12%,var(--surface));--u-subtle:color-mix(in srgb,var(--text) 6%,var(--surface));--u-rule:color-mix(in srgb,var(--line) 78%,var(--surface))}
+body,button,input,select,textarea{font-family:var(--u-font)}
+body{color:var(--text);background:var(--paper)}
+:where(h1,h2,h3,h4){letter-spacing:0;overflow-wrap:anywhere}
+button,select,input,textarea{accent-color:var(--accent)}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+:where(button,summary,a.primary,.file){touch-action:manipulation}
+:where(button[disabled],input[disabled],select[disabled]){cursor:not-allowed;opacity:.5}
+button.primary,a.primary,.actions a.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.universal-icon{display:block;width:22px;height:22px;flex:none}
+.universal-search-icon{display:flex;align-items:center;color:var(--muted);flex:none}
+#app>header{background:var(--surface);border-bottom:1px solid var(--u-rule);box-shadow:none}
+#app>header .castle-brand{font-family:var(--u-font);font-size:clamp(18px,4.8vw,24px);font-weight:800;letter-spacing:-.035em;line-height:1.2;gap:6px}
+#app>header .castle-brand-icon{color:var(--accent);width:24px;height:24px;flex:none}
+#app>header .castle-brand-kicker{display:none}
+#app>header .topbuttons{gap:6px}
+#app>header #settings{display:grid;place-items:center;min-width:44px;min-height:44px;padding:8px;color:var(--accent);background:var(--u-subtle);border:0;border-radius:12px}
+#app>header #unified-sync-open,#app #full-sync-open{background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700;text-shadow:none!important}
+#app>header #unified-sync-open{min-height:44px;border-radius:12px;padding:7px 10px;font-size:13px}
+#unified-sync-open .universal-icon{width:17px;height:17px}
+#app #startup-update-go{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on-accent)!important}
+#app .regions{background:var(--u-subtle);border:0;border-radius:11px;padding:3px;gap:3px}
+#app .regions button{min-height:36px;font-size:14px;font-weight:650;border-radius:8px;box-shadow:none}
+#app .regions button[aria-pressed=true]{background:var(--surface)!important;color:var(--text)!important;box-shadow:0 1px 4px #00000017,inset 0 0 0 1px var(--u-rule)!important}
+#app .regions button[aria-pressed=true] small{color:var(--muted)!important}
+#app .searchbar{background:var(--surface);border:1px solid var(--u-rule);box-shadow:var(--ui-shadow);border-radius:15px;padding:4px 5px 4px 11px}
+#app .searchbar input{min-width:0;min-height:44px;font-weight:500;font-size:16px;background:transparent;color:var(--text)}
+#app .searchbar input::placeholder{color:var(--muted);opacity:1}
+#app .searchbar button{min-height:44px;font-size:13px;border-radius:10px;padding-inline:8px}
+#app #list-open{background:var(--u-tint);color:var(--accent);border:0;box-shadow:none}
+#app #map-tools-toggle{display:flex;align-items:center;justify-content:center;gap:3px;color:var(--text);background:var(--u-subtle);border:0}
+#map-tools-toggle .universal-icon{width:17px;height:17px}
+#app #map-display-tools{border-radius:14px;background:var(--surface);border:1px solid var(--u-rule);box-shadow:var(--ui-shadow);padding:9px;max-height:55dvh;overflow:auto}
+#map-display-tools button:not([hidden]),#map-display-tools select{min-height:44px}
+#app .controls button{display:flex;align-items:center;justify-content:center;border:1px solid var(--u-rule);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 2px 8px #00000013;min-height:44px}
+#app .controls button[aria-pressed=true]{background:var(--u-tint);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#app .controls #current-location{color:var(--accent)}
+#app #map-selection-card{border:1px solid var(--u-rule);border-radius:16px;box-shadow:0 4px 20px #0000001c}
+#app #map-selection-card h2{font-family:var(--u-font);font-size:clamp(19px,4.8vw,25px);font-weight:800;letter-spacing:0}
+#app #map-selection-card .kicker{font-size:12px;letter-spacing:0;color:var(--muted)}
+#app #map-selection-card .actions #detail-open{background:var(--accent);color:var(--on-accent);border:0;font-size:14px;font-weight:750;min-height:44px;border-radius:11px}
+#app #map-selection-card .actions>*{border-radius:9px}
+#app #map-selection-card #clear{min-width:44px;min-height:44px;border:0;background:var(--u-subtle);border-radius:50%}
+#app #primary-nav{background:var(--surface);border-top:1px solid var(--u-rule);box-shadow:none;gap:2px}
+#app #primary-nav button{border:0;min-height:48px;border-radius:11px;line-height:1.3;font-size:12px;font-weight:650;color:var(--muted)}
+#app #primary-nav svg{width:23px;height:23px;stroke-width:1.9}
+#app #primary-nav button[aria-current=page]{background:var(--u-tint);color:var(--accent);font-weight:750}
+#app #primary-nav [aria-current=page]::after{display:none}
+#app #map-footer,#app #sheet{background:var(--surface)}
+/* Modal shells and everyday controls. Preserve each screen's established sizing/scroll layout. */
+dialog{font-family:var(--u-font);border-color:var(--u-rule);border-radius:18px;color:var(--text);box-shadow:0 16px 56px #00000026}
+dialog::backdrop{background:#10131c65}
+:is(#detail,#premium-castle-detail,#directory-castle-detail,#museum-detail,#journal,#list,#options,#rail-dialog,#history-atlas-dialog,#visit-compare,#people-dialog,#travel-prep-dialog) :is(.dialog-title,.museum-header){background:var(--paper);background-image:none;border-bottom:1px solid var(--u-rule);gap:10px}
+:is(#detail,#premium-castle-detail,#directory-castle-detail,#museum-detail,#journal,#list,#options,#rail-dialog,#history-atlas-dialog,#visit-compare,#people-dialog,#travel-prep-dialog) :is(.dialog-title,.museum-header) h2{font-family:var(--u-font);font-size:clamp(21px,5.8vw,29px);font-weight:800;letter-spacing:-.025em;line-height:1.25;color:var(--text);overflow-wrap:anywhere}
+dialog :is(.dialog-title,.museum-header)>button,dialog .dialog-title button[data-close]{min-height:44px;min-width:44px;border:0;background:var(--u-subtle);color:var(--accent);border-radius:12px;font-weight:700;font-size:14px;flex-shrink:0}
+:where(dialog:not(#castle-game-dialog)) button{border-radius:var(--u-control)}
+:where(dialog) :is(input[type=search],input[type=text],input[type=url],input[type=number],input[type=date],select,textarea){color:var(--text);background:var(--surface);border-color:var(--line);border-radius:var(--u-control);font-size:16px;max-width:100%;min-width:0}
+:where(dialog) :is(input[type=search],input[type=text],input[type=url],input[type=number],input[type=date],select){min-height:44px}
+:where(dialog) input:is([type=checkbox],[type=radio]){width:20px;height:20px;flex:none}
+:where(dialog) :is(.check,.file){line-height:1.45}
+:where(dialog) :is(.actions,.guide-actions,.museum-list-actions){gap:8px}
+:where(dialog) :is(.actions,.guide-actions,.museum-list-actions)>:is(button,a,.file){min-height:44px}
+:where(dialog) :is(p,li,dd){overflow-wrap:anywhere}
+:where(dialog) h3{font-size:18px;line-height:1.4;font-weight:750}
+:where(dialog) h4{font-size:16px;line-height:1.45;font-weight:700}
+:where(dialog) .detail-note{line-height:1.65}
+:where(dialog) summary{cursor:pointer;min-height:44px;padding-block:11px;line-height:1.45}
+:is(#detail,#journal,#options) :is(.panel,.extra-entry,.progress-card){box-shadow:none;border:1px solid var(--u-rule);border-radius:14px;background-image:none}
+#journal .progress-card{border-top:1px solid var(--u-rule);background-image:none}
+#detail .detail-section h3{background-image:none;border:0;padding:0;margin:0 0 9px;font-size:18px;line-height:1.4;font-weight:750}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen{border-radius:0;box-shadow:none}
+:is(#detail,#premium-castle-detail).guide-ready>.guide-nav.guide-nav-simple{background:var(--paper);border-bottom:1px solid var(--u-rule);gap:5px}
+:is(#detail,#premium-castle-detail).guide-ready>.guide-nav.guide-nav-simple button{background:var(--surface);color:var(--muted);border:1px solid var(--u-rule);border-radius:10px;min-height:46px;box-shadow:none;white-space:normal}
+:is(#detail,#premium-castle-detail).guide-ready>.guide-nav.guide-nav-simple button[aria-selected=true],.detail-fullscreen .guide-subnav button[aria-pressed=true],.detail-fullscreen .guide-subnav button[aria-selected=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);box-shadow:none;font-weight:750}
+.detail-fullscreen .guide-nav-simple button strong{font-size:13px;font-weight:750;line-height:1.35}
+.detail-fullscreen .guide-nav-simple button small{font-size:11px;line-height:1.3}
+.detail-fullscreen .guide-subnav button{min-height:44px;border-radius:10px}
+.guide-panel .ed-lead .ed-name,.ed-lead .ed-name,.guide-panel .ed-lead-text,.ed-lead-text{font-family:var(--u-font);letter-spacing:0}
+.guide-panel .ed-lead-text,.ed-lead-text{font-weight:500;line-height:1.75}
+#detail .detail-priority-card,#premium-castle-detail .detail-priority-card,.guide-panel :is(.guide-history,.guide-museum,.story-card,.visit-compact){background:var(--surface);border-color:var(--u-rule);border-radius:14px;box-shadow:none}
+.detail-priority-card>h3{border-bottom:1px solid var(--u-rule);font-weight:750;font-size:18px}
+.guide-panel .quick-facts{background:var(--u-subtle)}
+.guide-panel .guide-purpose-grid button,.detail-shortcuts button{background:var(--surface);border-radius:12px;border-color:var(--u-rule);min-height:54px}
+.guide-panel .guide-purpose-grid button strong{font-size:15px;font-weight:750}
+.guide-panel .guide-purpose-grid button small{font-size:12px;line-height:1.4}
+.guide-panel :is(.guide-source-fold,.visit-fold),.guide-legacy,.related-youtube-card{border-radius:12px;border-color:var(--u-rule);box-shadow:none}
+/* Consistent list presentation for search, records, facilities and people. */
+#list-items .explore-item,#museum-results .museum-item,#premium-list-items .premium-list-item,.result,.map-choice-item{border-color:var(--u-rule);border-radius:12px;box-shadow:none}
+#list-items .explore-main{min-height:48px;line-height:1.5}
+#list-items .explore-main b{font-size:17px}
+#museum-results .museum-item{background:var(--surface)}
+#museum-results .museum-item strong{font-size:17px}
+#journal .progress-card,#journal .extra-entry{padding:13px}
+#journal .progress-card h3{font-size:16px}
+#mode-hub .mode-hub-head{background:var(--paper);border-color:var(--u-rule)}
+#mode-hub .mode-hub-head h2{font-family:var(--u-font);font-size:26px;font-weight:800;letter-spacing:-.02em}
+#mode-hub .mode-hub-actions button{min-height:44px;border:0;background:var(--u-subtle);color:var(--accent);border-radius:12px;font-weight:700}
+#mode-hub .mode-group h3{font-size:14px;color:var(--muted);font-weight:700;margin:16px 4px 8px}
+#mode-hub .mode-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:7px}
+#mode-hub .mode-card{min-height:62px;padding:10px 12px;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;border-radius:12px;border:1px solid var(--u-rule);box-shadow:none}
+#mode-hub .mode-copy strong{font-size:16px;font-weight:700;line-height:1.4}
+#mode-hub .mode-copy small{font-size:12px;color:var(--muted);line-height:1.4}
+#mode-hub .mode-emblem{background:var(--u-tint);color:var(--accent);border:0;border-radius:10px;font-size:17px}
+#mode-hub .mode-arrow{display:block;font-size:19px;color:var(--muted)}
+#options .v5-nav{display:block;background:none;border:0;box-shadow:none;position:static;padding:0;margin:10px 0 12px}
+#options #travel-prep-settings{width:100%;min-height:48px;background:var(--accent);color:var(--on-accent);border-color:var(--accent);border-radius:12px;font-size:16px}
+#options .universal-settings-group,#options>details.advanced{background:var(--surface);border:1px solid var(--u-rule);border-radius:13px;margin:8px 0;padding:0 12px}
+#options .universal-settings-group>summary,#options>details.advanced>summary{min-height:52px;font-size:16px;font-weight:700;padding:14px 0;color:var(--text)}
+#options .universal-settings-body{padding:0 0 10px;min-width:0}
+#options .universal-settings-body>.panel{border:0!important;box-shadow:none;padding:0;background:transparent;margin:0}
+#options .universal-settings-body>.panel>h3{font-size:15px;color:var(--muted);margin:6px 0 10px}
+#options .universal-settings-body label{line-height:1.5}
+#options .universal-settings-body label.check{min-height:44px;align-items:center}
+#options .universal-settings-body select{width:100%}
+#options .universal-settings-body input[type=color]{min-height:38px;border-radius:8px}
+#travel-prep-dialog{border-radius:18px}
+#travel-prep-dialog #offline-photo-panel .prep-presets button{min-height:50px;background:var(--surface);border-color:var(--u-rule);border-radius:11px;box-shadow:none}
+#travel-prep-dialog #offline-photo-panel .prep-presets button[aria-pressed=true]{background:var(--u-tint);border:2px solid var(--accent)}
+#travel-prep-dialog .prep-advanced,#travel-prep-dialog .save-center-secondary>details{border-color:var(--u-rule);border-radius:12px}
+#travel-prep-dialog .prep-advanced>summary,#travel-prep-dialog .save-center-secondary>details>summary{min-height:48px;font-size:15px;padding-block:13px}
+#travel-prep-dialog .save-center-app-only button{min-height:44px}
+#travel-prep-dialog #offline-photo-go{background:var(--accent);color:var(--on-accent);border-color:var(--accent);border-radius:12px}
+#history-library-dialog{font-family:var(--u-font);--hl-bg:#F2F2F7;--hl-card:#FFFFFF;--hl-ink:#1C1C1E;--hl-muted:#50505A;--hl-line:#D1D1D6;--hl-accent:#005BC4}
+:root.dark-theme #history-library-dialog{--hl-bg:#151518;--hl-card:#242428;--hl-ink:#F5F5F7;--hl-muted:#BFC0C7;--hl-line:#494950;--hl-accent:#8ABCFF;--on-accent:#111827;color-scheme:dark}
+#history-library-dialog :is(.hl-study-home,.hl-section,.hl-person-entry,.hl-study-reading,.hl-lecture-card){font-family:var(--u-font);border-radius:14px;box-shadow:none}
+#history-library-dialog :is(.hl-study-home,.hl-study-reading) h2{font-family:var(--u-font);font-size:clamp(21px,5vw,28px);letter-spacing:-.02em}
+#history-library-dialog .hl-study-reading p{line-height:1.8}
+@media(max-width:420px){
+ #app>header .castle-brand{font-size:18px}
+ #app>header #unified-sync-open{font-size:12px;padding-inline:7px}
+ #app>header #unified-sync-open .universal-icon{display:none}
+ #app .searchbar button{padding-inline:6px;font-size:12px}
+ #map-tools-toggle .universal-icon{width:15px;height:15px}
+ #mode-hub .mode-grid{grid-template-columns:1fr}
+ .detail-fullscreen .guide-nav-simple button small{font-size:10px}
+}
+@media(max-height:480px){
+ :root{--primary-screen-nav-height:calc(44px + env(safe-area-inset-bottom))}
+ #app:not(.full-map)>header{padding-block:3px}
+ #app>header #settings,#app>header #unified-sync-open{min-height:36px}
+ #app .regions button{min-height:30px}
+ #app #primary-nav button{min-height:38px;flex-direction:row;gap:5px}
+ #app #primary-nav svg{width:19px;height:19px}
+ #app .searchbar input,#app .searchbar button{min-height:38px}
+ #app .controls button{min-height:36px}
+ #app #map-selection-card .actions #detail-open{min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){:is(#app,dialog) :is(button,a,input,select,summary){transition:none!important;animation:none!important}}
+@media(prefers-contrast:more){:root{--u-rule:var(--text)}#app #primary-nav button[aria-current=page],#options .universal-settings-group,#travel-prep-dialog .prep-advanced{outline:2px solid var(--accent);outline-offset:-2px}}

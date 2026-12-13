@@ -1,5 +1,5 @@
 {
-  "version": "10.2.84",
+  "version": "10.2.85",
   "files": [
     "./",
     "./index.html",
@@ -65,20 +65,21 @@
     "./power-sengoku-model.json",
     "./POWER-DATA-SOURCES.md",
     "./POWER-MODEL-LICENSE.txt",
+    "./universal-ui.css",
     "./version.json"
   ],
   "assets": {
     "index.html": {
-      "bytes": 83622,
-      "sha256": "5fafaf2753f3f7ff784567346eb237c0f3ad947218981b09d14625a5625f5bd3"
+      "bytes": 86576,
+      "sha256": "e30ca58c40431ff3389f2a9d0420f872b1809e40bf921ff69c1e6f8e55ea6fa0"
     },
     "style.css": {
       "bytes": 139080,
       "sha256": "9e4f12ed01c408719b7ee5869af0920911022509c88a2c54d19a2ed01962a74c"
     },
     "app.js": {
-      "bytes": 202753,
-      "sha256": "a8bbbda87b9738e5bd8138c3f23e2d25aadde2e38ca7f8641b46d7b71e08521d"
+      "bytes": 202849,
+      "sha256": "f970a760aedc02843cd885f7532e7d108cfc32298f193eb37356c5278f97c930"
     },
     "data.js": {
       "bytes": 221390,
@@ -158,7 +159,7 @@
     },
     "premium.js": {
       "bytes": 16065,
-      "sha256": "7112811ae5a6230f6d572535bae5569679f50ac2220332707beca17896a5a8b3"
+      "sha256": "839cca08463ce2ab2b2fc64c239087ad220d9ebe7a289a4878351d9de825e29e"
     },
     "online-map.js": {
       "bytes": 626,
@@ -319,6 +320,10 @@
     "related-videos.js": {
       "bytes": 128928,
       "sha256": "6fe35c317ff5cebe90209b518d290db7db99a8d0ac41f25d695f42141ea9bb8f"
+    },
+    "universal-ui.css": {
+      "bytes": 16722,
+      "sha256": "abc5beea8a32502f8776e3580f1fabd6e1889c6bf61bcca7dec381e1562c7567"
     }
   }
 }
