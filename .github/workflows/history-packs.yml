@@ -1,0 +1,37 @@
+name: Publish castle historical excerpt packs
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 3 * * *'
+  push:
+    branches: [main]
+    paths: ['history-pack-builder.cjs', '.github/workflows/history-packs.yml']
+permissions:
+  contents: write
+concurrency:
+  group: castle-history-pack-publisher
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'NotBluetooth/castle-map-300' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and publish immutable licensed reference shards
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch origin research/school-history-stories-20261209 castle-history-packs-v1
+          git show origin/research/school-history-stories-20261209:wiki-dump-matches.json > "$RUNNER_TEMP/history-dump.json"
+          git worktree add --detach "$RUNNER_TEMP/castle-history-packs" origin/castle-history-packs-v1
+          node history-pack-builder.cjs "$RUNNER_TEMP/history-dump.json" "$RUNNER_TEMP/castle-history-packs"
+          git -C "$RUNNER_TEMP/castle-history-packs" add index.json packs
+          if git -C "$RUNNER_TEMP/castle-history-packs" diff --cached --quiet; then exit 0; fi
+          git -C "$RUNNER_TEMP/castle-history-packs" commit -m 'Publish licensed historical excerpt shards'
+          git -C "$RUNNER_TEMP/castle-history-packs" push origin HEAD:refs/heads/castle-history-packs-v1

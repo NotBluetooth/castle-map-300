@@ -28,7 +28,7 @@ async function checkMap(){
   check([...$('travel-prep-dialog').querySelectorAll('details')].every(d=>!d.open),'advanced save controls initially collapsed');check($('offline-photo-go').textContent==='まとめて保存'&&$('batch-map-include').checked,'one bulk save includes map');check(typeof CASTLE_NATIONAL_MAP_SAVE==='function'&&typeof CASTLE_TERRAIN.saveBatch==='function'&&typeof CASTLE_OFFLINE_DETAIL.saveBatch==='function','bulk map providers ready');
   // Exercise the real save button with controlled providers; never download the 574 MB archive in CI.
   const savedNet=Object.getOwnPropertyDescriptor(navigator,'onLine'),savedNational=window.CASTLE_NATIONAL_MAP_SAVE,savedTerrain=CASTLE_TERRAIN.saveBatch,savedLocal=CASTLE_OFFLINE_DETAIL.saveBatch;
-  const chosen=['offline-photo-include','travel-prep-history-include','batch-map-local'].map(id=>[$(id),$(id).checked]);
+  const chosen=['offline-photo-include','travel-prep-history-include','batch-map-local','batch-bgm-include'].map(id=>[$(id),$(id).checked]);
   let resolveUpdate,startedMap=false;const delayed=new Promise(r=>resolveUpdate=r);
   const previousSteps=CASTLE_WIKI_LIVE.setTravelInfoSteps(()=>[{id:'update',run:()=>delayed},{id:'research',run:async()=>({ok:true,status:'情報保存済み'})},{id:'sources',run:async()=>({ok:true,status:'出典保存済み'})},{id:'offline-info',run:async()=>({ok:true,status:'資料保存済み'})}]);
   try{
