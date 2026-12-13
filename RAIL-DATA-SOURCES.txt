@@ -1,6 +1,0 @@
-国土数値情報（鉄道データ）（国土交通省）2024年度、基準日2024-12-31を加工して作成。
-https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html
-CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
-加工元：https://github.com/antfu/mlit-json/tree/8e19627dc5db492ea4a3d9fd8501d5ccb862ef28
-Blob: d1ae554ae4b907867981323a955042c4741a8e69
-10,235件は路線別駅レコード数であって駅の実数ではない。名称・座標は原データのまま、路線・事業者・種別を辞書化。2025年度版は未統合。空間インデックス・文字正規化は本ユーザーのOffline Tools map-national396.js / map-quality394.jsを参考に城郭向けに再実装。駅情報は現在の時刻表・営業・駅出入口・徒歩経路を保証しない。
