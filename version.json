@@ -1,5 +1,5 @@
 {
-  "version": "10.2.89",
+  "version": "10.2.90",
   "files": [
     "./",
     "./index.html",
@@ -70,16 +70,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 88698,
-      "sha256": "c82b05b3a3b4747086de63c53a1161bf2c57e1e4ff1b7d6dbe766a738cca8144"
+      "bytes": 89162,
+      "sha256": "73a20ba933751e840ad5b35afedac48eef2a28a105624e87c810616a6bad9442"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 204827,
-      "sha256": "c39b67844e9c20a58dde1c98088c16758f6098186b5fdf5ae043f7670fc2f739"
+      "bytes": 207028,
+      "sha256": "e5b76cbcf3ba2bf8701f23653fd2b65e3dd7a2a0ca9e4dee85d329bdf3f7cd50"
     },
     "data.js": {
       "bytes": 221390,
@@ -158,8 +158,8 @@
       "sha256": "75d9483d5061637ecd73cdb04b163b30a74f3e00d0f4654ce63d3ccfea51e410"
     },
     "premium.js": {
-      "bytes": 16065,
-      "sha256": "839cca08463ce2ab2b2fc64c239087ad220d9ebe7a289a4878351d9de825e29e"
+      "bytes": 17620,
+      "sha256": "21251ecdcbd93df6d7800f03e35e46ca13d8a78e77938f316d83349c36214640"
     },
     "online-map.js": {
       "bytes": 626,
@@ -182,8 +182,8 @@
       "sha256": "f739bb09a9094ab77f141d409d42eb9439da5fdc79874cfec95ddf974a2d9ccc"
     },
     "museums.js": {
-      "bytes": 20072,
-      "sha256": "76cf9f2ddbf8040070f01f4f55113ab518626fa1288c23ecb9f551701415300a"
+      "bytes": 21217,
+      "sha256": "0f68ba50bec43081e51ad92e1b2fa1a47abad87002baf39b685087f15941a913"
     },
     "museums.css": {
       "bytes": 6662,
@@ -286,12 +286,12 @@
       "sha256": "ff5bbb1c22807a0215a9192d41d5e619076ca0e000bae542f5f3944ce47d6af8"
     },
     "historic-spots.js": {
-      "bytes": 1512597,
-      "sha256": "6e552e37a3450c0398f072c36d439674d6a48ce0d28b63a4b896f6e21ac477a5"
+      "bytes": 1513705,
+      "sha256": "67753e0bc8c266656204f32b69f171dbe453c348dbb627b81aabbf97d9a72355"
     },
     "castle-directory-data.js": {
-      "bytes": 492524,
-      "sha256": "67f235c2cfd2032882ca407f59a16a5b42e7ab9253e404997b5984f5952dd410"
+      "bytes": 492923,
+      "sha256": "0a31591ddbc4643c940b793284df9bfdbcdd34b37d0ddc3815f60b167684cecb"
     },
     "power-regions.js": {
       "bytes": 10874,
@@ -322,8 +322,8 @@
       "sha256": "6fe35c317ff5cebe90209b518d290db7db99a8d0ac41f25d695f42141ea9bb8f"
     },
     "universal-ui.css": {
-      "bytes": 24767,
-      "sha256": "e1338e67f34f77f132db4900d0ef4567e0c66ab7a02787483f17eaaefdf19bdf"
+      "bytes": 25724,
+      "sha256": "76d0c55191d1318bb49d93da677e5909f8d4d45146713dc6b76d14cc8f4e0307"
     }
   }
 }

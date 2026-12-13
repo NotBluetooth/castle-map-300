@@ -20,6 +20,7 @@ jobs:
         run: |
           node map-cartography-regression.cjs
           node prefecture-regression.cjs
+          node site-integrity-regression.cjs
       - name: Verify release and count missing castle information
         run: |
           node tools/creator-video-manager.cjs selftest
