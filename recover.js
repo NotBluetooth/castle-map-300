@@ -63,6 +63,7 @@
    const release=await timeout(latest(),20000,'公開版の確認');j=release.j;
    $('latest').textContent='公開版：Ver.'+j.version;$('progress').max=j.files.length;
    let active=await workerVersion();$('current').textContent='稼働版：'+(active?'Ver.'+active:'未確認');
+   if(active&&active.localeCompare(j.version,undefined,{numeric:true})>0)throw Error('公開版が稼働版より古いため、稼働版を維持します');
    await stage(j,release.raw);
    policy=await timeout(caches.open(policyName),CACHE_TIMEOUT,'更新設定を開く');
    if(active!==j.version){
