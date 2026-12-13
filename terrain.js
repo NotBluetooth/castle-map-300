@@ -338,7 +338,7 @@ function profile(v,selected,list){
 }
 function draw(v){
  view={...v,center:[...v.center]};if(!layer||!Number.isFinite(v.scale)||v.scale<=0)return;
- if($('options')?.open)controls();
+ if($('options')?.open||$('travel-prep-dialog')?.open)controls();
  const info=$('terrain-info'),toggle=$('terrain-toggle'),quick=$('terrain-quick');
  toggle.setAttribute('aria-pressed',String(enabled));quick.setAttribute('aria-pressed',String(enabled));info.hidden=!enabled;
  $('atlas').classList.toggle('terrain-on',enabled);
@@ -401,7 +401,7 @@ function init(b){
  $('map-footer').insertBefore(toggle,$('scale'));
  const info=el('section',null,{id:'terrain-info','aria-label':'地形凡例'});info.hidden=true;
  const row=el('div',null,{class:'terrain-top'}),legend=el('div',null,{id:'terrain-legend',class:'terrain-legend','aria-label':'地形の色分け'});
- const settings=el('button','地形を保存',{type:'button',id:'terrain-open'});settings.onclick=()=>{$('settings').click();const c=hooks?.selected?.();$('terrain-target').value=c&&(c.group===3?'eu':'jp')===view?.region?'castle':'view';controls();panel.scrollIntoView({block:'start'});};
+ const settings=el('button','地形を保存',{type:'button',id:'terrain-open'});settings.onclick=()=>{const c=hooks?.selected?.();$('terrain-target').value=c&&(c.group===3?'eu':'jp')===view?.region?'castle':'view';controls();window.CASTLE_SAVE_CENTER?.open('terrain-panel');};
  const modeSelect=el('select',null,{id:'terrain-display-mode','aria-label':'地形表示モード'});for(const [value,label] of [['elevation','標高・起伏'],['shade','陰影のみ'],['slope','傾斜角']])modeSelect.append(el('option',label,{value}));modeSelect.value=mode;modeSelect.onchange=()=>setMode(modeSelect.value);
  row.append(modeSelect,settings);
  const details=el('details',null,{id:'terrain-profile'});details.append(el('summary','城周辺の標高断面図'),el('div',null,{id:'terrain-profile-graph'}));details.addEventListener('toggle',()=>hooks?.redraw());

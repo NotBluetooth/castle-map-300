@@ -108,7 +108,7 @@ function renderList(){
   const row=node('div',null,{class:'mini-row'}),body=node('div'),b=node('button','削除',{type:'button'});
   body.append(node('strong',p.name),node('small',' '+(p.km===1?'中心から1 km':'中心から0.5 km')+'／'+p.ways.toLocaleString()+'地物／取得 '+new Date(p.savedAt).toLocaleDateString('ja-JP')));
   b.onclick=async()=>{if(request||!confirm(p.name+' の保存地図を削除しますか？'))return;try{await transaction('readwrite',s=>s.delete(p.id));packs=packs.filter(x=>x.id!==p.id);revision++;renderList();hooks?.redraw();say('保存地図を削除しました。');}catch{say('地図を削除できませんでした。');}};
-  const jump=node('button','表示',{type:'button'});jump.onclick=()=>{hooks?.focus?.(p);$('options')?.close();};
+  const jump=node('button','表示',{type:'button'});jump.onclick=()=>{hooks?.focus?.(p);if($('travel-prep-dialog')?.open)$('travel-prep-dialog').close();else $('options')?.close();};
   row.append(body,jump,b);list.append(row);
  }
  updateControls();
@@ -147,7 +147,7 @@ function render(v){
  if(!layer)return;
  view={...v,center:[...v.center]};
  if(!v.center.every(Number.isFinite)||!Number.isFinite(v.scale)||v.scale<=0)return;
- if($('options')?.open)updateControls();
+ if($('options')?.open||$('travel-prep-dialog')?.open)updateControls();
  const live=$('atlas').classList.contains('online-map-active')||$('atlas').classList.contains('eu-vector-active');
  const west=v.center[0]-v.width/(2*v.scale),east=v.center[0]+v.width/(2*v.scale),south=v.center[1]-v.height/(2*v.scale),north=v.center[1]+v.height/(2*v.scale);
  const visible=packs.filter(p=>{if(p.region!==v.region)return false;const [w,s,e,n]=box(p);return w<=east&&e>=west&&s<=north&&n>=south;});
@@ -204,7 +204,7 @@ function init(b){
  panel.append(targetSelect,size,node('p','保存場所を確認中',{id:'offline-detail-location',class:'detail-note'}),row,node('p','保存領域を確認中…',{id:'offline-detail-status',role:'status','aria-live':'polite'}),node('p','0 / 8 地域保存済み',{id:'offline-detail-count'}),node('div',null,{id:'offline-detail-list'}),attribution);
  document.querySelector('.online-map-settings').append(panel);
  button=node('button','地図保存',{id:'offline-detail-open',type:'button'});$('quick-filters').append(button);
- button.onclick=()=>{$('settings').click();if(hooks?.selected?.()&&!$('offline-detail-castle').disabled)targetSelect.value='castle';else targetSelect.value='center';updateControls();panel.scrollIntoView({block:'start'});};
+ button.hidden=true;button.onclick=()=>{if(hooks?.selected?.()&&!$('offline-detail-castle').disabled)targetSelect.value='castle';else targetSelect.value='center';updateControls();window.CASTLE_SAVE_CENTER?.open('offline-detail-panel');};
  window.addEventListener('online',updateControls);window.addEventListener('offline',()=>{request?.abort();updateControls();});window.addEventListener('pagehide',()=>request?.abort());
  updateControls();load();
 }

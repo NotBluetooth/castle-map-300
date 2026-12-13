@@ -22,6 +22,8 @@ async function checkMap(){
   $('primary-record').click();check($('journal').open&&!$('list').open,'one full page at a time');check($('journal').dataset.primaryScreen==='record','record is a page');check($('primary-record').getAttribute('aria-current')==='page','record selected');
   $('primary-map').click();check(!$('journal').open&&$('app').dataset.primaryPage==='map','map restores from record');check($('atlas').getAttribute('viewBox')===navCamera,'page switches preserve map viewBox');
   $('primary-more').click();check($('mode-hub').open,'direct menu');$('mode-prep-feature').click();check($('travel-prep-dialog').open&&!$('mode-hub').open,'featured update destination');
+  for(const id of ['offline-panel','shared-map-panel','offline-detail-panel','terrain-panel','v5-storage','castle-bgm-save'])check($('travel-prep-dialog').contains($(id)),id+' is in unified save center');
+  check([...$('travel-prep-dialog').querySelectorAll('details')].every(d=>!d.open),'advanced save controls initially collapsed');
   const prep=$('offline-photo-panel'),preset=k=>prep.querySelector('[data-prep-preset="'+k+'"]');
   check($('offline-photo-scope').value==='all'&&$('offline-photo-depth').value==='6'&&$('travel-prep-related').checked&&$('travel-prep-history-include').checked&&$('travel-prep-old-include').checked&&$('travel-prep-maps-include').checked&&preset('full').getAttribute('aria-pressed')==='true','maximum download default');
   // Real browser image decode and render, with a local cache fixture and no external requests.
