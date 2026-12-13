@@ -1,6 +1,6 @@
 
 /* Shared theme tokens. Explicit map marker and map color settings remain separate. */
-:root{--surface:#fff;--map-outline:#96a59b;--on-accent:#fff;--extra-pin:#a96e31;--warning:#984718;--focus:#285c49;--ink:var(--text);--card:var(--surface)}
+:root{--surface:#fff;--map-outline:#96a59b;--on-accent:#fff;--extra-pin:#B47B00;--warning:#984718;--focus:#285c49;--ink:var(--text);--card:var(--surface)}
 :root.dark-theme{--surface:#263b30;--map-outline:#8fa39b;--accent:#a6d9c0;--on-accent:#18241e;--warning:#f4c67f;--focus:#a6d9c0;color-scheme:dark}
 :root.premium-theme,:root.premium-custom-background{--paper:var(--premium-paper);--surface:var(--premium-surface);--text:var(--premium-ink);--muted:var(--premium-muted);--line:var(--premium-line);--accent:var(--premium-accent);--on-accent:var(--premium-on-accent);--warning:var(--premium-warning);--focus:var(--premium-focus);color-scheme:light}
 :root.premium-night,:root.premium-custom-dark{color-scheme:dark}

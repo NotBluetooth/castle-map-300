@@ -1,5 +1,5 @@
 {
-  "version": "10.2.82",
+  "version": "10.2.83",
   "files": [
     "./",
     "./index.html",
@@ -69,16 +69,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 83297,
-      "sha256": "1622355dcc4f3018a06ffad1d3110c8efcc8ee25e562bf8534ab15e9c877830f"
+      "bytes": 84693,
+      "sha256": "e9cecafefb3eb25997088088c356b8e1901b5301530c75b26a64f3d5c69d9011"
     },
     "style.css": {
-      "bytes": 135215,
-      "sha256": "70035028f321fc3e4b50288aacb9412359ad0c0c4fcdb0fc65da9b642c26f94e"
+      "bytes": 136539,
+      "sha256": "6b88d9f1303e5141fc4912bdc199a44f61397e9016319f8b7efd3abfe1a36025"
     },
     "app.js": {
-      "bytes": 202089,
-      "sha256": "3fc69c1e1d7477cda93672418a92c00770c28160c87f7c1e176ce160eb50536a"
+      "bytes": 202368,
+      "sha256": "b06bef0981ba582e1147aa9ceedbc891a1469595057b742360484eee9f11d5ee"
     },
     "data.js": {
       "bytes": 221390,
@@ -150,7 +150,7 @@
     },
     "premium.css": {
       "bytes": 3206,
-      "sha256": "9f4cfbc0141d97c7fa148bcc6af7d1ebe4a4aabc9f2bd95f87cb024f77c1ac1c"
+      "sha256": "cbd4782b10b8a4eba16821f746bc601d81965552d2ca1f42d31133ced47648d6"
     },
     "premium-data.js": {
       "bytes": 64719,
@@ -158,7 +158,7 @@
     },
     "premium.js": {
       "bytes": 16065,
-      "sha256": "cd9d99aaef6117ca511b70480fb2b03b333f752959f788ffbaf1c763d8302fae"
+      "sha256": "7112811ae5a6230f6d572535bae5569679f50ac2220332707beca17896a5a8b3"
     },
     "online-map.js": {
       "bytes": 672,
@@ -181,8 +181,8 @@
       "sha256": "f739bb09a9094ab77f141d409d42eb9439da5fdc79874cfec95ddf974a2d9ccc"
     },
     "museums.js": {
-      "bytes": 19911,
-      "sha256": "9dd702ccdd88c742843277e1921650212058d937a67823f9a662a5d231212140"
+      "bytes": 20072,
+      "sha256": "76cf9f2ddbf8040070f01f4f55113ab518626fa1288c23ecb9f551701415300a"
     },
     "museums.css": {
       "bytes": 6662,
