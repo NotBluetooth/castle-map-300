@@ -1,5 +1,5 @@
 {
-  "version": "10.2.95",
+  "version": "10.2.96",
   "files": [
     "./",
     "./index.html",
@@ -70,16 +70,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 89276,
-      "sha256": "18f4f6fae322cb1966d12a0fb15d609d13c02e76c125e0d81989e9bc99b21486"
+      "bytes": 89721,
+      "sha256": "225f06874eb66e329d3fac34295563d4789fffb606acf748cf915cea0691f93b"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 207029,
-      "sha256": "53c936d2aa3af2a7b13fd6e4b4d28d8cc36c5743f2e1c367ed7d6ee48da710fe"
+      "bytes": 207023,
+      "sha256": "4c444cf699b0921d0d89655069e60f106aa6adb472a8c310efe68084069cc4be"
     },
     "data.js": {
       "bytes": 221390,
@@ -206,8 +206,8 @@
       "sha256": "31d972f3e13a55b0847907b4e6dc1880c2f8f3b77ca1114d470546a23c695ccc"
     },
     "wiki-live.js": {
-      "bytes": 160789,
-      "sha256": "88451d27bf036ff4c3d5d20ad1c17c72547b9781698b387e5cb293cb1fde2c33"
+      "bytes": 162852,
+      "sha256": "fbd1123247c42c53140d44318c5bd95e92b71b46665040c884ff955a0dbc41b9"
     },
     "wiki-live.css": {
       "bytes": 10202,
@@ -282,8 +282,8 @@
       "sha256": "faef599fad7d66fd410ea61fd924cde4a905eee7493d37302a9eb0b4d0e130f9"
     },
     "castle-bgm.js": {
-      "bytes": 34555,
-      "sha256": "ff5bbb1c22807a0215a9192d41d5e619076ca0e000bae542f5f3944ce47d6af8"
+      "bytes": 39350,
+      "sha256": "02a47cc695540387f6a99899169cd3b83862fdf5786c1631dbe897b8377bfe32"
     },
     "historic-spots.js": {
       "bytes": 1513705,

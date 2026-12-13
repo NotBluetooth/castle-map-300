@@ -27,6 +27,7 @@ jobs:
         run: |
           node photo-pack-builder.cjs --selftest
           node bulk-download-regression.cjs
+          node media-bgm-regression.cjs
       - name: Install HTML entity decoder
         run: npm install --prefix "$RUNNER_TEMP/photo-pack-deps" --no-package-lock --ignore-scripts he@1.2.0
       - name: Open independent pack branch

@@ -2,7 +2,7 @@ name: Validate castle release
 on:
   push:
     branches: [main]
-    paths: ['related-videos.js', 'tools/creator-video-manager.cjs', 'app.js', 'index.html', 'sw.js', 'tools/release-integrity.cjs', 'version.json', 'guide-data.js', 'guide.js', 'guide.css', 'museums.js', 'museums.css', 'regression.cjs', 'travel-prep-regression.cjs', 'audit.cjs', 'ui-regression.cjs', 'map-ui-regression.cjs', 'map-cartography-regression.cjs', 'map-cartography.js', 'map-shoreline-*.js', 'map-ferry-overview.js', 'shared-map.js', '.github/workflows/validate-release.yml']
+    paths: ['related-videos.js', 'tools/creator-video-manager.cjs', 'app.js', 'index.html', 'sw.js', 'tools/release-integrity.cjs', 'version.json', 'guide-data.js', 'guide.js', 'guide.css', 'museums.js', 'museums.css', 'regression.cjs', 'travel-prep-regression.cjs', 'castle-bgm.js', 'wiki-live.js', 'media-bgm-regression.cjs', 'audit.cjs', 'ui-regression.cjs', 'map-ui-regression.cjs', 'map-cartography-regression.cjs', 'map-cartography.js', 'map-shoreline-*.js', 'map-ferry-overview.js', 'shared-map.js', '.github/workflows/validate-release.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +17,9 @@ jobs:
       - name: Verify release manifest and all file hashes before update tests
         run: node tools/release-integrity.cjs
       - name: Verify resumable bulk download and stalled storage recovery
-        run: node bulk-download-regression.cjs
+        run: |
+          node bulk-download-regression.cjs
+          node media-bgm-regression.cjs
       - name: Verify actual shoreline and ferry geometry
         run: |
           node map-cartography-regression.cjs
