@@ -11,20 +11,24 @@ function prepare(meta,packApi,lib){
  for(let i=0;i<m.packs.length;i++)check(m.packs[i].file==='map-japan-compact-20261206-'+String(i).padStart(3,'0')+'.bin'&&m.packs[i].bounds.every((v,j)=>v===bounds[j]),'全国地図の分割情報が不正です');
  return m
 }
-async function fetchPart(p,{fetcher=fetch,base=location.href,signal}={}){
+async function fetchPart(p,{fetcher=fetch,base=location.href,signal,timeoutMs=180000}={}){
  const url=new URL(p.file,base);check(url.protocol==='https:'&&url.origin===new URL(base).origin,'地図配布URLが不正です');
- // Protocol 1 worker explicitly permits this URL only for user-initiated acquisition.
  url.searchParams.set('offline-install',RELEASE);
- const r=await fetcher(url.href,{signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
- if(r.status!==200||!r.body?.getReader){try{await r.body?.cancel()}catch{}throw Error('全国地図を取得できません（HTTP '+r.status+'・'+p.id+'）')}
- // Content-Length describes the encoded HTTP representation, not the decoded
- // Fetch body. GitHub Pages sends gzip (including incompressible chunks).
- // The bounded decoded-byte count and SHA-256 are authoritative.
- const rd=r.body.getReader(),parts=[];let received=0;
- try{for(;;){const x=await rd.read();if(x.done)break;received+=x.value.byteLength;check(received<=p.bytes,'展開後の地図データ容量超過：'+p.id);parts.push(x.value)}}
- finally{try{await rd.cancel()}catch{}}
- check(received===p.bytes,'地図データ容量不一致：'+p.id+'（受信 '+received+' / 必要 '+p.bytes+' バイト）');
- return new Blob(parts,{type:'application/octet-stream'})
+ const ctrl=new AbortController(),cancel=()=>ctrl.abort();let timedOut=false;
+ if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
+ const timer=setTimeout(()=>{timedOut=true;ctrl.abort()},timeoutMs);
+ let rd=null;
+ try{
+  if(ctrl.signal.aborted)throw Error('中止');
+  const r=await fetcher(url.href,{signal:ctrl.signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
+  if(r.status!==200||!r.body?.getReader){try{r.body?.cancel()?.catch(()=>{})}catch{}throw Error('全国地図を取得できません（HTTP '+r.status+'・'+p.id+'）')}
+  // Content-Length may describe encoded bytes; decoded byte count and SHA-256 are authoritative.
+  rd=r.body.getReader();const parts=[];let received=0;
+  for(;;){const x=await rd.read();if(ctrl.signal.aborted)throw Error('中止');if(x.done)break;received+=x.value.byteLength;check(received<=p.bytes,'展開後の地図データ容量超過：'+p.id);parts.push(x.value)}
+  check(received===p.bytes,'地図データ容量不一致：'+p.id+'（受信 '+received+' / 必要 '+p.bytes+' バイト）');
+  return new Blob(parts,{type:'application/octet-stream'});
+ }catch(e){if(timedOut&&!signal?.aborted)throw Error('全国地図の接続タイムアウト：'+p.id);throw e;}
+ finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);if(rd)try{rd.cancel()?.catch(()=>{})}catch{}}
 }
 // Retry interrupted transport only; keep hash, size and same-origin checks strict.
 async function retryMapPart(p,options,stop=()=>{},wait=(ms,s)=>new Promise((resolve,reject)=>{if(s?.aborted){reject(Error('中止'));return;}const cancel=()=>{clearTimeout(timer);reject(Error('中止'));};const timer=setTimeout(()=>{s?.removeEventListener('abort',cancel);resolve()},ms);s?.addEventListener('abort',cancel,{once:true})})){
@@ -540,7 +544,7 @@ function mountAtlasControls(panel,h,importBusy){
   const existing=records.find(r=>r.managed&&r.id.startsWith(COMMON_DB+'/'));
   if(existing&&!force&&!needsRepair){await refresh(false);h.redraw();if(records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/'))){say('保存済み全国地図を使用中。通信なし。');return result(true,'全国地図：保存済み');}needsRepair=true;}
   if(!navigator.onLine){say('初回保存・修復はWi-Fi接続が必要です。');return result(false,'全国地図：オフライン');}
-  const conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection,allowed=()=>navigator.onLine!==false&&(!conn?.type||['wifi','ethernet','unknown','other'].includes(conn.type));
+  const conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection,allowed=()=>navigator.onLine!==false&&!conn?.saveData&&(!conn?.type||['wifi','ethernet','unknown','other'].includes(conn.type));
   if(!allowed()){say('Wi-Fiに接続してください。');return result(false,'全国地図：Wi-Fiが必要です');}
   if(!batch&&!confirm('日本全国の軽量地図（最大約574 MB）を保存・検証します。Wi-Fi接続、モバイルデータ通信OFF、空き容量を確認してください。すでに保存した分割は再利用します。続けますか？'))return result(false,'中止');
   const ctl=new AbortController(),externalCancel=()=>ctl.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ctl.abort();ac=ctl;setBusy(true);progress.hidden=false;progress.value=0;
@@ -549,7 +553,7 @@ function mountAtlasControls(panel,h,importBusy){
    adapter=await adapterFor(COMMON_DB);const prev=await adapter.getActive(),target=compact.prepare(meta,packApi,lib);
    if(prev&&prev.datasetVersion!==target.datasetVersion)throw Error('別の全国地図が保存済みです。上書きせず既存地図を使用してください。');
    try{await navigator.storage?.persist?.()}catch{}
-   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB');batch?.onProgress?.(msg.textContent,p)}});
+   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':p.phase==='complete'?'全国地図の検証完了':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB');batch?.onProgress?.(msg.textContent,p)}});
    await refresh();if(!records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/')))throw Error('保存した全国地図を再度開けません');needsRepair=false;h.redraw();say('全国地図の保存・検証完了。通信なしで利用できます。');return result(true,'全国地図：保存・検証完了');
   }catch(e){say((ctl.signal.aborted?'保存を中止しました。':/insufficient storage|quota/i.test(String(e?.name)+' '+String(e?.message))?'端末の空き容量不足：全国地図を保存できません。':'保存できません：'+String(e?.message||e))+'。取得済み分割は保持し、次回再開できます。');return result(false,msg.textContent)}
   finally{batch?.signal?.removeEventListener('abort',externalCancel);const resultMessage=msg.textContent;adapter?.close();window.removeEventListener('offline',abort);conn?.removeEventListener?.('change',abort);ac=null;setBusy(false);progress.hidden=true;await syncStatus();say(resultMessage)}
