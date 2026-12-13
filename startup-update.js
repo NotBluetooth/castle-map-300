@@ -31,7 +31,12 @@ async function check(force=false,manual=false){
 function init(v){if(ready)return;ready=true;version=v;try{enabled=localStorage.getItem(KEY)!=='off'}catch{}
  const toggle=$('startup-update-auto');if(toggle){toggle.checked=enabled;toggle.onchange=()=>{enabled=toggle.checked;try{localStorage.setItem(KEY,enabled?'on':'off')}catch{}if(enabled)check(true);else status('自動確認はオフ')}}
  const local=$('version-display');if(local)local.textContent='Ver.'+version;
- $('startup-update-go').onclick=()=>{if(!newer(latest,version))return;location.assign('./recover.html')};
+ $('startup-update-go').onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(navigator.onLine===false){e.preventDefault();status('オフラインです。通信できる場所で更新してください。');$('startup-update-message').textContent='通信できる場所で更新してください。';return;}
+  // The actual href remains usable even if this script failed to initialize.
+  window.dispatchEvent(new CustomEvent('castle-prepare-app-update'));
+ };
  $('startup-update-later').onclick=()=>{dismissed=latest;display();status('Ver.'+latest+' はあとで更新できます。')};
  const manual=$('startup-update-recheck');if(manual)manual.onclick=()=>check(true,true);
  window.addEventListener('online',()=>check(true));window.addEventListener('pageshow',()=>check());window.addEventListener('focus',()=>check());document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});

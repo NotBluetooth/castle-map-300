@@ -38,3 +38,7 @@ jobs:
       - name: Test actual map camera and theme colors
         if: success() || failure()
         run: node map-ui-regression.cjs
+
+      - name: Test responsive ratios and update controls independently
+        if: always()
+        run: CASTLE_RATIO_ONLY=1 node map-ui-regression.cjs

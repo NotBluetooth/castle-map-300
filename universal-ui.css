@@ -400,3 +400,121 @@ html,body{width:100%;min-width:0;margin:0}
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title h2{font-size:16px}
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{font-size:10px}
 }
+
+/* Fluid layout: arbitrary viewport dimensions, without a device-specific size whitelist.
+   Limit text line length, never the available workspace. Grids wrap by actual content width. */
+:root{
+ --fluid-edge:clamp(6px,1.4vmin,24px);
+ --fluid-gap:clamp(4px,0.9vmin,14px);
+ --primary-screen-nav-height:calc(clamp(43px,8dvh,60px) + env(safe-area-inset-bottom));
+}
+#app:not(.full-map) #primary-nav{
+ padding-inline:max(var(--fluid-edge),env(safe-area-inset-left),env(safe-area-inset-right));
+ grid-template-columns:repeat(4,minmax(0,1fr));justify-content:center;
+}
+#app:not(.full-map) #primary-nav button{max-width:230px;width:100%;justify-self:center}
+#app>header :is(.top,.map-header-nav,.regions){max-width:100%}
+#app>header .top>div:first-child{min-width:0}
+#app>header .castle-brand span{overflow-wrap:anywhere}
+#app>header .regions button{flex:1 1 0;min-width:0}
+#app>header .map-header-nav .regions{min-width:0;max-width:100%}
+#app:not(.full-map) .floating,#app.full-map .floating{
+ max-width:min(100%,clamp(340px,36vw,880px));width:calc(100% - 76px);
+}
+#app #map-selection-card{max-width:min(100% - 76px,clamp(280px,34vw,760px))}
+#app #map-display-tools{max-width:100%;max-height:min(55dvh,calc(var(--map-height,400px) - 52px))}
+#app #search-results{max-width:100%}
+#app #startup-update:not([hidden]){position:relative;z-index:20;flex-wrap:wrap;min-width:0;gap:var(--fluid-gap);pointer-events:auto}
+#app.full-map>#startup-update:not([hidden]){position:absolute;inset:0 0 auto}
+#app #startup-update-copy{flex:1 1 min(100%,180px);min-width:0;overflow-wrap:anywhere}
+#app #startup-update-go,.save-center-app-only #update-check{
+ display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px;
+ padding:7px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;
+ text-decoration:none;font-size:13px;font-weight:700;pointer-events:auto;white-space:normal;
+}
+#app #startup-update-go{flex:0 0 auto;z-index:1;position:relative}
+.save-center-app-only{flex-wrap:wrap}
+.save-center-app-only #update-check,.save-center-app-only #update-apply{flex:1 1 min(100%,140px);min-width:0}
+.save-center-app-only #update-check{background:var(--surface);color:var(--text)}
+:is(#list,#journal)[data-primary-screen][open]{padding-inline:var(--fluid-edge)}
+#mode-hub[data-primary-screen][open] .mode-hub-body{width:100%;max-width:none;padding-inline:var(--fluid-edge)}
+#mode-hub[data-primary-screen][open] .mode-hub-head{padding-inline:var(--fluid-edge)}
+#mode-hub .mode-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--fluid-gap)}
+#mode-hub .mode-card{min-width:0}
+#list .explore-selects{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#list .explore-selects label:last-child{grid-column:auto}
+#offline-photo-panel .prep-presets{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
+#history-library-dialog .hl-person-results{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#history-library-dialog .hl-body{min-width:0;max-width:100%;padding-inline:var(--fluid-edge)}
+:where(dialog){max-inline-size:100%;min-inline-size:0}
+:where(dialog) :is(img,canvas,video,iframe){max-inline-size:100%}
+:where(dialog) :is(.actions,.guide-actions,.museum-list-actions,.visit-header-actions){min-width:0}
+:where(dialog) :is(input,select,textarea){max-inline-size:100%;min-inline-size:0}
+:where(dialog) :is(p,dd,li,a){overflow-wrap:anywhere}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav:not([hidden]){flex-wrap:wrap}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{
+ flex:1 1 min(100%,92px);min-width:0;
+}
+:is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{
+ padding-inline:var(--fluid-edge);scrollbar-gutter:stable;
+}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .guide-purpose-grid{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));
+}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .wiki-gallery{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+}
+@media(min-width:800px) and (min-height:500px){
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen{
+  width:calc(100% - 2 * var(--fluid-edge));max-width:none;
+  height:calc(100dvh - 2 * var(--fluid-edge));max-height:none;
+ }
+ :is(#directory-castle-detail,#museum-detail){
+  width:calc(100% - 2 * var(--fluid-edge));max-width:none;
+  height:calc(100dvh - 2 * var(--fluid-edge));max-height:none;
+ }
+ :is(#detail,#premium-castle-detail).guide-ready .guide-panel>p,
+ :is(#detail,#premium-castle-detail).guide-ready .guide-panel :is(.guide-history,.story-card) p,
+ :is(#directory-castle-detail,#museum-detail) p{max-inline-size:88ch}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{
+  padding-inline:var(--fluid-edge);
+ }
+ :is(#detail,#premium-castle-detail).guide-ready>.guide-nav[data-active=overview]~.guide-scroll>.guide-panel{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:var(--fluid-gap);align-items:start;
+ }
+ :is(#detail,#premium-castle-detail).guide-ready>.guide-nav[data-active=overview]~.guide-scroll>.guide-panel>*{min-width:0;grid-column:1/-1}
+ :is(#detail,#premium-castle-detail).guide-ready>.guide-nav[data-active=overview]~.guide-scroll>.guide-panel>:is(.detail-photo-card,.detail-travel,.detail-bear){grid-column:auto;margin:0}
+}
+@media(max-width:620px){
+ #app:not(.full-map) .floating,#app.full-map .floating{width:auto;max-width:none;right:var(--fluid-edge);left:var(--fluid-edge)}
+ #app #map-selection-card{max-width:calc(100% - 76px)}
+}
+@media(max-width:360px){
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{flex-basis:min(100%,65px)}
+ #app .searchbar .universal-search-icon{display:none}
+ #app #startup-update-go,#app #startup-update-later{flex:1 1 auto}
+}
+@media(max-width:260px){
+ #app>header .top{flex-wrap:wrap}
+ #app>header .topbuttons{flex-wrap:wrap;max-width:100%}
+ #app #unified-sync-open{white-space:normal}
+ #app .searchbar{flex-wrap:wrap}
+ #app .searchbar input{flex-basis:100%;width:100%}
+ #app .searchbar button{flex:1 1 auto}
+ #app:not(.full-map) #primary-nav button{font-size:10px;padding-inline:1px}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title{grid-template-columns:minmax(0,1fr);gap:4px}
+ #detail.guide-ready.detail-fullscreen>.dialog-title>div:first-child{display:block}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.dialog-title>.visit-header-actions{justify-content:flex-start;flex-wrap:wrap}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen>.guide-subnav button{flex-basis:min(100%,60px)}
+ #app .controls,#app.full-map .controls{grid-template-columns:repeat(3,minmax(0,40px));max-width:100%}
+}
+/* When everything cannot physically fit, allow scrolling instead of clipping.
+   The normal map camera remains sized to its own element. */
+@media(max-height:300px){
+ #app:not(.full-map){height:auto;min-height:100dvh;overflow:visible}
+ #app:not(.full-map) #maparea{flex:none;height:max(160px,60dvh);min-height:160px}
+ #app:not(.full-map) #primary-nav{position:sticky;bottom:0}
+ #app[data-primary-page]:not([data-primary-page=map])>#primary-nav{position:fixed}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen[open]{display:block;overflow:auto}
+ :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{height:auto;overflow:visible}
+}

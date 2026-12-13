@@ -213,12 +213,29 @@ async function checkResponsiveRatio(){
   const d=$('detail');$('detail-title').textContent=CASTLES[0].name;CASTLE_GUIDE.mount(CASTLES[0]);if(!d.open)d.showModal();await settle();
   bounds(d,'castle detail');const sc=d.querySelector('.guide-scroll');check(sc.clientHeight>=Math.min(80,innerHeight/5)&&sc.clientWidth>0,'detail reader squeezed');
   for(const k of ['overview','traffic','hist','record']){CASTLE_GUIDE.selectTab(k);await settle();check(sc.scrollWidth<=sc.clientWidth+3,k+' detail horizontal overflow');bounds(d.querySelector('.guide-nav'),'detail tabs');}
-  if(innerWidth>=800&&innerHeight>=500)check(d.getBoundingClientRect().width<=1102,'desktop dialog too wide');
+  if(innerWidth>=800&&innerHeight>=500)check(d.getBoundingClientRect().width>=innerWidth-52,'desktop detail should use available width');
   d.close();await settle();check(document.documentElement.scrollWidth<=innerWidth+2,'page horizontal overflow');
   return {ok:true,width:innerWidth,height:innerHeight};
  }catch(e){return {ok:false,width:innerWidth,height:innerHeight,error:String(e.stack||e)};}
 }
 
+async function checkUpdateRoute(){
+ const $=id=>document.getElementById(id),check=(x,msg)=>{if(!x)throw Error(msg)};
+ const banner=$('startup-update'),go=$('startup-update-go'),other=$('update-check'),previous=banner.hidden,net=Object.getOwnPropertyDescriptor(navigator,'onLine');
+ let interrupted=0;const listener=()=>interrupted++;
+ try{
+  $('primary-map').click();banner.hidden=false;
+  check(go.tagName==='A'&&other.tagName==='A','update links need a native fallback');
+  for(const link of [go,other])check(link.getAttribute('href')==='./recover.html?start=1'&&!link.hasAttribute('disabled'),'direct app-only recovery route');
+  const r=go.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+  check(r.width>0&&r.height>0&&(hit===go||go.contains(hit)),'visible update link covered');
+  Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+  window.addEventListener('castle-prepare-app-update',listener);go.addEventListener('click',e=>e.preventDefault(),{once:true});go.click();
+  check(interrupted===1,'update must stop current bulk work');
+  return {ok:true};
+ }catch(e){return {ok:false,error:String(e.stack||e)};}
+ finally{window.removeEventListener('castle-prepare-app-update',listener);banner.hidden=previous;if(net)Object.defineProperty(navigator,'onLine',net);else delete navigator.onLine;}
+}
 async function main(){
  const chrome=process.env.CHROME_BIN||['google-chrome','chromium','chromium-browser'].find(c=>spawnSync(c,['--version'],{stdio:'ignore'}).status===0);if(!chrome)throw Error('Chromium not installed');
  if(typeof WebSocket==='undefined')throw Error('Node 22+ WebSocket required');
@@ -240,18 +257,27 @@ async function main(){
   const evaluate=async(expression,awaitPromise=false,timeout=15000)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise,returnByValue:true},timeout);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value;};
   let ready=false;for(let i=0;i<100;i++){try{ready=await evaluate('document.readyState==="complete" && !!document.querySelector("#atlas")?.dataset.zoom');if(ready)break;}catch{}await delay(100);}
   if(!ready)throw Error('Actual app did not initialize: '+errors.join('\n')+'\n'+stderr);
+  const ratioOnly=process.env.CASTLE_RATIO_ONLY==='1';
+  if(!ratioOnly){
   const r=await evaluate('('+checkMap.toString()+')()',true,45000);if(!r?.ok||r.width!==390)throw Error(JSON.stringify(r)+'\n'+errors.join('\n'));
   console.log('PASS: actual app at 390px: zoom, selection, search, overlapping castle chooser, hidden extra layer, themes');
   for(const [width,height] of [[320,568],[740,390],[768,900]]){
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});
     await delay(300);const c=await evaluate('('+checkCompact.toString()+')()',true,18000);if(!c?.ok)throw Error(JSON.stringify(c)+'\n'+errors.join('\n'));console.log('PASS: compact map '+width+'x'+height+' controls and search');
   }
+  }
+  if(ratioOnly){
+  await evaluate(`(()=>{const d=document.getElementById('experience-dialog');if(d?.open)d.querySelector('[data-experience=beginner]')?.click();})()`);
   await call('Emulation.setTouchEmulationEnabled',{enabled:false});
-  for(const [width,height] of [[320,568],[390,844],[740,390],[600,900],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,720],[3440,1440],[3840,2160],[1024,360]]){
+  for(const [width,height] of [[240,480],[280,560],[320,568],[390,844],[430,932],[480,320],[540,1000],[740,390],[600,900],[768,1024],[800,600],[900,1600],[1024,768],[1024,360],[1280,800],[1366,768],[1440,900],[1512,982],[1920,1080],[2160,3840],[2560,720],[3440,1440],[3840,2160],[5120,1440],[7680,1080],[1200,320]]){
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false,screenWidth:width,screenHeight:height});
     await delay(250);const c=await evaluate('('+checkResponsiveRatio.toString()+')()',true,20000);
     if(!c?.ok)throw Error(JSON.stringify(c)+'\n'+errors.join('\n'));
     console.log('PASS: responsive navigation and detail '+width+'x'+height);
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:740,deviceScaleFactor:1,mobile:false,screenWidth:390,screenHeight:740});
+  await delay(250);
+  const updateResult=await evaluate('('+checkUpdateRoute.toString()+')()',true,10000);if(!updateResult?.ok)throw Error(JSON.stringify(updateResult));console.log('PASS: native update routes and cancel event');
   }
  }finally{ws?.close();browser.kill();await delay(400);fs.rmSync(dir,{recursive:true,force:true});}
 }
