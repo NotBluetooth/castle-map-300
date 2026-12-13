@@ -1,5 +1,5 @@
 {
-  "version": "10.2.88",
+  "version": "10.2.89",
   "files": [
     "./",
     "./index.html",
@@ -70,8 +70,8 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 88516,
-      "sha256": "6bda9cd70d393c48bfc1a965ff6615870268dd13f27d6fd37f41475015824504"
+      "bytes": 88698,
+      "sha256": "c82b05b3a3b4747086de63c53a1161bf2c57e1e4ff1b7d6dbe766a738cca8144"
     },
     "style.css": {
       "bytes": 139081,
@@ -79,7 +79,7 @@
     },
     "app.js": {
       "bytes": 204827,
-      "sha256": "3f5ef5eddd70c39bddfc2fb28fc4955999bfffd256e1aaf2b3d096744240f447"
+      "sha256": "c39b67844e9c20a58dde1c98088c16758f6098186b5fdf5ae043f7670fc2f739"
     },
     "data.js": {
       "bytes": 221390,
@@ -206,8 +206,8 @@
       "sha256": "31d972f3e13a55b0847907b4e6dc1880c2f8f3b77ca1114d470546a23c695ccc"
     },
     "wiki-live.js": {
-      "bytes": 153848,
-      "sha256": "db609c1db50a7900a496154a9dcbe02884591892d975d7b81bdaf5a0f1d9b6b6"
+      "bytes": 154380,
+      "sha256": "f28192f9fb188494bc3fb65f73b4456ebbff3f07d817d29e4699413931a8aee1"
     },
     "wiki-live.css": {
       "bytes": 10202,
@@ -242,8 +242,8 @@
       "sha256": "9e74d35fafbda093c0b9d1faf26789cbe9404cb057bc0a4b7d830fb91ee4c1d6"
     },
     "shared-map.js": {
-      "bytes": 123850,
-      "sha256": "e3ca5c9cd73a4ee92db292b001c4d42917d3a6e960bbda5b4f13e8cec95b4c71"
+      "bytes": 124865,
+      "sha256": "4c13763e37a9daa64c78e7e5c4cf1a70e3e29c409f87a864fb242ca63236ce4a"
     },
     "map-shoreline-z6.js": {
       "bytes": 160047,
@@ -322,8 +322,8 @@
       "sha256": "6fe35c317ff5cebe90209b518d290db7db99a8d0ac41f25d695f42141ea9bb8f"
     },
     "universal-ui.css": {
-      "bytes": 24477,
-      "sha256": "39d8b0c70716e9b5a48efd5d18244172243a3d6c1003383cf3c05c4f5d51e757"
+      "bytes": 24767,
+      "sha256": "e1338e67f34f77f132db4900d0ef4567e0c66ab7a02787483f17eaaefdf19bdf"
     }
   }
 }

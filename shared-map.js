@@ -16,7 +16,7 @@ async function fetchPart(p,{fetcher=fetch,base=location.href,signal}={}){
  // Protocol 1 worker explicitly permits this URL only for user-initiated acquisition.
  url.searchParams.set('offline-install',RELEASE);
  const r=await fetcher(url.href,{signal,cache:'no-store',credentials:'same-origin',redirect:'error'});
- if(r.status!==200||!r.body?.getReader){try{await r.body?.cancel()}catch{}throw Error('全国地図を取得できません（HTTP '+r.status+'）')}
+ if(r.status!==200||!r.body?.getReader){try{await r.body?.cancel()}catch{}throw Error('全国地図を取得できません（HTTP '+r.status+'・'+p.id+'）')}
  // Content-Length describes the encoded HTTP representation, not the decoded
  // Fetch body. GitHub Pages sends gzip (including incompressible chunks).
  // The bounded decoded-byte count and SHA-256 are authoritative.
@@ -25,6 +25,14 @@ async function fetchPart(p,{fetcher=fetch,base=location.href,signal}={}){
  finally{try{await rd.cancel()}catch{}}
  check(received===p.bytes,'地図データ容量不一致：'+p.id+'（受信 '+received+' / 必要 '+p.bytes+' バイト）');
  return new Blob(parts,{type:'application/octet-stream'})
+}
+// Retry interrupted transport only; keep hash, size and same-origin checks strict.
+async function retryMapPart(p,options,stop=()=>{},wait=(ms,s)=>new Promise((resolve,reject)=>{if(s?.aborted){reject(Error('中止'));return;}const cancel=()=>{clearTimeout(timer);reject(Error('中止'));};const timer=setTimeout(()=>{s?.removeEventListener('abort',cancel);resolve()},ms);s?.addEventListener('abort',cancel,{once:true})})){
+ for(let i=0;;i++){
+  stop();
+  try{return await fetchPart(p,options)}
+  catch(e){stop();const message=String(e?.message||e);if(i>=2||options.signal?.aborted||(!/HTTP (408|500|502|503|504)\b|network|load failed|failed to fetch|接続|展開後の地図データ容量不一致|地図データ容量不一致/i.test(message)&&!(e instanceof TypeError)))throw e;await wait(2000*2**i,options.signal);}
+ }
 }
 async function install(meta,{adapter,packApi,lib,Archive,estimate,signal,onProgress=()=>{},allowed=()=>true,fetcher,base}){
  const m=prepare(meta,packApi,lib),total=m.archive.bytes;
@@ -39,7 +47,7 @@ async function install(meta,{adapter,packApi,lib,Archive,estimate,signal,onProgr
  stop();onProgress({phase:'check',loaded:0,total});
  const result=await packApi.store(facade,{estimate}).install(m,{signal,
  onInspect:v=>{stop();reused=v.reusedBytes;onProgress({phase:'check',loaded:reused,total})},
- load:async p=>{stop();const b=await fetchPart(p,{signal,fetcher,base});stop();return b},
+ load:async p=>{stop();const b=await retryMapPart(p,{signal,fetcher,base},stop);stop();return b},
  onProgress:v=>onProgress({phase:'download',loaded:Math.min(total,reused+v.downloaded),total}),
  onVerify:v=>onProgress({phase:'verify',loaded:v.bytes,total})});
  onProgress({phase:'complete',loaded:total,total});
@@ -493,7 +501,7 @@ async function importTransfer(files,adapter,signal,onProgress){
 /* Bidirectional map sharing: canonical store is identical to OFFLINE's. The
  * distribution is only read after a deliberate save/repair action. */
 const COMMON_DB='offline-national-archive-v1',LEGACY_DB='castle-transferred-map-v1';
-const ATLAS_BASE='https://azutaku202.github.io/offline-tools/';
+const ATLAS_BASE='https://notbluetooth.github.io/offline-tools/';
 function mountAtlasControls(panel,h,importBusy){
  const make=(tag,label)=>{const n=document.createElement(tag);if(label)n.textContent=label;return n};
  const block=make('section');block.id='castle-atlas-save';block.className='v5-settings';
@@ -541,9 +549,9 @@ function mountAtlasControls(panel,h,importBusy){
    adapter=await adapterFor(COMMON_DB);const prev=await adapter.getActive(),target=compact.prepare(meta,packApi,lib);
    if(prev&&prev.datasetVersion!==target.datasetVersion)throw Error('別の全国地図が保存済みです。上書きせず既存地図を使用してください。');
    try{await navigator.storage?.persist?.()}catch{}
-   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB');batch?.onProgress?.(msg.textContent)}});
+   await compact.install(meta,{...options(adapter),lib,base:ATLAS_BASE,estimate:()=>navigator.storage?.estimate?.(),signal:ctl.signal,allowed,onProgress:p=>{progress.value=Math.min(1,p.loaded/Math.max(1,p.total));say((p.phase==='check'?'保存済み分割を確認':p.phase==='verify'?'全分割を検証':'地図を保存')+' '+(p.loaded/1e6).toFixed(0)+' / '+(p.total/1e6).toFixed(0)+' MB');batch?.onProgress?.(msg.textContent,p)}});
    await refresh();if(!records.some(r=>r.managed&&r.id.startsWith(COMMON_DB+'/')))throw Error('保存した全国地図を再度開けません');needsRepair=false;h.redraw();say('全国地図の保存・検証完了。通信なしで利用できます。');return result(true,'全国地図：保存・検証完了');
-  }catch(e){say((ctl.signal.aborted?'保存を中止しました。':'保存できません：'+e.message)+'。既存地図は保持し、次回再開できます。');return result(false,msg.textContent)}
+  }catch(e){say((ctl.signal.aborted?'保存を中止しました。':/insufficient storage|quota/i.test(String(e?.name)+' '+String(e?.message))?'端末の空き容量不足：全国地図を保存できません。':'保存できません：'+String(e?.message||e))+'。取得済み分割は保持し、次回再開できます。');return result(false,msg.textContent)}
   finally{batch?.signal?.removeEventListener('abort',externalCancel);const resultMessage=msg.textContent;adapter?.close();window.removeEventListener('offline',abort);conn?.removeEventListener?.('change',abort);ac=null;setBusy(false);progress.hidden=true;await syncStatus();say(resultMessage)}
  }
  save.onclick=()=>acquire(false);repair.onclick=()=>acquire(true);stop.onclick=()=>ac?.abort();
