@@ -11,7 +11,7 @@
 :root.premium-theme #boundaries path{stroke:var(--premium-border)}
 :root.custom-map #land path{fill:var(--custom-land)!important;stroke:var(--custom-border)!important}
 :root.custom-map #boundaries path{stroke:var(--custom-border)!important}
-.pin .dot{stroke:#fff;stroke-width:1.7;paint-order:stroke fill}
+.pin .dot{stroke:#fff;stroke-width:2.4;paint-order:normal}
 .pin.selected .dot,.pin:focus-visible .dot{stroke:#1f3e35;stroke-width:3;paint-order:normal}
 #atlas.online-map-active #boundaries{display:none}
 #online-tiles{pointer-events:none}
