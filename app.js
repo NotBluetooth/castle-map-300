@@ -82,7 +82,7 @@ function updateMedals(quiet=false){
   const metrics=medalMetrics();if(!metrics)return;lastMedalMetrics=metrics;
   const b=window.CastleMedals.get(),r=b.evaluate(metrics,{derived:true,quiet}),rows=b.rows(metrics),earned=new Set(rows.filter(d=>d.earned).map(d=>d.id));
   medalNews=medalNews.filter(d=>earned.has(d.id));window.TrophyCollection.reconcileCelebration?.(earned);
-  if(r.fresh.length){medalNews.push(...r.fresh);const played=window.TrophyCollection.celebrate?.(r,{motion:visualEnabled(),sound:()=>window.CASTLE_BGM?.effect('medalUnlock')});if(!played)toast('記念章獲得！ '+r.fresh.map(d=>d.name).join('・'));}
+  if(r.fresh.length){medalNews.push(...r.fresh);const played=window.TrophyCollection.celebrate?.(r,{motion:visualEnabled(),sound:()=>window.CASTLE_BGM?.playMedal(r.fresh)});if(!played)toast('記念章獲得！ '+r.fresh.map(d=>d.name).join('・'));}
   if(medalNews.length>20)medalNews=medalNews.slice(-20);
   const n=$('#castle-medal-summary');if(n)n.textContent='城巡り記念章・展示室 '+earned.size+' / '+b.defs.length;
   const section=$('#castle-medal-section');if(medalPanel&&section.open){medalPanel.render();if(r.revoked.length)window.TrophyCollection.announce($('#castle-medal-notice'),{fresh:medalNews,failed:r.failed},visualEnabled());}
