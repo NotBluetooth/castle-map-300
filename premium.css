@@ -37,3 +37,6 @@
 /* Keep foreground/background changes simultaneous; custom region buttons share the verified surface. */
 :root.premium-custom-background .regions{background:var(--surface)}
 :root.premium-custom-background .regions button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* Focused markers remain fully visible even on the national overview. */
+.premium-pin:focus-visible,.museum-pin:focus-visible{opacity:1}
