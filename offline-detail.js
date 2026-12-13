@@ -122,15 +122,18 @@ async function limitedJSON(response){
  finally{reader.releaseLock();}
 }
 async function save(batch=null){
- const result=(ok,status)=>({ok,status});if(request||!ready||unavailable||batch?.signal?.aborted)return result(false,'周辺地図を開始できません。');
- if(!navigator.onLine){say('通信できる場所で保存してください。');return result(false,'周辺地図：オフライン');}
- if(Date.now()-lastRequest<120000){say('地図提供元への負荷を抑えるため、前回の要求から2分以上空けてください。');return result(false,'周辺地図：再取得間隔の制限');}
- const t=target();if(!t){say('保存する場所を選択してください。');return result(false,'周辺地図：保存場所なし');}
- const km=Number($('offline-detail-size').value);let b;try{b=bounds(t.lon,t.lat,km);}catch(e){return say(e.message);}
- const id=t.region+':'+b.join(','),already=packs.some(p=>p.id===id);if(batch&&already)return result(true,'周辺地図：保存済み');
- if(!already&&packs.length>=MAX_PACKS)return say('保存上限です。不要な地域を削除してから保存してください。');
- const net=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
- if(net?.type==='cellular')return say('Wi-Fiに接続してから保存してください。');
+ const result=(ok,status)=>({ok,status}),fail=status=>{say(status);return result(false,status);};
+ if(request||!ready||unavailable||batch?.signal?.aborted)return fail('周辺地図を開始できません。');
+ const t=target();if(!t)return fail('周辺地図：保存する場所を選択してください。');
+ const km=Number($('offline-detail-size').value);let b;try{b=bounds(t.lon,t.lat,km);}catch(e){return fail('周辺地図：'+e.message);}
+ const id=t.region+':'+b.join(','),already=packs.some(p=>p.id===id);
+ // Reusing a local pack is not a network operation and must not be rate limited.
+ if(batch&&already){const status='周辺地図：保存済み';say(status);return result(true,status);}
+ if(!navigator.onLine)return fail('周辺地図：オフライン。通信できる場所で保存してください。');
+ if(Date.now()-lastRequest<120000)return fail('周辺地図：再取得間隔の制限（前回の要求から2分以上空けてください）。');
+ if(!already&&packs.length>=MAX_PACKS)return fail('周辺地図：保存上限です。不要な地域を削除してから保存してください。');
+ const net=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ if(net?.type==='cellular'||net?.saveData)return fail('周辺地図：Wi-Fiに接続し、データ節約設定を確認してください。');
  if(!batch&&!confirm(t.name+'の中心から東西南北約'+km+' kmの地図を取得します。座標をOverpass APIへ送信し、端末内に保存します。Wi-Fi接続を確認しましたか？'))return result(false,'中止');
  const ac=new AbortController(),externalCancel=()=>ac.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ac.abort();request=ac;lastRequest=Date.now();let timeout=setTimeout(()=>ac.abort(),45000);
  updateControls();say('道路・鉄道・建物・水域等を取得中…');batch?.onProgress?.('周辺地図：道路・鉄道・建物等を取得中');
