@@ -16,5 +16,5 @@ assert.equal(new Set(files).size,files.length,'duplicate release paths');
 assert.ok(files.every(f=>f==='./'||/^\.\/[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$/.test(f)),'legacy updater path compatibility');
 assert.deepEqual([...names].sort(),Object.keys(manifest.assets).sort(),'manifest asset names');
 assert.deepEqual(files.filter(f=>f!=='./'&&f!=='./version.json').map(f=>f.slice(2)).sort(),[...names].sort(),'all files are integrity checked');
-for(const name of names){const file=fs.readFileSync(name),a=manifest.assets[name];assert.equal(file.length,a.bytes,name+' bytes');assert.equal(sha(file),a.sha256,name+' SHA-256');}
+const R=require('../castle-release-store.js');for(const name of names){const file=fs.readFileSync(name),a=manifest.assets[name];assert.equal(file.length,a.bytes,name+' bytes');assert.equal(sha(file),a.sha256,name+' SHA-256');assert(R.validChunks(a),name+' chunk metadata');if(a.chunks)assert.deepEqual(a.chunks,R.spans(file).map(([s,e])=>({bytes:e-s,sha256:sha(file.subarray(s,e))})),name+' chunk content');}
 console.log('PASS: Ver.'+version+' manifest, worker hash, '+names.length+' asset checksums and '+files.length+' offline paths');

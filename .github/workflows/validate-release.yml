@@ -21,6 +21,8 @@ jobs:
           node bulk-download-regression.cjs
           node media-bgm-regression.cjs
           node offline-download-regression.cjs
+          node data-engine-regression.cjs
+          node release-store-regression.cjs
       - name: Verify actual shoreline and ferry geometry
         run: |
           node map-cartography-regression.cjs

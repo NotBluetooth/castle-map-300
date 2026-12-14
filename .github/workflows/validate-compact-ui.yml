@@ -28,6 +28,7 @@ jobs:
           node --check castle-data-worker.js
           node offline-download-regression.cjs
           node data-engine-regression.cjs
+          node release-store-regression.cjs
   layout:
     runs-on: ubuntu-latest
     strategy:
