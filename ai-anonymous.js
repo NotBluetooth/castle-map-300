@@ -76,7 +76,7 @@ function cleanPlan(raw,catalog,sources){
  const map=new Map(catalog.map(x=>[x.id,x])),modes=new Set(['walk','transit','rail','bus','car','ferry','other']);
  const days=arr(raw.days,21).map((d,i)=>({label:str(d.label,90)||'第'+(i+1)+'日',date:/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:'',items:arr(d.items,24).filter(x=>x&&typeof x.title==='string').map(x=>{
   const evidence=[...new Set(arr(x.sourceIds,12).filter(i=>Number.isInteger(i)&&i>=1&&i<=sources.length))],match=map.get(String(x.catalogId)),point=coord(match)?{lat:match.lat,lon:match.lon}:null;
-  return {catalogId:match?.id||'',title:str(x.title,120),time:str(x.time,70)||'未確認',detail:(evidence.length?'':'【出典未確認】 ')+str(x.detail,850),mode:modes.has(x.mode)?x.mode:'other',sourceIds:evidence,...(point?{point}:{})};
+  return {catalogId:match?.id||'',title:str(x.title,120),time:evidence.length?str(x.time,70)||'未確認':'未確認',detail:(evidence.length?'':'【出典未確認】 ')+str(x.detail,850),mode:modes.has(x.mode)?x.mode:'other',sourceIds:evidence,...(point?{point}:{})};
  })})).filter(d=>d.items.length);
  if(!days.length)return null;
  return {title:str(raw.title,120)||'旅行計画',summary:str(raw.summary,1200),days,checks:CHECKS.map(label=>({label,detail:str(arr(raw.checks,20).find(x=>x.label===label)?.detail,650)||'未確認'}))};
