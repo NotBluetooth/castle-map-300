@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const {chat,searchHits,fetchedPages,cleanPlan,rpcDecode,model,makeQueries}=require('../ai-anonymous.js');
+const {chat,searchHits,fetchedPages,cleanPlan,rpcDecode,model,makeQueries,selectTargets,planWarnings,normalizedCitations}=require('../ai-anonymous.js');
 const url='https://odawaracastle.com/info/';
 const target=[{title:'公式',url}];
 const body={message:'小田原城に行きたい',catalog:[{id:'castle:23',name:'小田原城',area:'神奈川県',lat:35.2509,lon:139.1539,official:url}]};
@@ -22,4 +22,25 @@ test('chat requires model identity and web body before responding',async()=>{
 test('search query excludes explicitly labeled personal details',()=>{
  const q=makeQueries({message:'小田原城に行く。住所: 東京都中野区1-2-3',history:[],catalog:body.catalog,plan:null});
  assert.ok(q.length>0);assert.ok(q.every(x=>!x.includes('中野区1-2-3')));
+});
+
+test('travel searches cover transport, opening, safety and multi-day accommodation, and resolve relative dates',()=>{
+ const queries=makeQueries({message:'明日から小田原城を2泊3日で巡りたい',conditions:'公共交通、出発は新宿駅',today:'2026-12-14',history:[],catalog:body.catalog});
+ assert.ok(queries.some(q=>q.includes('2026-12-15')));
+ for(const keyword of ['時刻表','休館日','熊','宿泊'])assert.ok(queries.some(q=>q.includes(keyword)));
+ assert.ok(queries.some(q=>q.includes('新宿駅')));
+});
+test('unrelated historical question is not forced into the previous trip',()=>{
+ const queries=makeQueries({message:'小田原城は誰が築城したの？',history:[{role:'user',text:'日帰り旅行を計画'}],catalog:body.catalog,plan:{title:'前の旅行'}});
+ assert.equal(queries.length,1);assert.ok(!queries[0].includes('時刻表'));
+});
+test('source selection covers each search and avoids one domain monopolizing the evidence',()=>{
+ const x=n=>({url:'https://one.example/'+n,title:'a'}),y={url:'https://rail.example/timetable',title:'rail'},z={url:'https://weather.example/forecast',title:'weather'};
+ const result=selectTargets([[x(1),x(2),x(3)],[y],[z]],[x(0)],4);
+ assert.ok(result.includes(y)&&result.includes(z));assert.equal(new Set(result.map(x=>x.url)).size,result.length);
+});
+test('invalid source numbers and impossible chronology are flagged',()=>{
+ assert.equal(normalizedCitations('案内【1】、[99]',2),'案内[1]、[出典未確認]');
+ const days=[{date:'2026-02-30',label:'1日目',items:[{time:'11:00',title:'A',detail:''},{time:'10:00',title:'B',detail:''}]}];
+ const warnings=planWarnings(days);assert.equal(warnings.length,2);assert.equal(days[0].items[1].time,'未確認');assert.equal(days[0].date,'');
 });
