@@ -38,3 +38,25 @@ async function extraTests(wiki,map){
 }
 
 extraTests(fs.readFileSync(__dirname+'/wiki-live.js','utf8'),fs.readFileSync(__dirname+'/shared-map.js','utf8')).then(r=>console.log('PASS',r),e=>{console.error(e);process.exitCode=1});
+
+
+async function bulkProviderPauseRegression(code){
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const guard=code.slice(code.indexOf('function bulkPhotoPauseReason('),code.indexOf('// Explicit bulk downloads:'));
+ const tests=new Function('AbortController','Date','localStorage',`
+  let mediaPauseUntil=0,active=null;const MEDIA_COOLDOWN_KEY='test',bulkPhotoPauseListeners=new Set();
+  const pumpMedia=()=>{},readMediaCooldown=()=>Number(localStorage.getItem('test'))||0,photoRateLimited=e=>/429|503/.test(e.message);
+  const boundedPrep=async(parent,_ms,run)=>{active=parent;return new Promise((resolve,reject)=>{parent.addEventListener('abort',()=>reject(Error('中止')),{once:true});Promise.resolve().then(()=>run(parent)).then(resolve,reject);});};
+  ${guard}
+  return {run:runBulkPhotoRequest,trigger:()=>{mediaPauseUntil=Date.now()+60000;for(const f of [...bulkPhotoPauseListeners])f();},listeners:()=>bulkPhotoPauseListeners.size,active:()=>active};
+ `)(AbortController,Date,(()=>{const m=new Map();return {getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};})());
+ const c=new AbortController();let calls=0;
+ const p=tests.run(()=>{calls++;return new Promise(()=>{});},c.signal,75000);
+ await Promise.resolve();await Promise.resolve();tests.trigger();
+ let failed=false;try{await p;}catch(e){failed=/429.*通信制限/.test(e.message);}
+ check(failed&&calls===1&&!c.signal.aborted&&tests.active().aborted&&tests.listeners()===0,'rate limit must immediately release photo task without cancelling parent');
+ failed=false;try{await tests.run(()=>{calls++;},c.signal,75000);}catch(e){failed=/429/.test(e.message);}
+ check(failed&&calls===1,'cooldown must skip network retries');
+ console.log('PASS bulk photo provider pause and independent cancellation');
+}
+bulkProviderPauseRegression(fs.readFileSync(__dirname+'/wiki-live.js','utf8')).catch(e=>{console.error(e);process.exitCode=1;});
