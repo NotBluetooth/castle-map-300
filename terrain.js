@@ -50,11 +50,17 @@ function castleTiles(region,lon,latitude,detail=15){
  return out;
 }
 function overviewTiles(region){
- const b=region==='jp'?[122,24,146.4,46]:[-11,35,51,61],v={region,center:[(b[0]+b[2])/2,(merc(b[1])+merc(b[3]))/2],width:640,height:640,scale:640/Math.max(b[2]-b[0],merc(b[3])-merc(b[1]))};
+  if(region==='jp'){
+  // Same national extent as the atlas, including remote southern/eastern islands.
+  const b=[122.5,20.1,154.4,45.9],z=5,lo=pointTile(region,z,b[0],merc(b[1])),hi=pointTile(region,z,b[2],merc(b[3])),out=[];
+  for(let y=hi.y;y<=lo.y;y++)for(let x=lo.x;x<=hi.x;x++)out.push({region,z,x,y});return out;
+ }
+ if(region!=='eu')return [];
+ const b=[-11,35,51,61],v={region,center:[(b[0]+b[2])/2,(merc(b[1])+merc(b[3]))/2],width:640,height:640,scale:640/Math.max(b[2]-b[0],merc(b[3])-merc(b[1]))};
  return layout(v);
 }
 function parentTile(t){
- if(t.region!=='jp'||t.z<=14)return null;const z=t.z>15?15:14,d=2**(t.z-z);return {region:t.region,z,x:Math.floor(t.x/d),y:Math.floor(t.y/d)};
+ if(t.region!=='jp'||t.z<=8)return null;const z=t.z>15?15:t.z===15?14:Math.max(8,t.z-2),d=2**(t.z-z);return {region:t.region,z,x:Math.floor(t.x/d),y:Math.floor(t.y/d)};
 }
 function decodeRGB(r,g,b,a=255){
  if(a!==255)return NA;const x=r*65536+g*256+b;
@@ -133,20 +139,22 @@ function fillMissing(cm,codes,incoming,code){
  return filled;
 }
 async function retrieve(t,signal){
- const cm=new Int32Array(N*N).fill(NA),codes=new Uint8Array(N*N);let valid=0,source=null;
+ const cm=new Int32Array(N*N).fill(NA),codes=new Uint8Array(N*N);let valid=0,source=null,failed=false;
  for(const name of sources(t)){
   if(signal.aborted)throw Error('中止');
-  const url=ROOT+name+'/'+t.z+'/'+t.x+'/'+t.y+'.png',r=await fetch(url,{credentials:'omit',signal,cache:'default'});
-  if(r.status===404||r.status===410)continue;
-  if(!r.ok)throw Error('国土地理院から取得できません（HTTP '+r.status+'）');
-  if(Number(r.headers.get('content-length'))>1024*1024)throw Error('標高タイルが大きすぎます');
-  const b=await r.arrayBuffer();if(b.byteLength>1024*1024)throw Error('標高タイルが大きすぎます');
-  const h=await parsePNG(b),n=fillMissing(cm,codes,h.cm,SOURCE_KEYS.indexOf(name)+1);if(n){source=source||name;valid+=n;}
+  try{
+   const url=ROOT+name+'/'+t.z+'/'+t.x+'/'+t.y+'.png',r=await fetch(url,{credentials:'omit',signal,cache:'default'});
+   if(r.status===404||r.status===410)continue;
+   if(!r.ok)throw Error('国土地理院から取得できません（HTTP '+r.status+'）');
+   if(Number(r.headers.get('content-length'))>1024*1024)throw Error('標高タイルが大きすぎます');
+   const b=await r.arrayBuffer();if(b.byteLength>1024*1024)throw Error('標高タイルが大きすぎます');
+   const h=await parsePNG(b),n=fillMissing(cm,codes,h.cm,SOURCE_KEYS.indexOf(name)+1);if(n){source=source||name;valid+=n;}
+  }catch(e){if(signal.aborted)throw e;failed=true;}
   if(valid===N*N)break;
  }
- if(!valid)return null;
+ if(!valid){if(failed)throw Error('標高タイルの一部を取得できません');return null;}
  let min=Infinity,max=-Infinity;for(const h of cm)if(h!==NA){min=Math.min(min,h);max=Math.max(max,h);}
- return {...t,id:key(t),cm,codes,valid,min,max,source,savedAt:Date.now()};
+ return {...t,id:key(t),cm,codes,valid,min,max,source,incomplete:failed&&valid<N*N,savedAt:Date.now()};
 }
 function validTile(t){
  if(!(t&&['jp','eu'].includes(t.region)&&Number.isInteger(t.z)&&t.z>=1&&t.z<=(t.region==='jp'?17:8)&&[t.x,t.y].every(x=>Number.isInteger(x)&&x>=0&&x<2**t.z)&&t.id===key(t)&&sources(t).includes(t.source)&&t.cm instanceof Int32Array&&t.cm.length===N*N&&Number.isInteger(t.valid)&&t.valid>0&&t.valid<=N*N))return false;
@@ -219,12 +227,12 @@ async function save(batch=null){
  const conn=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
  if(conn?.type==='cellular'){say('Wi-Fiに接続して保存してください。');return result(false,'Wi-Fiに接続してください。');}
  if(!batch&&!confirm('国土地理院からこの範囲の標高データ（基本'+req.length+'枚、欠測の場合は下位縮尺も）を取得し、端末内に保存します。Wi-Fi接続を確認しましたか？'))return result(false,'中止');
- const ac=new AbortController();const externalCancel=()=>ac.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ac.abort();abort=ac;lastRequest=Date.now();const timer=setTimeout(()=>ac.abort(),120000),attempted=new Set();let saved=0,unavailable=0,limited=false;
+ const ac=new AbortController();const externalCancel=()=>ac.abort();batch?.signal?.addEventListener('abort',externalCancel,{once:true});if(batch?.signal?.aborted)ac.abort();abort=ac;lastRequest=Date.now();const timer=setTimeout(()=>ac.abort(),120000),attempted=new Set(),failures=new Set();let saved=0,unavailable=0,limited=false;
  controls();
  async function obtain(t){
-  const id=key(t),prev=tiles.get(id);if(prev&&!refresh)return prev;if(attempted.has(id))return tiles.get(id)||null;attempted.add(id);
+  const id=key(t),prev=tiles.get(id);if(prev&&!refresh&&!prev.incomplete)return prev;if(attempted.has(id))return tiles.get(id)||null;attempted.add(id);
   if(!prev&&tiles.size>=MAX){limited=true;return null;}
-  const next=await retrieve(t,ac.signal);if(!next)return prev||null;const a=mergePrevious(next,prev);
+  let next;try{next=await retrieve(t,ac.signal);}catch(e){if(ac.signal.aborted)throw e;failures.add(id);return prev||null;}if(!next)return prev||null;const a=mergePrevious(next,prev);if(a.incomplete)failures.add(id);
   if(ac.signal.aborted)throw Error('中止');
   await tx('readwrite',s=>s.put(a));tiles.set(id,a);saved++;revision++;images.clear();hooks?.redraw();return a;
  }
@@ -239,7 +247,7 @@ async function save(batch=null){
    await new Promise(r=>setTimeout(r,80));
   }
   setEnabled(true);
-  say('保存完了：新規・更新 '+saved+' 枚。'+(unavailable?' '+unavailable+' 枚分は標高取得不可。':'')+(limited?' 保存上限に達しました。':'')+' 欠測値は表示しません。');return result(!limited&&!unavailable,'標高：'+saved+'枚保存'+(unavailable?'／取得不可 '+unavailable+'枚':'')+(limited?'／上限到達':''));
+  say('保存完了：新規・更新 '+saved+' 枚。'+(unavailable?' '+unavailable+' 枚分は標高取得不可。':'')+(limited?' 保存上限に達しました。':'')+(failures.size?' 通信失敗・一部未取得 '+failures.size+' 枚（再実行で修復）。':'')+' 欠測値は表示しません。');return result(!limited&&!unavailable&&!failures.size,'標高：'+saved+'枚保存'+(unavailable?'／取得不可 '+unavailable+'枚':'')+(failures.size?'／通信失敗・一部未取得 '+failures.size+'枚':'')+(limited?'／上限到達':''));
  }catch(e){if(saved)setEnabled(true);say((ac.signal.aborted?'取得を中止しました。':(e.message||'取得に失敗しました。'))+' 保存済み '+saved+' 枚は維持しました。');return result(false,'標高：中断・未取得あり（保存済みは維持）');}
  finally{batch?.signal?.removeEventListener('abort',externalCancel);clearTimeout(timer);abort=null;controls();hooks?.redraw();}
 }
@@ -345,7 +353,10 @@ function draw(v){
  $('atlas').classList.toggle('terrain-on',enabled);
  if(!enabled){if(layer.childNodes.length){layer.replaceChildren();nodes.clear();signature='';}return;}
  const live=$('atlas').classList.contains('online-map-active')||$('atlas').classList.contains('eu-vector-active'),anchor=live?$('pref-fill'):$('offline-vector-layer');
- if(layer.nextElementSibling!==anchor)$('atlas').insertBefore(layer,anchor);
+ // The detailed shoreline can wrap SVG groups. Move the whole wrapper, never
+ // a child out of it, and always insert relative to a direct atlas child.
+ const atlas=$('atlas'),root=n=>{while(n?.parentNode&&n.parentNode!==atlas)n=n.parentNode;return n?.parentNode===atlas?n:null;},surface=root(layer),before=root(anchor);
+ if(surface&&before&&surface!==before&&surface.nextElementSibling!==before)atlas.insertBefore(surface,before);
  layer.setAttribute('opacity',live?'.68':'1');
  const land=$('land'),shape=land?.querySelector('path');if(shape&&mask){mask.setAttribute('d',shape.getAttribute('d')||'');mask.setAttribute('transform',land.getAttribute('transform')||'');}
  const box=viewRect(v),base=window.CASTLE_TERRAIN_OVERVIEW?.[v.region];
@@ -354,7 +365,11 @@ function draw(v){
  const showBase=!!(mode!=='slope'&&base&&intersects(br,box));
  const all=[...tiles.values()].filter(t=>t.region===v.region&&intersects(rect(t),box)&&span(t.z)*v.scale>=3&&(mode!=='slope'||t.z>=12));
  const nearby=all.sort((a,b)=>a.z-b.z||Math.hypot((rect(a)[0]+rect(a)[2])/2-v.center[0],(rect(a)[1]+rect(a)[3])/2-v.center[1])-Math.hypot((rect(b)[0]+rect(b)[2])/2-v.center[0],(rect(b)[1]+rect(b)[3])/2-v.center[1]));
- const visible=nearby.length<=24?nearby:[...nearby.slice(0,8),...nearby.slice(-16)];
+ // Preserve the complete coarse layer before filling the remaining budget
+ // with nearby detail. The previous tail selection favoured distant tiles.
+ const distanceToCenter=t=>{const r=rect(t);return Math.hypot((r[0]+r[2])/2-v.center[0],(r[1]+r[3])/2-v.center[1]);};
+ const coarse=nearby.filter(t=>t.z<=8),fine=nearby.filter(t=>t.z>8);
+ const visible=nearby.length<=32?nearby:[...coarse.slice(0,32),...fine.sort((a,b)=>b.z-a.z||distanceToCenter(a)-distanceToCenter(b)).slice(0,Math.max(0,32-coarse.length))].sort((a,b)=>a.z-b.z||distanceToCenter(a)-distanceToCenter(b));
  const sig=revision+'|'+v.region+'|'+mode+'|'+showBase+'|'+visible.map(t=>t.id+':'+visibleStep(t,v)).join(',');
  if(sig!==signature){
   signature=sig;layer.replaceChildren();nodes.clear();
@@ -380,7 +395,7 @@ function draw(v){
  let label=displayed.length?'数値地形：'+kinds.join(' / ')+'。'+(steps.length?'等高線 '+steps.join(' / ')+'m。':'')+(kinds.includes('DEMGM')?'DEMGMは500m級の概観用。':''):'数値標高地形は未保存。';
  if(showBase)label+=' NOAA/NCEI ETOPO1の縮小概観画像を併用（数値標高ではない）。';
  if(mode==='slope')label+=' 傾斜の計算ができない領域は無色。';
- if(all.length>24)label+=' 表示上限で一部省略。';
+ if(all.length>visible.length)label+=' 詳細タイルを一部省略（概観地形は維持）。';
  label+=' 海岸線による表示範囲の制限あり。';
  if($('terrain-coverage').textContent!==label)$('terrain-coverage').textContent=label;
  $('terrain-legend').hidden=mode==='shade'||!displayed.length;
