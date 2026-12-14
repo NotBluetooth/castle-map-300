@@ -46,3 +46,74 @@
 @media(min-width:800px){#ai-trip-dialog .ai-shell{padding-inline:20px}#ai-trip-dialog .ai-message{max-width:75%}}
 @media(max-height:480px){#ai-trip-dialog .ai-head{padding-block:3px}#ai-trip-dialog .ai-head small{display:none}#ai-trip-dialog .ai-tabs button{min-height:32px}#ai-trip-dialog .ai-panel{padding-top:5px}#ai-trip-dialog .ai-composer{padding-block:3px}}
 @media(prefers-reduced-motion:reduce){#ai-trip-dialog *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Lightweight reading layout: retain all existing tabs and native theme. */
+#ai-trip-dialog .ai-shell{max-width:860px}
+#ai-trip-dialog .ai-head{padding:10px 0 7px}
+#ai-trip-dialog .ai-head h2{font-size:21px;letter-spacing:-.02em}
+#ai-trip-dialog .ai-head small{max-width:min(65vw,540px);font-size:11px}
+#ai-trip-dialog .ai-tabs{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0}
+#ai-trip-dialog .ai-tabs button{border-radius:0;min-height:44px;font-size:13px;border-bottom:2px solid transparent}
+#ai-trip-dialog .ai-tabs button[aria-selected=true]{background:transparent;border-bottom-color:var(--accent)}
+#ai-trip-dialog .ai-panel{padding-top:12px}
+#ai-trip-messages{position:relative;gap:20px;padding:6px 2px 16px}
+#ai-trip-dialog .ai-welcome{width:min(100%,440px);margin:auto;gap:9px}
+#ai-trip-dialog .ai-welcome h3{font-size:26px;letter-spacing:-.025em}
+#ai-trip-dialog .ai-welcome>p{margin-bottom:8px;color:var(--muted)}
+#ai-trip-dialog .ai-suggestion{font-weight:600;min-height:48px}
+#ai-trip-dialog .ai-assistant{width:100%;max-width:100%;border:0;background:transparent;border-radius:0;padding:0 3px}
+#ai-trip-dialog .ai-user{max-width:84%;padding:10px 14px;border:0;background:var(--surface);border-radius:18px 18px 5px 18px}
+#ai-trip-dialog .ai-msg-body{font-size:15px;line-height:1.8}
+#ai-trip-dialog .ai-msg-body p{margin:0 0 8px;line-height:1.75}
+#ai-trip-dialog .ai-msg-body p:last-child{margin-bottom:0}
+#ai-trip-dialog .ai-msg-body h4{font-size:16px;margin:12px 0 4px}
+#ai-trip-dialog .ai-bullet{position:relative;padding-left:15px}
+#ai-trip-dialog .ai-bullet::before{content:"•";position:absolute;left:1px}
+#ai-trip-dialog .ai-msg-label{font-size:12px;margin-bottom:6px}
+#ai-trip-dialog .ai-citation{display:inline;min-height:0;font-size:.8em;text-decoration:none;vertical-align:baseline;white-space:nowrap;color:var(--accent)}
+#ai-trip-dialog .ai-sources{background:transparent;border:0;padding:4px 0;font-size:12px;color:var(--muted)}
+#ai-trip-dialog .ai-source-link{padding:7px 0;min-height:36px;line-height:1.45}
+#ai-trip-dialog .ai-plan-shortcuts{gap:8px;margin:10px 0 6px}
+#ai-trip-dialog .ai-plan-shortcuts button{flex:1;background:var(--surface);border-radius:10px;font-size:13px;min-height:42px}
+#ai-trip-dialog .ai-composer{padding-top:7px;border-top:1px solid var(--line)}
+#ai-trip-input{border-radius:20px!important;padding:12px 14px!important}
+#ai-trip-dialog .ai-composer button{border-radius:18px;font-size:14px}
+#ai-trip-status:empty{display:none}
+#ai-trip-status{margin:3px 0 6px}
+#ai-trip-dialog .ai-day{padding:12px 14px;border-radius:13px;margin:10px 0}
+#ai-trip-dialog .ai-day h4{font-size:15px}
+#ai-trip-dialog .ai-item{grid-template-columns:64px minmax(0,1fr);gap:10px}
+#ai-trip-dialog .ai-item .ai-msg-body{font-size:14px;line-height:1.6;color:var(--muted)}
+#ai-trip-dialog .ai-item-sources{margin:3px 0;gap:10px}
+#ai-trip-dialog .ai-item-sources a{font-size:12px;min-height:24px}
+#ai-trip-dialog .ai-checks{margin:10px 0;font-size:13px}
+#ai-trip-dialog .ai-checks strong{display:block;margin-top:10px}
+#ai-trip-dialog .ai-privacy{margin-top:20px;font-size:12px;color:var(--muted)}
+#ai-trip-dialog .ai-privacy summary{min-height:40px;display:flex;align-items:center;cursor:pointer}
+@media(max-width:340px){#ai-trip-dialog .ai-tabs button{font-size:11px}#ai-trip-dialog .ai-shell{padding-inline:8px}#ai-trip-dialog .ai-item{grid-template-columns:55px minmax(0,1fr)}}
+@media(max-height:480px){#ai-trip-dialog .ai-head{padding-block:2px}#ai-trip-dialog .ai-tabs button{min-height:32px}#ai-trip-dialog .ai-welcome h3{font-size:20px}}
+
+/* Chat-first header, persistent processing strip, and compact input. */
+#ai-trip-dialog .ai-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center}
+#ai-trip-dialog .ai-heading{min-width:0;text-align:center}
+#ai-trip-dialog .ai-heading small{max-width:100%;margin:auto}
+#ai-trip-dialog .ai-head-actions{display:flex;align-items:center;gap:3px}
+#ai-trip-dialog .ai-head button{padding:0 9px;background:transparent;border:0;border-radius:10px;font-size:12px;min-width:42px;min-height:44px}
+#ai-trip-dialog .ai-head button[aria-pressed=true]{background:var(--surface);color:var(--accent);font-weight:700}
+#ai-trip-dialog .ai-head button svg{display:block;width:20px;height:20px;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ai-trip-dialog .ai-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ai-trip-dialog .ai-composer{align-items:flex-end}
+#ai-trip-dialog #ai-trip-send{width:44px;height:44px;min-height:44px;display:grid;place-items:center;border-radius:50%;padding:0;flex:none}
+#ai-trip-send svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#ai-trip-dialog .ai-progress{display:flex;align-items:center;gap:9px;flex:none;padding:8px 0;min-height:48px;border-top:1px solid var(--line)}
+#ai-trip-dialog .ai-progress-copy{flex:1;min-width:0;display:grid;gap:2px}
+#ai-trip-dialog #ai-trip-progress-label{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+#ai-trip-dialog #ai-trip-progress-hint{font-size:11px;color:var(--muted)}
+#ai-trip-dialog #ai-trip-progress-time{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
+#ai-trip-dialog .ai-progress-spinner{width:16px;height:16px;flex:none;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:ai-progress-spin .85s linear infinite}
+#ai-trip-dialog .ai-waiting .ai-progress-spinner{animation-duration:1.8s}
+#ai-trip-dialog #ai-trip-stop{padding:0 10px;min-height:40px;border-radius:12px;background:var(--surface);font-size:12px;flex:none}
+#ai-trip-dialog .ai-answer-note{margin:10px 0 0;padding:9px 10px;background:var(--surface);border-radius:10px;color:var(--muted);font-size:12px}
+@keyframes ai-progress-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#ai-trip-dialog .ai-progress-spinner{animation:none}}
+@media(max-width:340px){#ai-trip-dialog .ai-head button{padding-inline:5px;min-width:38px}#ai-trip-dialog .ai-head h2{font-size:18px}}
