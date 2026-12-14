@@ -48,7 +48,7 @@ const reached=new Set([cells[0].id]);while(reached.size<cells.length){let best=n
 for(const [k,type] of Object.entries(oldMap.edges)){const [a,b]=k.split("|"),pairs=[];for(const x of byOld[a])for(const y of byOld[b])pairs.push({a:x.id,b:y.id,d:dist(x.pt,y.pt)});pairs.sort((p,q)=>p.d-q.d);for(const p of pairs.slice(0,3))if(p===pairs[0]||p.d<=pairs[0].d*1.45)edge(p.a,p.b,type)}
 const all=Object.keys(regions),seen=new Set(),q=[all[0]];while(q.length){const id=q.pop();if(seen.has(id))continue;seen.add(id);q.push(...regions[id].neighbors)}
 if(seen.size!==all.length)throw Error("ゲーム接続不全");
-for(const f of Object.values(factions)){f.capital=f.regions.find(id=>regions[id].old===data.capitals[f.tag])||f.regions[0];if(f.allegiance&&!factions[f.allegiance])throw Error("主従タグ不正 "+f.tag)}
+for(const f of Object.values(factions)){f.person=data.people?.[f.tag]||null;f.capital=f.regions.find(id=>regions[id].old===data.capitals[f.tag])||f.regions[0];if(f.allegiance&&!factions[f.allegiance])throw Error("主従タグ不正 "+f.tag)}
 return {regions,edges,geo:{width:geo.width,height:geo.height,paths},model:{names,timelines,factions,source:data.commonSources[0]},evidence,areaChecks,metadata:data}
 }
 return {expand}

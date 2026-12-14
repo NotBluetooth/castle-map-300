@@ -3,7 +3,7 @@
   "year": 1560,
   "label": "1560年頃（年内変動のある参考シナリオ）",
   "status": "provisional-roster",
-  "warning": "実在する勢力・拠点の参考候補を基に構成。全件の一次史料確認、同時点での独立性、精密領域は未完了。座標は既存SVG上の作図用概算点。史実の確定図ではない。",
+  "warning": "実在する勢力・拠点の参考候補を基に構成。全件の一次史料確認、同時点での独立性、精密領域は未完了。座標は既存SVG上の作図用概算点。史実の確定図ではない。 当主・指揮者を個別史料で確認できたタグにだけ人名を記録。その他は役職名を使用。",
   "commonSources": [
     "https://samurai.ufirst.jp/sengoku-map/ja/kuni",
     "https://miru-lab.jp/contents/sengoku-map"
@@ -87,7 +87,13 @@
     "kedoin": "渋谷氏諸家を分離。領域・1560年の主従関係は追加照合が必要。",
     "irikiin": "渋谷氏諸家を分離。領域・1560年の主従関係は追加照合が必要。",
     "togo_satsuma": "渋谷氏諸家を分離。領域・1560年の主従関係は追加照合が必要。",
-    "honma_zatta": "佐渡市の新穂城跡説明に雑太地頭本間氏が登場。1560年の厳密な支配範囲は推定。"
+    "honma_zatta": "佐渡市の新穂城跡説明に雑太地頭本間氏が登場。1560年の厳密な支配範囲は推定。",
+    "hojo": "1559年12月に氏政へ家督を譲り、氏康は後見。",
+    "mori": "1546年に隆元へ家督を譲った後も元就は実権を保持。",
+    "date": "1548年に稙宗から家督を継ぎ、1564年に輝宗へ譲る。",
+    "otomo": "1562年に出家し宗麟と号す。",
+    "miyoshi": "1560年に芥川山城から飯盛城へ移る。",
+    "chosokabe": "1560年初陣後に元親が国親の家督を継承。"
   },
   "capitals": {
     "ashikaga": "yamashiro",
@@ -97,7 +103,7 @@
     "takeda": "kai",
     "uesugi": "echigo",
     "satomi": "awa-boso",
-    "date": "mutsu",
+    "date": "dewa",
     "mori": "aki",
     "amago": "izumo",
     "otomo": "bungo",
@@ -121,7 +127,8 @@
     "kiso": "takeda",
     "okudaira": "imagawa",
     "honjo": "uesugi",
-    "nakajo": "uesugi"
+    "nakajo": "uesugi",
+    "matsudaira": "imagawa"
   },
   "roster": {
     "yamashiro": [
@@ -1765,5 +1772,117 @@
     "bitchu": "岡山県：庄・石川・三村・新見・多治部の台頭。",
     "tosa": "高知県：七雄と一条氏。七雄全員が1560年に独立していたとは限らない。",
     "satsuma": "鹿児島県：島津貴久の時期の割拠と三州統一。渋谷氏の細分は参考配置。"
+  },
+  "people": {
+    "oda": {
+      "ruler": "織田信長",
+      "commander": "織田信長",
+      "source": "https://www.archives.go.jp/exhibition/digital/ieyasu/contents1_03/",
+      "note": "1560年の織田氏と今川氏の対立。"
+    },
+    "imagawa": {
+      "ruler": "今川義元",
+      "commander": "今川義元",
+      "source": "https://www.archives.go.jp/exhibition/digital/ieyasu/contents1_03/",
+      "note": "桶狭間以前の当主。年内に氏真へ継承。"
+    },
+    "matsudaira": {
+      "ruler": "松平元康",
+      "commander": "松平元康",
+      "source": "https://okazaki-kanko.jp/okazaki-park/feature/history/about",
+      "note": "1560年は元康。今川家からの自立は段階的。"
+    },
+    "hojo": {
+      "ruler": "北条氏政",
+      "commander": "北条氏康",
+      "source": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/",
+      "note": "1559年12月に氏政へ家督を譲り、氏康は後見。"
+    },
+    "mori": {
+      "ruler": "毛利隆元",
+      "commander": "毛利元就",
+      "source": "https://adeac.jp/yukuhashi-city/texthtml/d100010/mp000000-000010/ht2031601030",
+      "note": "1546年に隆元へ家督を譲った後も元就は実権を保持。"
+    },
+    "kikkawa": {
+      "ruler": "吉川元春",
+      "commander": "吉川元春",
+      "source": "https://adeac.jp/yukuhashi-city/texthtml/d100010/mp000000-000010/ht2031601030",
+      "note": "毛利元就の次男。吉川家の家督を相続。"
+    },
+    "kobayakawa": {
+      "ruler": "小早川隆景",
+      "commander": "小早川隆景",
+      "source": "https://adeac.jp/yukuhashi-city/texthtml/d100010/mp000000-000010/ht2031601030",
+      "note": "毛利元就の三男。小早川家の家督を相続。"
+    },
+    "shimazu": {
+      "ruler": "島津貴久",
+      "commander": "島津貴久",
+      "source": "https://www.pref.kagoshima.jp/ab23/reimeikan/josetsu/theme/chusei/sanshu/kgs02_s3_2.html",
+      "note": "島津氏と伊東氏の日向方面の対立。"
+    },
+    "ito": {
+      "ruler": "伊東義祐",
+      "commander": "伊東義祐",
+      "source": "https://www.pref.kagoshima.jp/ab23/reimeikan/josetsu/theme/chusei/sanshu/kgs02_s3_2.html",
+      "note": "飫肥をめぐる島津氏との対立。"
+    },
+    "ashikaga": {
+      "ruler": "足利義輝",
+      "commander": "足利義輝",
+      "source": "https://www.pref.kagoshima.jp/ab23/reimeikan/josetsu/theme/chusei/sanshu/kgs02_s3_2.html",
+      "note": "室町幕府の将軍。島津・伊東間の調停に関与。"
+    },
+    "miyoshi": {
+      "ruler": "三好長慶",
+      "commander": "三好長慶",
+      "source": "https://www.city.daito.lg.jp/site/history/2761.html",
+      "note": "1560年に芥川山城から飯盛城へ移る。"
+    },
+    "takeda": {
+      "ruler": "武田信玄",
+      "commander": "武田信玄",
+      "source": "https://crd.ndl.go.jp/reference/detail?page=ref_view&id=1000000804",
+      "note": "1559年に出家し信玄と号した。"
+    },
+    "uesugi": {
+      "ruler": "長尾景虎",
+      "commander": "長尾景虎",
+      "source": "https://www.city.joetsu.niigata.jp/site/cultural-property/cultural-property-city058.html",
+      "note": "1560年の名前は長尾景虎。1561年に上杉政虎へ。"
+    },
+    "date": {
+      "ruler": "伊達晴宗",
+      "commander": "伊達晴宗",
+      "source": "https://www.city.fukushima.fukushima.jp/kanko-bunka-sports/rekishi-bunkazai/4/1/3/11654.html",
+      "note": "1548年に稙宗から家督を継ぎ、1564年に輝宗へ譲る。"
+    },
+    "otomo": {
+      "ruler": "大友義鎮",
+      "commander": "大友義鎮",
+      "source": "https://oitacity-archive.jp/special/nenpyou/",
+      "note": "1562年に出家し宗麟と号す。"
+    },
+    "chosokabe": {
+      "ruler": "長宗我部国親",
+      "commander": "長宗我部国親",
+      "source": "https://www.city.kochi.kochi.jp/site/kanko/motochika.html",
+      "note": "1560年初陣後に元親が国親の家督を継承。"
+    },
+    "motoyama": {
+      "ruler": "本山茂辰",
+      "commander": "本山茂辰",
+      "source": "https://www.city.kochi.kochi.jp/soshiki/90/cas-pref-2400500.html",
+      "note": "1560年の長宗我部氏との対立。"
+    }
+  },
+  "decisionSources": {
+    "imagawa_succession": "https://www.archives.go.jp/exhibition/digital/ieyasu/contents1_03/",
+    "matsudaira_autonomy": "https://okazaki-kanko.jp/okazaki-park/feature/history/about",
+    "chosokabe_succession": "https://www.city.kochi.kochi.jp/site/kanko/motochika.html",
+    "uesugi_title": "https://www.city.odawara.kanagawa.jp/encycl/neohojo5/009/",
+    "otomo_name": "https://oitacity-archive.jp/special/nenpyou/",
+    "shimazu_mediation": "https://www.pref.kagoshima.jp/ab23/reimeikan/josetsu/theme/chusei/sanshu/kgs02_s3_2.html"
   }
 }
