@@ -12,7 +12,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});
 try{
- for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+ for(const viewport of [{width:320,height:640},{width:390,height:844},{width:1440,height:900}]){
   const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('castle.experience.v1','intermediate'));
@@ -47,6 +47,7 @@ try{
   await page.locator('[data-ai-tab="chat"]').click();await page.locator('#ai-trip-input').fill('小田原城へ日帰りで行きたい');await page.locator('#ai-trip-send').click();
   await page.getByText('小田原城の公式情報を確認したテスト回答 [1]').waitFor({timeout:20000});
   assert.equal(consentPrompts,viewport.width>1000?0:1,'first consent or legacy migration');
+  assert.equal(await page.locator('.ai-assistant .ai-sources').count(),1);assert.equal(await page.locator('.ai-assistant .ai-sources').evaluate(x=>x.open),false);assert.equal(await page.locator('.ai-assistant .ai-citation').getAttribute('href'),'https://odawaracastle.com/info/');
   assert.equal(await page.evaluate(()=>localStorage.getItem('castle.ai.consent.anonymous.v1')),'yes','durable consent');
   await page.locator('[data-ai-tab="plan"]').click();await page.getByText('小田原城日帰りテスト').waitFor();await page.locator('[data-ai-tab="map"]').click();await page.locator('#ai-trip-map svg').waitFor();
   const overflow=await page.locator('#ai-trip-dialog').evaluate(x=>x.scrollWidth>x.clientWidth+2);assert.equal(overflow,false);
@@ -59,6 +60,7 @@ try{
   await page.locator('#ai-trip-input').fill('小田原城へのアクセスも確認して');await page.locator('#ai-trip-send').click();
   await page.waitForFunction(n=>document.querySelectorAll('.ai-assistant').length>n,prior,{timeout:20000});
   assert.equal(consentPrompts,viewport.width>1000?0:1,'no confirmation after reload without session storage');
+  assert.equal(await page.locator('.ai-assistant .ai-sources').count(),2,'each answer retains its own sources');
   console.log('Persistent consent PASS',viewport);
   assert.equal(errors.filter(x=>/CASTLE_AI|ai-trip|Cannot read properties of null|undefined is not an object/.test(x)).length,0,errors.join('\n'));
   console.log('Browser AI integration PASS',viewport,errors.length?'other page errors: '+errors.join('; '):'no JS errors');
