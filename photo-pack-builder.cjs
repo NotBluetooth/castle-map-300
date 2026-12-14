@@ -6,12 +6,13 @@ const digest=b=>createHash('sha256').update(b).digest('hex');
 const atomic=(file,data)=>{fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',data);fs.renameSync(file+'.tmp',file);};
 const encode=x=>Buffer.from(JSON.stringify(x));
 function shard(rows){const b=encode(rows),sha256=digest(b);assert(b.length<=MAX_SHARD&&rows.length<=150);return {b,info:{sha256,path:'packs/'+sha256+'.json',bytes:b.length,ids:[...new Set(rows.map(r=>r.id))],representativeIds:[...new Set(rows.filter(r=>r.representative===true).map(r=>r.id))]}};}
-function verifyIndex(j,dir){assert.equal(j.schema,1);const ids=new Set();for(const p of j.packs){assert.match(p.sha256,/^[a-f0-9]{64}$/);assert.equal(p.path,'packs/'+p.sha256+'.json');const b=fs.readFileSync(path.join(dir,p.path));assert.equal(b.length,p.bytes);assert.equal(digest(b),p.sha256);const records=JSON.parse(b.toString('utf8'));assert(Array.isArray(records)&&records.length<=150);const actual=[...new Set(records.map(r=>r.id))];assert.deepEqual(actual,p.ids);p.representativeIds=[...new Set(records.filter(r=>r.representative===true).map(r=>r.id))];for(const id of p.representativeIds)ids.add(id);}return ids;}
+function verifyIndex(j,dir,onRecord=()=>{}){assert.equal(j.schema,1);const ids=new Set();for(const p of j.packs){assert.match(p.sha256,/^[a-f0-9]{64}$/);assert.equal(p.path,'packs/'+p.sha256+'.json');const b=fs.readFileSync(path.join(dir,p.path));assert.equal(b.length,p.bytes);assert.equal(digest(b),p.sha256);const records=JSON.parse(b.toString('utf8'));assert(Array.isArray(records)&&records.length<=150);const actual=[...new Set(records.map(r=>r.id))];assert.deepEqual(actual,p.ids);p.representativeIds=[...new Set(records.filter(r=>r.representative===true).map(r=>r.id))];for(const id of p.representativeIds)ids.add(id);for(const row of records)onRecord(row);}return ids;}
 if(process.argv.includes('--selftest')){const x=shard([{id:'a',representative:true,f:{data:'test'}}]);assert.equal(x.info.ids[0],'a');assert.equal(x.info.bytes,x.b.length);assert.equal(x.info.path,'packs/'+digest(x.b)+'.json');console.log('Pack builder format self-test passed');process.exit(0);}
 global.window=global;for(const f of ['data.js','premium-data.js','research.js','extras.js','accuracy-data.js','museum-data.js','castle-directory-data.js','historic-spots.js','guide-data.js','guide.js','people.js','museums.js'])require('./'+f);
 const he=require('he');global.location={href:'https://notbluetooth.github.io/castle-map-300/'};
 global.document={readyState:'loading',addEventListener(){},dispatchEvent(){},createElement(tag){if(tag!=='textarea')throw Error('Unexpected DOM use');return {value:'',set innerHTML(s){this.value=he.decode(String(s));}};}};
 if(typeof global.CustomEvent!=='function')global.CustomEvent=class{constructor(type,options){this.type=type;this.detail=options?.detail;}};
+const {collectAlternativeProviders}=require('./photo-providers.cjs');
 const originalFetch=global.fetch,UA='CastlePhotoPackBuilder/1.0 (https://github.com/NotBluetooth/castle-map-300; contact via repository issues)';
 let blocked=false,requests=0,publisherPauseUntil=0;
 global.fetch=async(input,opts={})=>{
@@ -25,17 +26,31 @@ global.__CASTLE_PACK_BUILD__=true;require('./wiki-live.js');const api=CASTLE_PHO
 const targets=[...new Map([...api.selectPhotoPack(CASTLES,[...CASTLE_PREMIUM_DATA,...CASTLE_DIRECTORY_DATA],'all','',api.photoIdentity),...CASTLE_MUSEUM_LAYER.catalogue().filter(c=>c?.id!=null&&c.name)].map(c=>[api.photoIdentity(c),c])).values()];
 const filename=path.join(output,'index.json'),stateFile=path.join(output,'builder-state.json');
 fs.mkdirSync(output,{recursive:true});let index=fs.existsSync(filename)?JSON.parse(fs.readFileSync(filename,'utf8')):{schema:1,packs:[]},state=fs.existsSync(stateFile)?JSON.parse(fs.readFileSync(stateFile,'utf8')):{checked:{}};
-if(state.revision!==4){state.checked={};state.alternateChecked={};state.galleryChecked={};state.revision=4;}state.alternateChecked=state.alternateChecked||{};state.galleryChecked=state.galleryChecked||{};const covered=verifyIndex(index,output);let total=index.packs.reduce((n,p)=>n+p.bytes,0),buffer=[],size=2,saved=0,processed=0;
+if(state.revision!==4){state.checked={};state.alternateChecked={};state.galleryChecked={};state.revision=4;}state.alternateChecked=state.alternateChecked||{};state.galleryChecked=state.galleryChecked||{};const externalSeen=new Set(),externalCounts=new Map(),sourceCounts={};let externalBytes=0;
+function remember(row){const f=row.f;if(!f)return;const source=f.source||'wikimedia';sourceCounts[source]=(sourceCounts[source]||0)+1;externalSeen.add(row.id+'\0'+f.page);if(f.source){externalSeen.add(row.id+'\0'+digest(f.data));externalCounts.set(row.id,(externalCounts.get(row.id)||0)+1);externalBytes+=encode(row).length;}}
+const covered=verifyIndex(index,output,remember);let total=index.packs.reduce((n,p)=>n+p.bytes,0),buffer=[],size=2,saved=0,processed=0;
 publisherPauseUntil=Number(state.pauseUntil)||0;if(publisherPauseUntil>Date.now())blocked=true;
-const saveIndex=()=>{state.pauseUntil=publisherPauseUntil;index.updatedAt=new Date().toISOString();index.target=targets.length;index.covered=covered.size;atomic(filename,encode(index));atomic(stateFile,encode(state));};
+const saveIndex=()=>{state.pauseUntil=publisherPauseUntil;index.updatedAt=new Date().toISOString();index.target=targets.length;index.covered=covered.size;index.sourceCounts=sourceCounts;atomic(filename,encode(index));atomic(stateFile,encode(state));};
 function flush(){if(!buffer.length){saveIndex();return;}const x=shard(buffer);if(total+x.b.length>MAX_TOTAL)throw Error('Publisher storage budget reached');atomic(path.join(output,x.info.path),x.b);index.packs.push(x.info);total+=x.b.length;for(const id of x.info.representativeIds)covered.add(id);buffer=[];size=2;saveIndex();}
-function appendRecord(x){const n=encode(x).length+1;if(size+n>MAX_SHARD||buffer.length>=100)flush();if(total+size+n>MAX_TOTAL)throw Error('Publisher storage budget reached');buffer.push(x);size+=n;saved++;return true;}
+function appendRecord(x){if(buffer.length&&!!buffer[0].f?.source!==!!x.f?.source)flush();const n=encode(x).length+1;if(size+n>MAX_SHARD||buffer.length>=100)flush();if(total+size+n>MAX_TOTAL)throw Error('Publisher storage budget reached');buffer.push(x);size+=n;saved++;remember(x);return true;}
 async function add(c,f,kind,signal){
- const id=api.photoIdentity(c);if(covered.has(id)||buffer.some(r=>r.id===id))return true;
+ const id=api.photoIdentity(c);if(covered.has(id)||buffer.some(r=>r.id===id&&r.representative))return true;
  const data=await api.thumbnailData(f,signal),x={id,at:Date.now(),kind,representative:true,f:{...f,data}};
  if(!api.validSavedPhoto(c,x))throw Error('Invalid or unlicensed photo');
  return appendRecord(x);
 }
+async function addAlternative(c,f){
+ const id=api.photoIdentity(c),hash=digest(f.data);
+ if(externalSeen.has(id+'\0'+f.page)||externalSeen.has(id+'\0'+hash)||Number(externalCounts.get(id)||0)>=2)return false;
+ // Only independently verified modern photographs may count as a representative.
+ // Museum/NDL materials remain explicitly labeled historical images or maps.
+ const representative=f.source==='flickr'&&!api.mapLike(f)&&!api.historicalKind(f)&&!covered.has(id)&&!buffer.some(r=>r.id===id&&r.representative);
+ const row={id,at:Date.now(),representative,kind:representative?'外部提供元で名称・所在地・利用条件を照合した写真':'外部提供元の歴史資料・関連画像',f};
+ if(!api.validSavedPhoto(c,row))throw Error('Invalid external source or licence');
+ if(!representative&&externalBytes+encode(row).length>100000000)return false;
+ return appendRecord(row);
+}
+
 function due(st,id,now,age){return !Number.isFinite(st[id])||now-st[id]>=age;}
 function ordered(list,st){return list.sort((a,b)=>(Number(st[api.photoIdentity(a)])||0)-(Number(st[api.photoIdentity(b)])||0));}
 function recordsFor(ids){const records=new Map();for(const p of index.packs){if(!p.ids.some(id=>ids.has(id)))continue;for(const row of JSON.parse(fs.readFileSync(path.join(output,p.path),'utf8'))){if(!ids.has(row.id))continue;const list=records.get(row.id)||[];list.push(row);records.set(row.id,list);}}return records;}
@@ -49,6 +64,7 @@ async function gatherGallery(c,rows,signal){
  return true;
 }
 (async()=>{
+ const alternatives=collectAlternativeProviders({targets,identity:api.photoIdentity,covered,add:addAlternative,state,flush,fetcher:originalFetch,env:process.env,log:s=>console.log(s)}).catch(e=>[{error:String(e.message).slice(0,120)}]);
  const now=Date.now();state.quickAttempts=state.quickAttempts||{};const queue=ordered(targets.filter(c=>!covered.has(api.photoIdentity(c))&&due(state.checked,api.photoIdentity(c),now,86400000)),state.quickAttempts).slice(0,maxSites);
  console.log('Pack coverage',covered.size,'of',targets.length,'; selected',queue.length);
  for(let i=0;i<queue.length&&!blocked&&requests<Math.floor(REQUEST_LIMIT*.78)&&total<MAX_TOTAL;i+=20){
@@ -69,5 +85,5 @@ async function gatherGallery(c,rows,signal){
   catch(e){console.log('Gallery',c.name,String(e?.message||e).slice(0,100));if(api.photoRateLimited(e)){blocked=true;publisherPauseUntil=Math.max(publisherPauseUntil,Date.now()+1800000);}else if(/budget/i.test(String(e)))blocked=true;}
   finally{clearTimeout(timer);ctrl.abort();flush();}
  }
- flush();verifyIndex(index,output);console.log(JSON.stringify({processed,galleryProcessed,saved,requests,blocked,covered:covered.size,target:targets.length,totalBytes:total,metadataRejections:api.photoRejects()}));
+ const providerResults=await alternatives;flush();verifyIndex(index,output);console.log(JSON.stringify({processed,galleryProcessed,saved,requests,blocked,covered:covered.size,target:targets.length,totalBytes:total,sourceCounts,providerResults,metadataRejections:api.photoRejects()}));
 })().catch(e=>{console.error(e);process.exitCode=1;});
