@@ -38,16 +38,16 @@ function ndlImage(v){const u=safe(v,NDL);if(!u||!/^\/api\/iiif\/\d+\/R\d+\/full\
 function euImage(v){const u=safe(v,EU);if(!u||!/^\/iiif\//.test(u.pathname)||!/\/full\/[^/]+\/0\/(?:default|native)\.jpe?g$/i.test(u.pathname))return null;u.pathname=u.pathname.replace(/\/full\/[^/]+\/0\//,'/full/!640,640/0/');u.search='';return u.href;}
 function jpsCandidate(c,row,src){
  const m=row?.common||{},id=str(m.id||row.id),license=pd(m.contentsRightsType);
- if(!license||!/^[A-Za-z0-9_.:-]{1,200}$/.test(id)||!list(m.contentsType).includes('image')||!list(m.contentsAccess).includes('internet')||!ndlImage(src))return null;
+ if(m.apiType==='ng'||!license||!/^[A-Za-z0-9_.:-]{1,200}$/.test(id)||!list(m.contentsType).some(x=>x==='image'||x==='iiif')||!list(m.contentsAccess).includes('internet')||!ndlImage(src))return null;
  const title=str(m.title),caption=str(m.description),where=[title,caption,join(row.rdfindex?.location),join(row.rdfindex?.spatial)].join(' ');
  return make(c,{source:'ndl',src:ndlImage(src),page:'https://jpsearch.go.jp/item/'+encodeURIComponent(id),title,author:'',credit:'国立国会図書館 / ジャパンサーチ',caption,date:'',historicContext:'歴史資料',...license},where);
 }
 async function japanSearch(c,get){
- const j=await get(query('https://jpsearch.go.jp/api/item/search/jps-cross',{keyword:c.name,size:8,'f-contents':'image'}));
+ const j=await get(query('https://jpsearch.go.jp/api/item/search/jps-cross',{keyword:c.name,size:8,'f-caccess':'internet','f-contents':'image'}));
  if(!Array.isArray(j.list))throw Error('Japan Search unexpected response');
  const out=[];
  for(const row of j.list.slice(0,8)){
-  const m=row?.common||{};if(!pd(m.contentsRightsType)||!list(m.contentsType).includes('image')||!list(m.contentsAccess).includes('internet'))continue;
+  const m=row?.common||{};if(m.apiType==='ng'||!pd(m.contentsRightsType)||!list(m.contentsType).some(x=>x==='image'||x==='iiif')||!list(m.contentsAccess).includes('internet'))continue;
   let src=list(m.contentsUrl).map(ndlImage).find(Boolean);
   if(!src){
    const u=safe(m.iiifUrl,NDL);
@@ -101,8 +101,10 @@ async function openverseSearch(c,get,token,key){
   if(info.stat!=='ok'||String(info.photo?.id)!==id||Number(info.photo?.visibility?.ispublic)!==1)continue;
   const p=info.photo,lic=await get(query('https://www.flickr.com/services/rest/',{method:'flickr.photos.licenses.getInfo',api_key:key,format:'json',nojsoncallback:1})),license=rights(lic.licenses?.license?.find(x=>String(x.id)===String(p.license))?.url);
   if(!license||license.license!==rights(row.license_url)?.license)continue;
+  if(p.media&&p.media!=='photo'||String(p.server)!==src.pathname.split('/')[1]||!p.secret||!/^[a-f0-9]+$/i.test(p.secret))continue;
+  const thumbnail='https://live.staticflickr.com/'+p.server+'/'+id+'_'+p.secret+'_z.jpg';
   const title=str(p.title?._content),caption=str(p.description?._content);
-  const f=make(c,{source:'flickr',src:src.href,page:page.href,title,author:str(p.owner?.realname||p.owner?.username),credit:'Flickr / Openverse',caption,date:str(p.dates?.taken).slice(0,10),...license},[title,caption,join(p.tags?.tag?.map(t=>t.raw||t._content))].join(' '),p.location?.latitude,p.location?.longitude);
+  const f=make(c,{source:'flickr',src:thumbnail,page:page.href,title,author:str(p.owner?.realname||p.owner?.username),credit:'Flickr / Openverse',caption,date:str(p.dates?.taken).slice(0,10),...license},[title,caption,join(p.tags?.tag?.map(t=>t.raw||t._content))].join(' '),p.location?.latitude,p.location?.longitude);
   if(f)out.push(f);if(out.length>=2)break;
  }
  return out;
@@ -139,8 +141,8 @@ async function collectAlternativeProviders({targets,identity,covered,add,state,f
   const attempts=state.providerAttempts[p.id]||={};let queried=0,saved=0;
   const now=Date.now(),queue=targets.filter(c=>p.filter(c)&&(!attempts[identity(c)]||now-attempts[identity(c)]>=7*86400000)).sort((a,b)=>Number(covered.has(identity(a)))-Number(covered.has(identity(b)))||Number(a.group>3)-Number(b.group>3)||(attempts[identity(a)]||0)-(attempts[identity(b)]||0)).slice(0,p.limit);
   for(const c of queue){if(net.blocked(p.host))break;const id=identity(c);attempts[id]=Date.now();
-   try{const rows=await p.run(c,(u,o)=>net.get(u,o));queried++;for(const f of rows){try{const data=await net.get(f.src,{},true);if(await add(c,{...f,data}))saved++;}catch(e){log(p.id+' image: '+String(e.message).slice(0,90));}}}
-   catch(e){log(p.id+' query: '+String(e.message).slice(0,90));if(/cooldown|HTTP (403|429|503)|budget/i.test(e.message)){delete attempts[id];break;}}
+   try{const rows=await p.run(c,(u,o)=>net.get(u,o));queried++;for(const f of rows){try{const data=await net.get(f.src,{},true);if(await add(c,{...f,data}))saved++;}catch(e){log(p.id+' image: '+String(e.message).replace(/https?:\/\/\S+/g,'[URL]').slice(0,90));if(/cooldown|HTTP (403|429|503)|budget/i.test(e.message))delete attempts[id];}}}
+   catch(e){log(p.id+' query: '+String(e.message).replace(/https?:\/\/\S+/g,'[URL]').slice(0,90));if(/cooldown|HTTP (403|429|503)|budget/i.test(e.message)){delete attempts[id];break;}}
    finally{flush();}
   }return {id:p.id,queried,saved};
  };
