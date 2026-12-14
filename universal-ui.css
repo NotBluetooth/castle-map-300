@@ -206,7 +206,7 @@ dialog :is(.dialog-title,.museum-header)>button,dialog .dialog-title button[data
 #travel-prep-dialog #offline-photo-result:not(:empty){border-radius:12px;background:var(--u-subtle);padding:12px}
 #travel-prep-dialog [data-save-state=success] #offline-photo-result{background:var(--u-tint)}
 @supports ((-webkit-backdrop-filter:blur(10px)) or (backdrop-filter:blur(10px))){
- #app .searchbar,#app .controls button:not([aria-pressed=true]),#app #primary-nav{background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ #app .searchbar,#app .controls button:not([aria-pressed=true]),#app #primary-nav{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(prefers-reduced-motion:no-preference){
  :root:not([data-motion-effects=off]) #app #primary-nav button{transition:background-color 160ms ease,color 160ms ease,scale 110ms var(--castle-ui-ease)}
@@ -597,3 +597,9 @@ body>.visit-undo-notice{bottom:calc(var(--primary-screen-nav-height,60px) + 12px
  #app #map-selection-card #location{display:none}
  .visit-undo-notice{font-size:12px;padding:5px 9px}
 }
+
+/* Primary views fill the viewport independently of map and journal layout. */
+:is(#list,#journal,#mode-hub,#history-library-dialog,#ai-trip-dialog)[data-primary-screen][open]{position:fixed;inset:0 0 var(--primary-screen-nav-height);margin:0;width:100vw;max-width:100vw;min-width:0;height:calc(100dvh - var(--primary-screen-nav-height));max-height:none;min-height:0;box-sizing:border-box;transform:none;animation:none}
+/* Use verified opaque palette surfaces even on custom maps. */
+:root.premium-custom-background #app :is(.searchbar,.controls button,.regions button,#primary-nav){background:var(--surface);color:var(--text);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root.premium-custom-background #app :is(.controls button[aria-pressed=true],#primary-nav button[aria-current=page]){background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 2px var(--accent)}
