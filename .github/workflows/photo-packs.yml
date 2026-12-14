@@ -29,8 +29,8 @@ jobs:
           node photo-providers-regression.cjs
           node bulk-download-regression.cjs
           node media-bgm-regression.cjs
-      - name: Install HTML entity decoder
-        run: npm install --prefix "$RUNNER_TEMP/photo-pack-deps" --no-package-lock --ignore-scripts he@1.2.0
+      - name: Install image encoder and HTML entity decoder
+        run: npm install --prefix "$RUNNER_TEMP/photo-pack-deps" --no-package-lock --ignore-scripts he@1.2.0 sharp@0.34.5
       - name: Open independent pack branch
         run: |
           git config user.name 'github-actions[bot]'
