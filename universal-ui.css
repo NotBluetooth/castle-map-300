@@ -603,3 +603,7 @@ body>.visit-undo-notice{bottom:calc(var(--primary-screen-nav-height,60px) + 12px
 /* Use verified opaque palette surfaces even on custom maps. */
 :root.premium-custom-background #app :is(.searchbar,.controls button,.regions button,#primary-nav){background:var(--surface);color:var(--text);backdrop-filter:none;-webkit-backdrop-filter:none}
 :root.premium-custom-background #app :is(.controls button[aria-pressed=true],#primary-nav button[aria-current=page]){background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* Primary navigation has fixed geometry; never inherit modal entry transforms. */
+:root dialog[data-primary-screen][open]{animation:none!important;transition:none!important;scale:1!important;translate:none!important;transform:none!important;opacity:1!important}
+#app .controls button svg,#app .controls button svg *{pointer-events:none}
