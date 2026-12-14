@@ -1,5 +1,5 @@
 {
-  "version": "10.2.116",
+  "version": "10.2.117",
   "files": [
     "./",
     "./index.html",
@@ -74,16 +74,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 91829,
-      "sha256": "4f6afa3fb50f151ddbd2f291e0f77091d685734d6bd6180d870a8ed9fbfddb78"
+      "bytes": 91864,
+      "sha256": "fa84dd8553036ec1dae7a0a268982bc7b834402cc8b9df13aca6e5aa8a66db31"
     },
     "style.css": {
-      "bytes": 139120,
-      "sha256": "2cabab6cd5ad40d30e612755843e8447a16ef8c7475686bc2369e0d58407e6cf"
+      "bytes": 139176,
+      "sha256": "43d4bd00bcdff9f44e2b4d9da430298b3e1b08d5cac8e8bb651bf4865ec9f124"
     },
     "app.js": {
-      "bytes": 223744,
-      "sha256": "4a87f072c58f4e3af002e0ec56b0eac2ca06fa872386ab8ed0092bac9b8b50fb"
+      "bytes": 224557,
+      "sha256": "48b13abde346de94898c4b79c6b98e930a15978b6b81760f03fdded208ce089d"
     },
     "data.js": {
       "bytes": 221390,
