@@ -195,7 +195,7 @@ async function tx(mode,fn){
 const say=s=>{const n=$('terrain-status');if(n&&n.textContent!==s)n.textContent=s};
 function controls(){
  if(!panel)return;const c=hooks?.selected?.(),has=!!(c&&view&&Number.isFinite(c.lon)&&Number.isFinite(c.lat)&&(c.group===3?'eu':'jp')===view.region);
- $('terrain-castle-option').disabled=!has;$('terrain-castle-option').textContent=has?'城の周辺（5m級優先）：'+c.name:'城の周辺（未選択）';
+ $('terrain-castle-option').disabled=!has;$('terrain-castle-option').textContent=has?'城の周辺：'+c.name:'城の周辺（未選択）';
  $('terrain-castle-high').disabled=!has||view?.region!=='jp';
  if($('terrain-target').selectedOptions[0]?.disabled)$('terrain-target').value='view';
  const req=targetTiles();
@@ -214,7 +214,7 @@ function targetTiles(){
 }
 function setEnabled(v){enabled=!!v;try{localStorage.setItem('castle.terrain.enabled',enabled?'1':'0')}catch{}signature='';hooks?.redraw();}
 async function load(){
- try{const a=await tx('readonly',s=>s.getAll());tiles=new Map(a.filter(validTile).slice(0,MAX).map(t=>[t.id,t]));ready=true;revision++;controls();say(tiles.size?'保存済みの数値標高地形を利用できます。':'概観画像は同梱済みです。標高・等高線の詳細は通信できる場所で保存してください。');hooks?.redraw();}
+ try{const a=await tx('readonly',s=>s.getAll());tiles=new Map(a.filter(validTile).slice(0,MAX).map(t=>[t.id,t]));ready=true;revision++;controls();say(tiles.size?'保存済みの地形を表示できます。':'地形は表示できます。詳しい標高・等高線は保存が必要です。');hooks?.redraw();}
  catch{ready=false;controls();say('地形の端末保存領域を開けません。通常の地図は利用できます。');}
 }
 async function save(batch=null){
@@ -384,19 +384,19 @@ function draw(v){
  for(const t of visible)position(nodes.get(t.id),rect(t));
  const displayed=visible.filter(t=>nodes.has(t.id)),available=[...tiles.values()].filter(t=>t.region===v.region),s=landSample(available,v.center[0],v.center[1]),c=hooks?.selected?.(),cs=c&&(c.group===3?'eu':'jp')===v.region?landSample(available,c.lon,merc(c.lat)):null;
  const fmt=s=>Math.round(s.h).toLocaleString('ja-JP')+' m（'+s.source+'／元モデル '+s.mesh+'m級・画素間隔 約'+Math.max(1,Math.round(s.res)).toLocaleString('ja-JP')+'m）';
- let line=s?'中心標高 約 '+fmt(s):showBase?'概観画像のみ：中心標高は未収録':'中心標高：未収録・欠測';
+ let line=s?'中心標高 約 '+fmt(s):showBase?'地形の概要を表示中':'標高は未取得';
  if(cs)line+=' ／ '+c.name+' 約 '+fmt(cs);
  if(s?.slope!=null)line+=' ／ 中心の推定傾斜 '+Math.round(s.slope)+'°';
  if(s&&span(s.z)*v.scale/N>3)line+=' ／ 元解像度以上に拡大中';
  if($('terrain-readout').textContent!==line)$('terrain-readout').textContent=line;
- const compact=s?'中心標高 約 '+Math.round(s.h).toLocaleString('ja-JP')+'m':showBase?'概観のみ・標高未収録':'標高未収録';
+ const compact=s?'中心標高 約 '+Math.round(s.h).toLocaleString('ja-JP')+'m':showBase?'概要地形':'標高未収録';
  if($('terrain-compact-readout').textContent!==compact)$('terrain-compact-readout').textContent=compact;
  const kinds=[...new Set(displayed.flatMap(t=>t.codes?SOURCE_KEYS.filter((_,i)=>t.codes.includes(i+1)).map(k=>SRC[k]):[SRC[t.source]]))],steps=[...new Set(displayed.map(t=>visibleStep(t,v)).filter(Boolean))].sort((a,b)=>a-b);
- let label=displayed.length?'数値地形：'+kinds.join(' / ')+'。'+(steps.length?'等高線 '+steps.join(' / ')+'m。':'')+(kinds.includes('DEMGM')?'DEMGMは500m級の概観用。':''):'数値標高地形は未保存。';
- if(showBase)label+=' NOAA/NCEI ETOPO1の縮小概観画像を併用（数値標高ではない）。';
+ let label=displayed.length?'数値地形：'+kinds.join(' / ')+'。'+(steps.length?'等高線 '+steps.join(' / ')+'m。':'')+(kinds.includes('DEMGM')?'DEMGMは500m級の概観用。':''):'詳しい標高は未保存です。';
+ if(showBase)label+=' 地形の概要画像を使用しています。';
  if(mode==='slope')label+=' 傾斜の計算ができない領域は無色。';
  if(all.length>visible.length)label+=' 詳細タイルを一部省略（概観地形は維持）。';
- label+=' 海岸線による表示範囲の制限あり。';
+ label+='';
  if($('terrain-coverage').textContent!==label)$('terrain-coverage').textContent=label;
  $('terrain-legend').hidden=mode==='shade'||!displayed.length;
  if($('terrain-legend').dataset.mode!==mode){$('terrain-legend').dataset.mode=mode;renderLegend();}
@@ -427,15 +427,15 @@ function init(b){
 
  info.append(infoDetails);$('map-footer').after(info);renderLegend();
  panel=el('section',null,{id:'terrain-panel',class:'v5-settings'});
- panel.append(el('h3','地形のオフライン保存'),el('p','日本は利用可能なDEM1A（1m級）・DEM5A/B/C（5m級）・DEM10B（10m級）を優先順に使用し、欠測だけを補います。元モデルの格子間隔と実際の表示画素間隔は別です。欧州はDEMGM（500m級）の概観用。保存前でもNOAA ETOPO1の概観画像を表示できますが、数値標高は読み取りません。'));
- const select=el('select',null,{id:'terrain-target','aria-label':'地形を保存する範囲'});select.append(el('option','現在の地図範囲（表示縮尺に合わせる）',{value:'view'}),el('option','日本・欧州の広域地形をまとめて保存',{value:'overview'}),el('option','城の周辺（5m級優先）',{id:'terrain-castle-option',value:'castle'}),el('option','城の中心付近（1m級を優先・日本のみ）',{id:'terrain-castle-high',value:'castle1'}));select.onchange=controls;
+ panel.append(el('h3','地形のオフライン保存'),el('p','詳しい標高や等高線を保存します。保存前でも地形の概要は表示できます。'));
+ const select=el('select',null,{id:'terrain-target','aria-label':'地形を保存する範囲'});select.append(el('option','表示中の範囲',{value:'view'}),el('option','広域の地形',{value:'overview'}),el('option','城の周辺',{id:'terrain-castle-option',value:'castle'}),el('option','城の中心（高精度・日本）',{id:'terrain-castle-high',value:'castle1'}));select.onchange=controls;
  const check=el('input',null,{type:'checkbox',id:'terrain-contours'});check.checked=contour;check.onchange=()=>{contour=check.checked;try{localStorage.setItem('castle.terrain.contour',contour?'1':'0')}catch{}signature='';hooks?.redraw();};
  const label=el('label',' 等高線を表示（詳細データのみ）');label.prepend(check);
- const refresh=el('input',null,{type:'checkbox',id:'terrain-refresh'}),refreshLabel=el('label',' 保存済みタイルも再取得（既存の有効値は維持）');refreshLabel.prepend(refresh);
+ const refresh=el('input',null,{type:'checkbox',id:'terrain-refresh'}),refreshLabel=el('label',' 保存済みの地形も更新');refreshLabel.prepend(refresh);
  const download=el('button','地形を取得・保存',{type:'button',id:'terrain-save',class:'primary'}),cancel=el('button','中止',{type:'button',id:'terrain-cancel'}),clear=el('button','保存した地形を全削除',{type:'button',id:'terrain-clear'});download.onclick=()=>save();cancel.onclick=()=>abort?.abort();
  clear.onclick=async()=>{if(abort||!confirm('保存した標高データだけを削除しますか？ 城・訪問記録・道路等の保存地図は削除されません。'))return;try{await tx('readwrite',s=>s.clear());tiles.clear();images.clear();revision++;controls();say('標高データを削除しました。');hooks?.redraw();}catch{say('地形を削除できませんでした。');}};
  const actions=el('div',null,{class:'actions'});actions.append(download,cancel,clear);
- panel.append(select,label,refreshLabel,actions,el('p','',{id:'terrain-count'}),el('p','保存領域を確認中…',{id:'terrain-status',role:'status','aria-live':'polite'}),el('p','※標高・傾斜・等高線は数値モデルの近似値です。登城路の安全性や歩行経路は判定しません。データ取得は明示操作のみ。'),el('a','国土地理院：PNG標高タイルの仕様',{href:'https://maps.gsi.go.jp/development/demtile.html',target:'_blank',rel:'noopener noreferrer'}));
+ panel.append(select,label,refreshLabel,actions,el('p','',{id:'terrain-count'}),el('p','保存領域を確認中…',{id:'terrain-status',role:'status','aria-live':'polite'}),el('p','標高や等高線は参考値です。登城路の安全性は公式情報をご確認ください。'),el('a','国土地理院：PNG標高タイルの仕様',{href:'https://maps.gsi.go.jp/development/demtile.html',target:'_blank',rel:'noopener noreferrer'}));
  document.querySelector('.online-map-settings').append(panel);
  window.addEventListener('online',controls);window.addEventListener('offline',()=>{abort?.abort();controls();});window.addEventListener('pagehide',()=>abort?.abort());
  controls();load();
