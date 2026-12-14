@@ -1,7 +1,7 @@
 /* AI is a separate screen; no map or record state is replaced. */
 #app:not(.full-map) #primary-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:340px){#app:not(.full-map) #primary-nav{padding-inline:4px;gap:1px}#app:not(.full-map) #primary-nav button{flex-direction:column;gap:1px;white-space:normal;line-height:1.1;padding-inline:1px;font-size:10px}#app:not(.full-map) #primary-nav button svg{width:17px;height:17px;flex:none}}
-#ai-trip-dialog[data-primary-screen][open]{display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) 0 0;overflow:hidden;box-sizing:border-box}
+#ai-trip-dialog[data-primary-screen][open]{position:fixed;inset:0 0 var(--primary-screen-nav-height);margin:0;width:100vw;max-width:100vw;min-width:0;height:calc(100dvh - var(--primary-screen-nav-height));max-height:none;min-height:0;border:0;border-radius:0;transform:none;animation:none;display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) 0 0;overflow:hidden;box-sizing:border-box}
 #ai-trip-dialog *{box-sizing:border-box}
 #ai-trip-dialog [hidden]{display:none!important}
 #ai-trip-dialog .ai-shell{display:flex;flex-direction:column;min-height:0;width:100%;max-width:960px;flex:1;margin:0 auto;padding-inline:max(12px,env(safe-area-inset-left))}

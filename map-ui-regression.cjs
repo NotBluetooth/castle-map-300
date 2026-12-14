@@ -8,9 +8,12 @@ async function checkMap(){
  async function settle(){await pause(80);await new Promise(requestAnimationFrame);await pause(40);}
  const near=(a,b)=>Math.abs(a-b)<=Math.max(1e-7,a*1e-6);
  function change(id,v){const n=$(id);n.value=v;n.dispatchEvent(new Event('change',{bubbles:true}));}
- function hex(s){const m=s.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);if(!m)throw Error('Unexpected color '+s);return '#'+m.slice(1,4).map(v=>Number(v).toString(16).padStart(2,'0')).join('');}
- function bg(el){while(el){const c=getComputedStyle(el).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return hex(c);el=el.parentElement;}return '#ffffff';}
- function contrast(el,name){check(!!el,name+' missing');const fg=hex(getComputedStyle(el).color),b=bg(el),ratio=CASTLE_PREMIUM.contrast(fg,b);check(ratio>=4.49,name+' unreadable: '+fg+' / '+b+' ratio '+ratio);}
+ const colorCanvas=document.createElement('canvas');colorCanvas.width=colorCanvas.height=1;const colorCtx=colorCanvas.getContext('2d',{willReadFrequently:true});
+ function rgba(s){check(CSS.supports('color',s),'Unexpected color '+s);colorCtx.clearRect(0,0,1,1);colorCtx.fillStyle=s;colorCtx.fillRect(0,0,1,1);return [...colorCtx.getImageData(0,0,1,1).data];}
+ const blend=(fg,bg)=>fg.slice(0,3).map((v,i)=>Math.round(v*fg[3]/255+bg[i]*(1-fg[3]/255)));
+ const hex=c=>'#'+c.slice(0,3).map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+ function bg(el){const layers=[];for(let n=el;n;n=n.parentElement){const c=rgba(getComputedStyle(n).backgroundColor);layers.push(c);if(c[3]===255)break;}let out=[255,255,255];for(const c of layers.reverse())out=blend(c,out);return out;}
+ function contrast(el,name){check(!!el,name+' missing');const base=bg(el),fg=hex(blend(rgba(getComputedStyle(el).color),base)),b=hex(base),ratio=CASTLE_PREMIUM.contrast(fg,b);check(ratio>=4.49,name+' unreadable: '+fg+' / '+b+' ratio '+ratio);}
  try{
   for(let i=0;i<50&&!zoom();i++)await pause(100);
   check(zoom()>0,'actual app initialized');
