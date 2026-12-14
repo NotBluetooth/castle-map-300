@@ -854,8 +854,8 @@ initModeHub($,clearGesture,dismissMapSearch,setMapTools);
      rows.push({score:(focusHit?2000:0)+(nameHit?1000:0)+(priorHit?700:0)+(localHit?100:0)+(regionHit?20:0)+(kind==='castle'?10:0)+(mark?0:2),id:key,name,area,visited:!!mark,official:typeof official==='string'?official:'',...position});
    }
    for(const c of C)add(c,'castle',!recordsBlocked&&visited(c));
-   for(const c of EXTRA_CATALOG)add(c,'extra',!!window.CASTLE_PREMIUM?.isVisited(c));
-   for(const c of window.CASTLE_MUSEUM_LAYER?.catalogue()||[])add(c,'site',!!window.CASTLE_MUSEUM_LAYER?.isVisited(c));
+   for(const c of EXTRA_CATALOG)add(c,'extra',!!window.CASTLE_PREMIUM?.isVisited?.(c));
+   for(const c of window.CASTLE_MUSEUM_LAYER?.catalogue?.()||[])add(c,'site',!!window.CASTLE_MUSEUM_LAYER?.isVisited?.(c));
    rows.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'ja'));
    const catalog=rows.slice(0,100).map(({score,...x})=>x);
    return {catalog,visited:catalog.filter(c=>c.visited).map(c=>c.name)};
