@@ -9,8 +9,7 @@ const coord=p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat
 const same=(a,b)=>Math.abs(a.lat-b.lat)<.00001&&Math.abs(a.lon-b.lon)<.00001;
 const modes=new Set(['walk','transit','rail','bus','car','ferry','other']);
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
-const parse=v=>{if(typeof v==='object'&&v!==null)return v;if(typeof v!=='string')throw Error('AI response');return JSON.parse(v.trim().replace(/^
-?```(?:json)?\s*/i,'').replace(/\s*```$/,''));};
+const parse=v=>{if(typeof v==='object'&&v!==null)return v;if(typeof v!=='string')throw Error('AI response');return JSON.parse(v.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));};
 async function ai(env,system,data,max=7000){
  const messages=[{role:'system',content:system},{role:'user',content:JSON.stringify(data)}];
  const r=await env.AI.run(MODEL,{messages,max_tokens:max,temperature:0.2,response_format:{type:'json_object'}});
