@@ -14,7 +14,7 @@ const result=await chat({message:today+'に小田原駅から小田原城への�
 assert.equal(result.model,'gpt-oss-120b');
 assert.ok(result.answer.length>30);
 assert.ok(result.research.successfulSearches>=1);
-assert.ok(result.research.pages>=1);
+assert.ok(result.research.pages>=1);assert.equal(result.research.freshRequested,true);assert.ok(result.sources.every(s=>s.freshRequested===true));
 assert.ok(result.sources.some(x=>x.url.includes('odawaracastle.com')||x.url.includes('city.odawara.kanagawa.jp')));
 assert.ok(result.plan?.days?.some(d=>d.items.some(i=>i.catalogId==='castle:23'&&i.point)));
 assert.equal(result.plan.checks.length,6);
