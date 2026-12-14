@@ -32,9 +32,8 @@ try{
     const b=req.postDataJSON();let result={};const id=b.id,official='https://odawaracastle.com/info/';
     if(b.method==='initialize')result={protocolVersion:'2025-06-18'};
     else if(b.method==='notifications/initialized')return route.fulfill({status:202,headers});
-    else if(b.method==='tools/list')result={tools:[{name:'web_search_exa'},{name:'web_fetch_exa'}]};
-    else if(b.params?.name==='web_search_exa')result={content:[{type:'text',text:'Title: 小田原城 公式\nURL: '+official+'\nHighlights: 公式情報'}]};
-    else if(b.params?.name==='web_fetch_exa')result={content:[{type:'text',text:'# 小田原城 公式\nURL: '+official+'\n\n'+('開館時間と入館料の公式案内。'.repeat(20))}]};
+    else if(b.method==='tools/list')result={tools:[{name:'web_search_advanced_exa'}]};
+    else if(b.params?.name==='web_search_advanced_exa'){assert.equal(b.params.arguments.maxAgeHours,0);result={content:[{type:'text',text:JSON.stringify({results:[{title:'小田原城 公式',url:official,text:'開館時間と入館料の公式案内。'.repeat(20),publishedDate:'2026-12-10'}]})}]};}
     return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({jsonrpc:'2.0',id,result})});
    }
    return route.abort();
