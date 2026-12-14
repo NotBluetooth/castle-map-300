@@ -1,0 +1,19 @@
+name: Locate openly licensed county geometry
+on:
+  push:
+    branches: [sengoku-map-rebuild-20261214]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Locate public CC BY-SA geometry dataset
+        run: python3 sengoku/locate-county-geometry.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: county-geometry-discovery
+          path: export/
+          retention-days: 1
