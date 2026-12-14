@@ -88,3 +88,16 @@ test('latest full text required; snippets, failed fetches and empty results are 
  assert.equal(freshPages({results:fresh.results,statuses:[{id:url,status:'error'}]}).length,0);
  assert.equal(freshPages({results:[]}).length,0);
 });
+
+test('a facility-hours query avoids unrelated travel categories',()=>{
+ const q=makeQueries({message:'小田原城の営業時間と休館日を公式サイトで確認して',history:[],catalog:body.catalog,today:'2026-12-14'});
+ assert.ok(q.length<=2&&q.length>0);assert.ok(q.every(x=>!x.includes('宿泊')));
+});
+test('provider failures identify the service and preserve already fetched current evidence',async()=>{
+ const old=globalThis.fetch,stages=[];
+ try{
+  globalThis.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(b.model)return new Response('rate limited',{status:429});if(b.method==='notifications/initialized')return new Response(null,{status:202});let result={};if(b.method==='initialize')result={protocolVersion:'2025-06-18'};else if(b.method==='tools/list')result={tools:[{name:'web_search_advanced_exa'}]};else if(b.params?.name==='web_search_advanced_exa')result={content:[{type:'text',text:JSON.stringify(fresh)}]};return Response.json({jsonrpc:'2.0',id:b.id,result});};
+  await assert.rejects(()=>chat(body,{onStatus:(label,meta)=>stages.push(meta)}),/OVHcloud.*429/);
+  assert.ok(stages.some(x=>x.sources?.length&&x.sources[0].freshRequested));
+ }finally{globalThis.fetch=old;}
+});
