@@ -35,4 +35,10 @@ try{
  assert.ok(await page.locator('#ai-trip-send').isEnabled(),'Send stayed locked');
  assert.equal(errors.filter(e=>/CASTLE_AI|ai-trip|Cannot read properties of null/.test(e)).length,0);
  console.log('Real-browser live AI + Exa at public origin PASS',manifest.version);
+ // Verify the backup with a single small, anonymous request; no credentials or user data.
+ const backup=await page.evaluate(async()=>{
+  const response=await fetch('https://gpt-oss-20b.endpoints.kepler.ai.cloud.ovh.net/api/openai_compat/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify({model:'gpt-oss-20b',messages:[{role:'user',content:'Reply with the word OK.'}],max_tokens:128}),signal:AbortSignal.timeout(60000)});
+  const raw=await response.text();let model='';try{model=JSON.parse(raw).model}catch{}return {status:response.status,model};
+ });
+ console.log('Backup endpoint live CORS test',backup);assert.equal(backup.status,200);assert.equal(backup.model,'gpt-oss-20b');
 }finally{await browser.close();}
