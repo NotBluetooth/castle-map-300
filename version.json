@@ -1,5 +1,5 @@
 {
-  "version": "10.2.118",
+  "version": "10.2.119",
   "files": [
     "./",
     "./index.html",
@@ -75,7 +75,7 @@
   "assets": {
     "index.html": {
       "bytes": 92074,
-      "sha256": "3eb027e2e8fb09d48af535bd79f7d04158de822380481a59c2886cfdea338268"
+      "sha256": "1a960ea7e89e1a4f6032dee64210264c520e47621e0f3282f037771fbe801b71"
     },
     "style.css": {
       "bytes": 139176,
@@ -83,7 +83,7 @@
     },
     "app.js": {
       "bytes": 224563,
-      "sha256": "a246961331a794e08d3af792f840edddd83080de21a2ba33aabf502217921cc5"
+      "sha256": "a9cc845752d2c0d5859dfa5a40d543758e0f24859f02218bb250de9e1aa922ad"
     },
     "data.js": {
       "bytes": 221390,
@@ -334,16 +334,16 @@
       "sha256": "ddd6088eed35ba69023bc176a3e866439eb1876a0aea398f48355596c7c8c5ea"
     },
     "ai-trip.js": {
-      "bytes": 22650,
-      "sha256": "ba687ea50707b8b11bf36b5f542796fc4032041582a732c88130f2c5faad1028"
+      "bytes": 24209,
+      "sha256": "8f9d529d19bb6f434c8deafa336dc13ba1c97b198da313b75c923d057df2bf28"
     },
     "ai-trip.css": {
-      "bytes": 13613,
-      "sha256": "f0750a0410bd9ac32b90536775fa898a733eee63938d1be6d59e004aa0145e9d"
+      "bytes": 14409,
+      "sha256": "2e147800c9abce72da80a8908ffaadb9c0f31cb14db21c0eb0262515d0c6c508"
     },
     "ai-anonymous.js": {
-      "bytes": 27915,
-      "sha256": "584752d82c0f985e3da3a9d1dba9cf7529de9ec6602af359683c15a9bc57fc0f"
+      "bytes": 29732,
+      "sha256": "3f86401790aec406f7e5f5c2fba6e3eb62c4d3f605eac7221bfc6dfb67fb0cdb"
     }
   }
 }

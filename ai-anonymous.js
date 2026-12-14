@@ -75,28 +75,29 @@ function parseResponse(value,finishReason=''){
  throw Error(finishReason==='length'?'AIの回答が途中で終了しました。日程を分けて再試行してください。':'AIから読み取れる回答が届きませんでした。検索結果は取得済みですが、回答の再生成が必要です。');
 }
 function cancelled(signal){if(signal?.aborted)throw new DOMException('Aborted','AbortError');}
-async function request(url,body,signal,headers={}){
+async function request(url,body,signal,headers={},requestLimit){
  cancelled(signal);
- const isAI=url===AI||url===FALLBACK_AI,provider=isAI?'AI（OVHcloud）':'Web検索（Exa）',limit=isAI?80000:25000;
- const ac=new AbortController();let timedOut=false;
- const abort=()=>ac.abort();
- signal?.addEventListener('abort',abort,{once:true});
- if(signal?.aborted)ac.abort();
- const timeout=setTimeout(()=>{timedOut=true;ac.abort();},limit);
+ const isAI=url===AI||url===FALLBACK_AI,provider=isAI?'AI（OVHcloud）':'Web検索（Exa）',limit=requestLimit||(isAI?65000:20000);
+ const ac=new AbortController();
+ let timer,abortListener;
+ const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{ac.abort();reject(Object.assign(Error(provider+' の応答が時間内に届きませんでした。'),{retryable:true}));},limit);});
+ const abortPromise=new Promise((_,reject)=>{abortListener=()=>{ac.abort();reject(new DOMException('Aborted','AbortError'));};signal?.addEventListener('abort',abortListener,{once:true});if(signal?.aborted)abortListener();});
  try{
-  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',signal:ac.signal});
-  if(r.status===429){const e=Error(provider+' の無料利用枠に達しました（429）。');e.status=429;const retry=r.headers.get('retry-after'),sec=retry==null?NaN:Number(retry),date=retry==null?NaN:Date.parse(retry);e.retryAt=Date.now()+Math.max(60000,Number.isFinite(sec)?sec*1000:Number.isFinite(date)?date-Date.now():60000);throw e;}
-  if(!r.ok)throw Error(provider+' がエラーを返しました（HTTP '+r.status+'）。');
-  const raw=await r.text();cancelled(signal);
-  return {headers:r.headers,raw};
+  return await Promise.race([(async()=>{
+   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',signal:ac.signal});
+   if(r.status===429){const e=Error(provider+' の無料利用枠に達しました（429）。');e.status=429;e.retryable=true;const retry=r.headers.get('retry-after'),sec=retry==null?NaN:Number(retry),date=retry==null?NaN:Date.parse(retry);e.retryAt=Date.now()+Math.max(60000,Number.isFinite(sec)?sec*1000:Number.isFinite(date)?date-Date.now():60000);throw e;}
+   if(!r.ok)throw Object.assign(Error(provider+' がエラーを返しました（HTTP '+r.status+'）。'),{status:r.status,retryable:r.status===408||r.status>=500});
+   const raw=await r.text();cancelled(signal);
+   return {headers:r.headers,raw};
+  })(),deadline,abortPromise]);
  }catch(e){
   cancelled(signal);
-  if(timedOut)throw Error(provider+' の応答が時間内に届きませんでした。');
-  if(e instanceof TypeError)throw Error(provider+' に接続できません。ネット接続または提供元の障害を確認してください。');
+  if(e instanceof TypeError)throw Object.assign(Error(provider+' に接続できません。'),{retryable:true});
+  // The deadline rejects independently even if a browser does not honor abort.
+  if(e?.name==='AbortError'&&!signal?.aborted)throw Object.assign(Error(provider+' の通信が中断されました。'),{retryable:true});
   throw e;
- }finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort);}
+ }finally{clearTimeout(timer);signal?.removeEventListener('abort',abortListener);}
 }
-// Provider documents a separate anonymous allowance per model. Use only one approved backup.
 const cooldown=new Map();
 async function inference(system,data,signal,maxTokens,onStatus=()=>{}){
  let last;
@@ -105,14 +106,16 @@ async function inference(system,data,signal,maxTokens,onStatus=()=>{}){
   if((cooldown.get(model)||0)>Date.now()){last=Object.assign(Error('AI（OVHcloud）の無料利用枠に達しました（429）。'),{status:429});continue;}
   if(model!==MODEL)onStatus('予備のOpenAIモデルで回答中',{stage:'answer',pages:data.pages.length});
   try{
-   const r=await request(endpoint,{model,messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(data)}],max_tokens:maxTokens,temperature:0.2},signal);
-   let response;try{response=JSON.parse(r.raw);}catch{throw Error('AI（OVHcloud）の応答形式が不正です。');}
+   const limit=maxTokens<=3200?35000:(model===MODEL?55000:45000);
+   const r=await request(endpoint,{model,messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(data)}],max_tokens:maxTokens,temperature:0.2},signal,{},limit);
+   let response;try{response=JSON.parse(r.raw);}catch{throw Object.assign(Error('AI（OVHcloud）の応答形式が不正です。'),{retryable:true});}
    if(response.model!==model)throw Error('指定したOpenAIモデルを確認できません。');
-   const choice=response.choices?.[0];
-   return {...parseResponse(choice?.message?.content,choice?.finish_reason||''),model};
+   const choice=response.choices?.[0];let parsed;
+   try{parsed=parseResponse(choice?.message?.content,choice?.finish_reason||'');}catch(e){e.retryable=true;throw e;}
+   return {...parsed,model};
   }catch(e){
-   cancelled(signal);if(e.status!==429)throw e;
-   cooldown.set(model,e.retryAt||Date.now()+60000);last=e;
+   cancelled(signal);if(!e.retryable&&e.status!==429)throw e;
+   if(e.status===429)cooldown.set(model,e.retryAt||Date.now()+60000);last=e;
   }
  }
  throw last||Error('AIの無料利用枠を使い切りました。');
@@ -258,6 +261,17 @@ function freshPages(result){
  }
  return pages;
 }
+// A direct excerpt, not a model-generated answer. Keep it ephemeral and label it as source text.
+function previewSources(pages,query){
+ const q=String(query||''),keywords=['開館','営業時間','開園','休館','定休日','休園','入館料','入場料','料金','運賃','時刻表','最終便','終電','アクセス','御城印','熊','クマ','通行止め','臨時休館','宿泊','チェックイン'];
+ const tokens=[...new Set([...keywords.filter(k=>q.includes(k)),...(q.match(/[\p{Script=Han}\p{Script=Katakana}]{2,12}/gu)||[])])];
+ return pages.map(({content,...p},i)=>{
+  const clean=String(content||'').split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=10&&!/^https?:\/\//.test(x)&&!/^[-=]{3,}$/.test(x));
+  const ranked=clean.map((line,n)=>({line,n,score:tokens.reduce((sum,k)=>sum+(line.includes(k)?(keywords.includes(k)?3:1):0),0)})).sort((a,b)=>b.score-a.score||a.n-b.n);
+  const line=ranked[0]?.line||String(content||'').trim(),position=tokens.map(k=>line.indexOf(k)).filter(n=>n>=0).sort((a,b)=>a-b)[0]||0,start=Math.max(0,position-35);
+  return {...p,id:i+1,excerpt:line.slice(start,start+180)};
+ });
+}
 async function chat(input,{signal,onStatus=()=>{}}={}){
  const body=normalize(input);if(!body.message.trim())throw Error('質問を入力してください。');
  onStatus('調査内容を整理中',{stage:'prepare'});
@@ -272,14 +286,14 @@ async function chat(input,{signal,onStatus=()=>{}}={}){
    const r=await exa.call('web_search_advanced_exa',{query,numResults:4,type:'auto',userLocation:'JP',textMaxCharacters:4800,maxAgeHours:0,livecrawlTimeout:12000});
    const found=freshPages(r);if(found.length)successfulSearches++;else failures.push(query);
    found.sort((a,b)=>Number(official(b.url))-Number(official(a.url)));groups.push(found);
-   const gathered=selectTargets(groups,[],queries.length<=2?4:9).map(({content,...page},i)=>({...page,id:i+1}));onStatus('最新情報を検索・閲覧中',{stage:'search',done:index+1,total:queries.length,sources:gathered,pages:gathered.length});
+   const gathered=previewSources(selectTargets(groups,[],queries.length<=2?4:9),body.message);onStatus('最新情報を検索・閲覧中',{stage:'search',done:index+1,total:queries.length,sources:gathered,pages:gathered.length});
   }catch(e){cancelled(signal);searchError=String(e.message||e);failures.push(query);groups.push([]);if(/無料利用枠/.test(searchError)){failures.push(...queries.slice(index+1));break;}}
  }
  const pages=selectTargets(groups,[],queries.length<=2?4:9);
  if(!successfulSearches||!pages.length)throw Error('最新のWeb本文を取得できませんでした。'+(searchError?' '+searchError:' 検索結果に本文がありません。')+' 古い情報では回答しません。');
  onStatus('最新のWeb本文を照合中',{stage:'read',done:pages.length,total:pages.length,pages:pages.length});
  const sources=pages.map(({content,...p},i)=>({...p,id:i+1}));
- onStatus('AIの回答を待っています',{stage:'answer',pages:pages.length,sources});
+ onStatus('AIの回答を待っています',{stage:'answer',pages:pages.length,sources:previewSources(pages,body.message)});
  const result=await inference(ANSWER,{...body,queries,pages:pages.map((p,i)=>({...p,id:i+1})),successfulSearches,unconfirmedSearches:failures,freshness:'maxAgeHours=0で新しい本文を要求。公開日、改定日、適用期間が未確認なら明記する。'},signal,queries.length<=2?3200:9000,onStatus);
  cancelled(signal);onStatus('回答・日程を確認中',{stage:'verify'});
  const answer=normalizedCitations(result?.answer,sources.length).trim();if(!answer)throw Error('回答を取得できませんでした。');
@@ -289,5 +303,5 @@ async function chat(input,{signal,onStatus=()=>{}}={}){
  return {answer,plan,warning,sources,checkedAt:new Date().toISOString(),research:{searches:queries.length,successfulSearches,pages:pages.length,freshRequested:true},complete:false,model:result.model};
 }
 globalThis.CASTLE_AI_ANON=Object.freeze({chat,model:MODEL});
-if(typeof module!=='undefined'&&module.exports)module.exports={chat,model:MODEL,searchHits,fetchedPages,cleanPlan,rpcDecode,makeQueries,selectTargets,planWarnings,normalizedCitations,parseResponse,freshPages};
+if(typeof module!=='undefined'&&module.exports)module.exports={chat,model:MODEL,searchHits,fetchedPages,cleanPlan,rpcDecode,makeQueries,selectTargets,planWarnings,normalizedCitations,parseResponse,freshPages,previewSources};
 })();

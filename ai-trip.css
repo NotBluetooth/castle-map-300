@@ -136,3 +136,13 @@
 #ai-trip-research .ai-sources{padding:6px 0}
 #ai-trip-research .ai-sources summary{font-size:13px}
 @media(max-width:340px){#ai-trip-dialog .ai-head button{padding-inline:4px;min-width:36px}#ai-trip-dialog .ai-heading h2{font-size:17px}#ai-trip-dialog .ai-head-actions{gap:0}}
+
+#ai-trip-research .ai-excerpt{margin:8px 0;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}
+#ai-trip-research .ai-excerpt p{white-space:pre-wrap;margin-top:4px}
+#ai-trip-research .ai-excerpt a{display:block;min-height:0;font-size:13px}
+#ai-trip-research .ai-excerpt-note{display:block;font-size:11px;line-height:1.4}
+
+#ai-trip-dialog .ai-research-message{align-self:stretch;width:100%;max-width:100%;padding:2px 3px 8px;background:transparent;border:0}
+#ai-trip-dialog .ai-research-card{border-top:1px solid var(--line);padding:12px 0;font-size:14px;line-height:1.65}
+#ai-trip-dialog .ai-research-card>a{display:block;font-weight:600;color:var(--accent);min-height:0}
+#ai-trip-dialog .ai-research-card>p{margin:5px 0;overflow-wrap:anywhere;white-space:pre-wrap}

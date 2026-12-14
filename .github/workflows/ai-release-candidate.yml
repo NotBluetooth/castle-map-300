@@ -9,6 +9,7 @@ on:
       - feature/ai-live-research-v116
       - fix/ai-reliable-20261214
       - fix/ai-reliable-v118
+      - fix/ai-research-fallback-v119
   workflow_dispatch:
 permissions:
   contents: read

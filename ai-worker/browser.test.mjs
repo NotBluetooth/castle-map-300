@@ -82,8 +82,9 @@ try{
    console.log('AI recovery, persistent progress, cancellation and timeout PASS');
    mode='provider-error';await page.locator('#ai-trip-input').fill('小田原城の最新情報');await page.locator('#ai-trip-send').click();
    await page.locator('#ai-trip-research').getByText(/OVHcloud.*429/).waitFor({timeout:15000});
+   await page.locator('.ai-research-message').getByText('Web調査結果（AI未応答）').waitFor();assert.ok(await page.locator('.ai-research-card a').count());
    await page.getByText('今回取得した情報 1件').waitFor();assert.equal(await page.locator('#ai-trip-send').isEnabled(),true);
-   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#primary-ai').click();mode='normal';const beforeRetry=await page.locator('.ai-assistant').count();await page.locator('#ai-trip-input').fill('小田原城の最新情報');await page.locator('#ai-trip-send').click();
+   await page.reload({waitUntil:'domcontentloaded'});await page.locator('#primary-ai').click();assert.ok(await page.locator('.ai-research-message').count(),'research-only result survives reload');mode='normal';const beforeRetry=await page.locator('.ai-assistant').count();await page.locator('#ai-trip-input').fill('小田原城の最新情報');await page.locator('#ai-trip-send').click();
    await page.waitForFunction(n=>document.querySelectorAll('.ai-assistant').length>n,beforeRetry,{timeout:15000});await page.locator('#ai-trip-progress').waitFor({state:'hidden'});assert.equal(await page.locator('#ai-trip-research').isVisible(),false);
    mode='no-context';await page.evaluate(()=>{window.CASTLE_AI_CONTEXT=()=>{throw Error('synthetic catalogue failure');};});
    await page.locator('#ai-trip-input').fill('小田原城の訪問状況');await page.locator('#ai-trip-send').click();
