@@ -1,5 +1,5 @@
 {
-  "version": "10.3.1",
+  "version": "10.3.2",
   "files": [
     "./",
     "./index.html",
@@ -67,20 +67,22 @@
     "./POWER-DATA-SOURCES.md",
     "./POWER-MODEL-LICENSE.txt",
     "./universal-ui.css",
-    "./version.json"
+    "./version.json",
+    "./castle-data-engine.js",
+    "./castle-data-worker.js"
   ],
   "assets": {
     "index.html": {
-      "bytes": 85742,
-      "sha256": "8186b2042384f715bebeae39641d707ca3794190648c2b32ff6f9867174d243c"
+      "bytes": 85793,
+      "sha256": "1e9ef0795c3212c42cde2bb61ab37d11d1dea4fabfacefe1b29c5bcfe2b0691d"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 222012,
-      "sha256": "7733a21b3cb92884ccd8b6d85c92342d4d3b6171976ff7f3480376e0593c3a25"
+      "bytes": 222203,
+      "sha256": "1fbb434efdd6018e94aea5913d0ff3ee6e7df99846ab0867f428d9bf9ff7ee24"
     },
     "data.js": {
       "bytes": 221390,
@@ -207,8 +209,8 @@
       "sha256": "31d972f3e13a55b0847907b4e6dc1880c2f8f3b77ca1114d470546a23c695ccc"
     },
     "wiki-live.js": {
-      "bytes": 177752,
-      "sha256": "831fe977a2ffe1dc0898438f4a1acf7617e81926787d785a604f6dcae3c1e562"
+      "bytes": 178057,
+      "sha256": "82ec8c707e2883e59ac8fc1949cabc3fcf1948da2c267b95c71b2f3d9a961d3b"
     },
     "wiki-live.css": {
       "bytes": 10907,
@@ -327,8 +329,16 @@
       "sha256": "5b6b615e299fc58fbffe82781d53e22deab0c076b3151657e4fc960b46ddefe5"
     },
     "offline-download.js": {
-      "bytes": 13681,
-      "sha256": "8e5c88394de3927be0f921c24e884556aeca97c8d9d08503ba8efa85a01f897e"
+      "bytes": 14720,
+      "sha256": "a46e949ef2370aa9747786d1c86f50032e6a6f036eaebb473ea4ea3b59b0e7af"
+    },
+    "castle-data-engine.js": {
+      "bytes": 11967,
+      "sha256": "2feab1d15d7a85b7fd32f7defce6bb26f4664f2d8af1c4a290041fed010c0eb0"
+    },
+    "castle-data-worker.js": {
+      "bytes": 386,
+      "sha256": "1a40aaf56adf2ec0516596746550d5d4e940191ee77d1db0615da9251d5041b0"
     }
   }
 }

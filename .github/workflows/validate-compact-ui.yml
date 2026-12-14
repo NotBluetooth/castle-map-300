@@ -24,7 +24,10 @@ jobs:
           node --check offline-detail.js
           node --check recover.js
           node --check update.js
+          node --check castle-data-engine.js
+          node --check castle-data-worker.js
           node offline-download-regression.cjs
+          node data-engine-regression.cjs
   layout:
     runs-on: ubuntu-latest
     strategy:

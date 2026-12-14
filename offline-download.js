@@ -34,7 +34,7 @@
    const started=Date.now();row.state='running';row.status='確認中';log(t.id,'start');emit();
    try{const result=await bounded(t.run,signal,(message,detail)=>{row.status=String(message||'取得中');if(detail&&typeof detail==='object')row.detail={...detail};emit()},t.idle||120000,t.max||900000);Object.assign(row,{...result,id:t.id,label:t.label||t.id,ok:!signal?.aborted&&result?.ok===true,state:signal?.aborted?'cancelled':result?.ok===true?'complete':'partial',status:result?.status||'結果未確認'});}
    catch(e){row.ok=false;row.state=signal?.aborted?'cancelled':'failed';row.code=classify(e);row.status=(signal?.aborted?'中止：':'未完了：')+error(e)+'。保存済みは維持。';}log(t.id,row.state,Date.now()-started,row.code||'');emit();
-  }};await Promise.all(Array.from({length:Math.min(tasks.length,Math.max(1,Math.min(4,Math.floor(parallel)||3)))},run));
+  }};await Promise.all(Array.from({length:Math.min(tasks.length,Math.max(1,(root.CASTLE_DATA_ENGINE?.parallelism(parallel)??Math.min(4,Math.floor(parallel)||3))))},run));
   return {ok:!signal?.aborted&&rows.every(r=>r.ok===true),rows,completed:rows.filter(r=>r.ok===true).length,total:rows.length};
  }
  function rootFor(kind){if(!['photo','history'].includes(kind))throw Error('Unknown catalogue');return BASE+'castle-'+kind+'-packs-v1/';}
@@ -50,26 +50,30 @@
   const bytes=new Uint8Array(n);let offset=0;for(const x of chunks){bytes.set(x,offset);offset+=x.length;}return bytes;}finally{ctl.abort();signal?.removeEventListener('abort',cancel);}
  }
  const decode=bytes=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
- async function index(kind,signal){return parseIndex(decode(await bounded(s=>readBytes(rootFor(kind)+'index.json',{signal:s,max:6000000,cache:'no-store'}),signal,()=>{},30000,60000)));}
- async function verify(bytes,p){if(bytes.byteLength!==p.bytes)throw Error('分割容量不一致');const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==p.sha256)throw Error('分割ハッシュ不一致');const rows=decode(bytes);if(!Array.isArray(rows)||rows.length>150)throw Error('分割レコード不正');if(Array.isArray(p.ids)){const actual=new Set(rows.map(r=>r?.key??r?.id));if(actual.size!==p.ids.length||p.ids.some(id=>!actual.has(id)))throw Error('分割ID不一致');}return rows;}
+ const indexes=new Map();
+ async function index(kind,signal){stop(signal);rootFor(kind);let cached=indexes.get(kind);if(cached?.value&&Date.now()-cached.at<60000)return cached.value;
+  if(!cached?.promise){const controller=new AbortController();cached={controller,users:0,promise:null,at:0,value:null};const item=cached;cached.promise=bounded(s=>readBytes(rootFor(kind)+'index.json',{signal:s,max:6000000,cache:'no-cache'}),controller.signal,()=>{},30000,60000).then(bytes=>{const value=parseIndex(decode(bytes));item.value=value;item.at=Date.now();return value;}).finally(()=>{item.promise=null;if(!item.value&&indexes.get(kind)===item)indexes.delete(kind);});indexes.set(kind,cached);}
+  cached.users++;try{return await wait(cached.promise,signal,65000);}finally{cached.users--;if(!cached.users&&cached.promise){cached.controller.abort();if(indexes.get(kind)===cached)indexes.delete(kind);}}
+ }
+ async function verify(bytes,p,signal){if(root.CASTLE_DATA_ENGINE)return root.CASTLE_DATA_ENGINE.cpu.run('pack',{bytes,info:p},signal,0);if(bytes.byteLength!==p.bytes)throw Error('分割容量不一致');const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==p.sha256)throw Error('分割ハッシュ不一致');const rows=decode(bytes);if(!Array.isArray(rows)||rows.length>150)throw Error('分割レコード不正');if(Array.isArray(p.ids)){const actual=new Set(rows.map(r=>r?.key??r?.id));if(actual.size!==p.ids.length||p.ids.some(id=>!actual.has(id)))throw Error('分割ID不一致');}return rows;}
  async function runShards(packs,{kind,signal,selected=()=>true,reuse=async()=>false,commit,report=()=>{},parallel=3,load,verifyBytes=verify,runBounded=bounded,waitFor=wait}){
   const jobs=packs.filter(p=>p.ids.some(selected)),total=jobs.reduce((n,p)=>n+p.bytes,0),active=new Map();let cursor=0,verified=0,received=0,reused=0,finished=0,halt=false,last=0;const errors=[];
   const emit=(force=false,message='分割を取得・検証中')=>{const now=Date.now();if(!force&&now-last<250)return;last=now;report(message,{finished,totalShards:jobs.length,verified,total,received:received+[...active.values()].reduce((n,v)=>n+v,0),reused,errors:errors.length});};
   emit(true,'配信一覧を確認済み');
   const worker=async()=>{while(!signal?.aborted&&!halt&&cursor<jobs.length){const p=jobs[cursor++];try{
    await runBounded(async(s,pulse)=>{const progress=n=>{active.set(p.path,n);pulse('受信中');emit();};let cached=false;try{cached=await reuse(p,s);}catch(err){stop(s);if(/quota/i.test(String(err?.name)))throw err;}if(cached){stop(s);reused+=p.bytes;return;}
-    const release=await budget.reserve(p.bytes,s);try{let bytes,rows;for(let attempt=0;;attempt++){try{bytes=await (load?load(p,s,progress):readBytes(rootFor(kind)+p.path,{signal:s,max:p.bytes,onBytes:progress,cache:attempt?'reload':'force-cache'}));stop(s);rows=await waitFor(verifyBytes(bytes,p),s,20000);break;}catch(e){active.delete(p.path);if(s.aborted||attempt>=1||!(/network|load failed|failed to fetch|タイムアウト|HTTP (408|500|502|504)\b|分割(?:容量|ハッシュ)不一致/i.test(error(e))))throw e;log(kind+'-pack','retry',0,classify(e));await waitFor(new Promise(r=>setTimeout(r,1000)),s,3000);}}
+    const release=await budget.reserve(p.bytes,s);try{let bytes,rows;for(let attempt=0;;attempt++){try{bytes=await (load?load(p,s,progress):readBytes(rootFor(kind)+p.path,{signal:s,max:p.bytes,onBytes:progress,cache:attempt?'reload':'force-cache'}));stop(s);rows=await waitFor(verifyBytes(bytes,p,s),s,40000);break;}catch(e){active.delete(p.path);if(s.aborted||attempt>=1||!(/network|load failed|failed to fetch|タイムアウト|HTTP (408|500|502|504)\b|分割(?:容量|ハッシュ)不一致/i.test(error(e))))throw e;log(kind+'-pack','retry',0,classify(e));await waitFor(new Promise(r=>setTimeout(r,1000)),s,3000);}}
     received+=bytes.byteLength;active.delete(p.path);
     await commit(p,rows,s,()=>{pulse('保存中');emit();});stop(s);}finally{release();}
    },signal,()=>emit(),90000,300000);verified+=p.bytes;
   }catch(e){if(!signal?.aborted){errors.push({path:p.path,message:error(e)});log(kind+'-pack','failed',0,classify(e));if(/quota|保存上限|空き容量/i.test(String(e?.name)+' '+error(e)))halt=true;}}
   finally{active.delete(p.path);finished++;emit(true);}
   }};
-  await Promise.all(Array.from({length:Math.min(jobs.length,Math.max(1,Math.min(4,parallel|0)))},worker));
+  await Promise.all(Array.from({length:Math.min(jobs.length,Math.max(1,(root.CASTLE_DATA_ENGINE?.parallelism(parallel)??Math.min(4,parallel|0))))},worker));
   return {ok:!signal?.aborted&&!errors.length&&verified===total&&finished===jobs.length,finished,totalShards:jobs.length,verified,total,received,reused,errors};
  }
  async function json(store,key,signal){const r=await wait(store.match(key),signal,15000);return r?await wait(r.json(),signal,15000):null;}
- async function write(store,key,value,signal){stop(signal);const raw=JSON.stringify(value);await wait(store.put(key,new Response(raw,{headers:{'Content-Type':'application/json'}})),signal,20000);stop(signal);const r=await wait(store.match(key),signal,15000);if(!r||await wait(r.text(),signal,15000)!==raw)throw Error('保存後の再読込不一致');stop(signal);}
+ async function write(store,key,value,signal){stop(signal);if(store.isPhotoKey?.(key)&&store.putJSON){await wait(store.putJSON(key,value,signal),signal,60000);stop(signal);return;}const raw=JSON.stringify(value);await wait(store.put(key,new Response(raw,{headers:{'Content-Type':'application/json'}})),signal,20000);stop(signal);const r=await wait(store.match(key),signal,15000);if(!r||await wait(r.text(),signal,15000)!==raw)throw Error('保存後の再読込不一致');stop(signal);}
 
  // Fixed-cell spatial index. Query results retain the source order, including map priority ties.
  function spatialIndex(rows,valid=r=>Number.isFinite(r.lon)&&Number.isFinite(r.lat),step=1){

@@ -8,6 +8,27 @@ try{assert(pw[browserName]);browser=await pw[browserName].launch({headless:true}
 const page=await context.newPage();const faults=[];page.on('pageerror',e=>faults.push(String(e)));page.on('dialog',d=>d.accept().catch(()=>{}));await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>!!document.querySelector('#atlas')?.dataset.zoom,{},{timeout:60000});
 await page.waitForFunction(()=>!!localStorage.getItem('castle.experience.v1')||document.querySelector('#experience-dialog')?.open,{},{timeout:10000});await page.evaluate(()=>{const d=document.getElementById('experience-dialog');if(d.open)d.querySelector('[data-experience=beginner]').click()});
 await page.waitForFunction(()=>!!navigator.serviceWorker?.controller,{},{timeout:90000});
+
+// Exercise the real IndexedDB and dedicated Worker, not a mock.
+const binary=await page.evaluate(async()=>{
+ const E=CASTLE_DATA_ENGINE,base=new URL('./',location.href).href,db=E.makePhotoDB(base+'test/');
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2QAAAAASUVORK5CYII=';
+ const first={id:'a',at:1,kind:'test',f:{title:'one',data:png,license:'CC0'}},second={id:'b',at:2,kind:'test',f:{title:'two',data:png,license:'CC0'}};
+ await Promise.all([db.put('a',first),db.put('b',second)]);
+ const stats=await db.stats(),one=await db.get('a'),two=await db.get('b');
+ if(JSON.stringify(one)!==JSON.stringify(first)||JSON.stringify(two)!==JSON.stringify(second))throw Error('binary round trip');
+ await db.put('a',first);const repeated=await db.stats();
+ const bad=new AbortController();bad.abort();let cancelled=false;try{await db.put('c',first,bad.signal)}catch{cancelled=true;}
+ const after=await db.stats();db.close();
+ const bytes=new TextEncoder().encode('[{"id":"a"}]'),hash=await E.hash(bytes),rows=await E.cpu.run('pack',{bytes,info:{bytes:bytes.length,sha256:hash,ids:['a']}});
+ const legacyName='castle-binary-regression-legacy',legacy=await caches.open(legacyName),key=base+'__castle_saved_photo__/legacy-test',newKey=base+'__castle_saved_gallery__/binary-test';
+ await legacy.put(key,new Response(JSON.stringify(first)));const archive=await E.photoArchive(base,legacyName);await archive.putJSON(newKey,second);
+ const preserved=await (await archive.match(key)).json(),modern=await (await archive.match(newKey)).json(),keys=(await archive.keys()).map(r=>r.url),storedInLegacy=!!await legacy.match(newKey);
+ return {stats,repeated,after,cancelled,rows,worker:E.cpu.stats().worker,legacy:preserved.id==='a'&&modern.id==='b'&&keys.includes(key)&&keys.includes(newKey)&&!storedInLegacy,pngBytes:atob(png.split(',')[1]).length};
+});
+assert.equal(binary.stats.records,2);assert.equal(binary.stats.unique,1);assert.equal(binary.stats.bytes,binary.pngBytes);assert.equal(binary.stats.saved,binary.pngBytes);assert.deepEqual(binary.repeated,binary.stats);assert.deepEqual(binary.after,binary.stats);assert(binary.cancelled&&binary.legacy&&binary.worker>0);assert.deepEqual(binary.rows,[{id:'a'}]);
+console.log('PASS: real Worker and binary photo store, concurrent duplicate writes, idempotence, cancellation, legacy read compatibility; '+binary.stats.logical+' -> '+binary.stats.bytes+' unique image bytes');
+
 const initial=await page.evaluate(()=>{const pin=document.querySelector('#pins .pin');if(!pin)throw Error('main pin missing');const id=pin.dataset.id;pin.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:0}));document.getElementById('visit').click();const r=JSON.parse(localStorage.getItem('shiro.archive.records.v2')||'{}');return {id,visited:r[id]?.visited===true,version:document.querySelector('meta[name=castle-version]').content}});assert(initial.visited,'visit must persist');assert.equal(initial.version,manifest.version);
 // A legitimate award modal deliberately blocks navigation until received.
 await page.evaluate(()=>{const award=document.querySelector('dialog.tc-celebration[open]');if(award){const done=award.querySelector('.tc-celebration-done');if(!done)throw Error('award cannot be dismissed');done.click();}});await page.waitForFunction(()=>!document.querySelector('dialog.tc-celebration[open]'),{},{timeout:5000});
@@ -15,5 +36,6 @@ await page.waitForFunction(async(initialId)=>{try{return !!(await new Promise((r
 for(const [width,height] of [[320,568],[390,844],[768,1024],[1366,768]]){await page.setViewportSize({width,height});await page.waitForTimeout(160);const result=await page.evaluate(()=>{const n=document.getElementById('primary-nav'),r=n.getBoundingClientRect();return {width:innerWidth,nav:r.width>0&&r.left>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2,buttons:[...n.querySelectorAll('button')].map(b=>{const x=b.getBoundingClientRect(),hit=document.elementFromPoint(x.left+x.width/2,x.top+x.height/2);return {id:b.id,ok:x.width>0&&x.height>0&&(hit===b||b.contains(hit)),hit:hit?.id||String(hit?.className||hit?.tagName||'none')}})}});assert(result.nav&&result.buttons.every(b=>b.ok),'navigation at '+width+'x'+height+' '+JSON.stringify(result));}
 // Disable the actual HTTP origin. This verifies SW-only navigation without browser-specific offline emulation bypassing the worker.
 networkUnavailable=true;await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:60000});await page.waitForFunction(()=>!!document.querySelector('#atlas')?.dataset.zoom,{},{timeout:60000});assert(await page.evaluate(id=>JSON.parse(localStorage.getItem('shiro.archive.records.v2')||'{}')[id]?.visited===true,initial.id),'offline reload must preserve visit');assert.equal(await page.locator('meta[name=castle-version]').getAttribute('content'),manifest.version);
+const offlinePhoto=await page.evaluate(async()=>{const b=new URL('./',location.href).href,a=await CASTLE_DATA_ENGINE.photoArchive(b,'castle-binary-regression-legacy'),r=await a.match(b+'__castle_saved_gallery__/binary-test');return (await r?.json())?.id;});assert.equal(offlinePhoto,'b','binary photo survives offline reload');
 assert.deepEqual(faults.filter(x=>/ReferenceError|SyntaxError|TypeError/.test(x)),[],'uncaught script errors');console.log('PASS: '+browserName+' real browser, responsive navigation, record and IndexedDB snapshot, Service Worker navigation with origin unavailable; blocked origin requests '+offlineRequests);await context.close();
 }finally{await browser?.close();server.close()}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
