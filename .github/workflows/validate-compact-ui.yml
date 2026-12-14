@@ -1,0 +1,41 @@
+name: Validate compact UI preview
+on:
+  pull_request:
+    paths: ['index.html','app.js','universal-ui.css','wiki-live.js','startup-update.js','recover.html','update.html','sw.js','version.json','compact-ui-regression.cjs','.github/workflows/validate-compact-ui.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/release-integrity.cjs
+      - run: node compact-ui-regression.cjs
+      - run: |
+          node --check app.js
+          node --check wiki-live.js
+          node --check startup-update.js
+          node --check sw.js
+          node offline-download-regression.cjs
+  layout:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [detail, map, ratio]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run independent browser checks
+        run: |
+          case "${{ matrix.suite }}" in
+            detail) node ui-regression.cjs ;;
+            map) node map-ui-regression.cjs ;;
+            ratio) CASTLE_RATIO_ONLY=1 node map-ui-regression.cjs ;;
+          esac
