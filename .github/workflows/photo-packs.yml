@@ -2,7 +2,7 @@ name: Build castle photo packs
 on:
   push:
     branches: [main]
-    paths: ['photo-pack-builder.cjs', 'photo-providers.cjs', 'photo-providers-regression.cjs', 'wiki-live.js', '.github/workflows/photo-packs.yml']
+    paths: ['photo-pack-builder.cjs', 'photo-providers.cjs', 'photo-providers-regression.cjs', 'photo-compression-regression.cjs', 'wiki-live.js', '.github/workflows/photo-packs.yml']
   workflow_dispatch:
   schedule:
     - cron: '13 */2 * * *'
@@ -31,6 +31,8 @@ jobs:
           node media-bgm-regression.cjs
       - name: Install image encoder and HTML entity decoder
         run: npm install --prefix "$RUNNER_TEMP/photo-pack-deps" --no-package-lock --ignore-scripts he@1.2.0 sharp@0.34.5
+      - name: Verify representative photo compression
+        run: NODE_PATH="$RUNNER_TEMP/photo-pack-deps/node_modules" node photo-compression-regression.cjs
       - name: Open independent pack branch
         run: |
           git config user.name 'github-actions[bot]'
