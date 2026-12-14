@@ -1,0 +1,40 @@
+name: Anonymous AI integration and live smoke
+on:
+  push:
+    branches:
+      - feature/ai-trip-anonymous
+    paths:
+      - 'ai-anonymous.js'
+      - 'ai-trip.js'
+      - 'ai-worker/anonymous.test.mjs'
+      - 'ai-worker/anonymous-smoke.mjs'
+      - '.github/workflows/anonymous-ai-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /app.js
+            /sw.js
+            /version.json
+            /ai-trip.js
+            /ai-trip.css
+            /ai-anonymous.js
+            /ai-worker/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check ai-anonymous.js && node --check ai-trip.js && node --check app.js && node --check sw.js
+      - run: node --test ai-worker/anonymous.test.mjs
+      - run: node ai-worker/verify-release.mjs
+      - run: node ai-worker/anonymous-smoke.mjs
