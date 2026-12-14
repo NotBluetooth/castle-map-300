@@ -7,7 +7,7 @@ const tag=(id)=>{const m=html.match(new RegExp('<dialog[^>]*id="'+id+'"[^>]*>[\\
 async function fixture(){
  const $=id=>document.getElementById(id),check=(v,msg)=>{if(!v)throw Error(msg)};
  try{
-  Object.defineProperty(navigator,'onLine',{configurable:true,value:true}); const requests=[]; window.fetch=async u=>{requests.push(String(u));const q=new URL(u);const title=q.searchParams.get('titles')||'記事候補';return {ok:true,json:async()=>({query:{pages:[{ns:0,pageid:12,title,lastrevid:34,extract:'テスト用記事の冒頭。',pageprops:{}}]}})};};const calls=[];window.CASTLE_WIKI_LIVE={mount:(node,c,kind)=>{calls.push(kind);node.append(document.createTextNode('写真・参考資料'))},stop:()=>{}};
+  Object.defineProperty(navigator,'onLine',{configurable:true,value:true}); const requests=[]; window.fetch=async u=>{const q=new URL(u);if(q.hostname==='ja.wikipedia.org')requests.push(String(u));const title=q.searchParams.get('titles')||'記事候補';return {ok:true,json:async()=>({query:{pages:[{ns:0,pageid:12,title,lastrevid:34,extract:'テスト用記事の冒頭。',pageprops:{}}]}})};};const calls=[];window.CASTLE_WIKI_LIVE={mount:(node,c,kind)=>{calls.push(kind);node.append(document.createTextNode('写真・参考資料'))},stop:()=>{}};
   window.CASTLE_SOURCE_REFRESH={render:()=>{}};
   const c=CASTLES.find(c=>c.id===2),d=$('detail'),note=$('rec-note'),date=$('check-visit-date');$('detail-title').textContent=c.name;
   CASTLE_GUIDE.mount(c);d.showModal();

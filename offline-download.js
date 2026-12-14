@@ -8,6 +8,15 @@
  function log(id,state,ms=0,code=''){if(!validId.test(id)||!validId.test(state))return;memoryLog=[...readDiagnostics(),{at:Date.now(),id,state,ms:Math.max(0,Math.min(86400000,Number(ms)||0)),code:validId.test(code)?code:''}].slice(-80);try{root.localStorage?.setItem(LOG,JSON.stringify(memoryLog))}catch{}}
  async function exclusive(name,run,unavailable){const locks=root.navigator?.locks;if(!locks?.request)return run();return locks.request(name,{mode:'exclusive',ifAvailable:true},lock=>lock?run():unavailable());}
 
+ // Reserve estimated capacity only for work that actually needs new bytes.
+ function makeBudget(estimate=()=>root.navigator?.storage?.estimate?.()){
+  let held=0,tail=Promise.resolve();
+  async function inspect(signal){let e=null;try{e=await wait(Promise.resolve().then(estimate),signal,5000)}catch{stop(signal)}return e&&Number.isFinite(e.quota)&&Number.isFinite(e.usage)&&e.quota>=0&&e.usage>=0?{usage:e.usage,quota:e.quota,free:Math.max(0,e.quota-e.usage-held),reserved:held}:null;}
+  async function reserve(bytes,signal){if(!Number.isSafeInteger(bytes)||bytes<0)throw Error('容量見積り不正');let releaseGate;const previous=tail;tail=new Promise(r=>{releaseGate=r});try{await previous;stop(signal);const info=await inspect(signal);if(info&&bytes>info.free){const e=Error('空き容量不足：保存済みデータは保持します');e.name='QuotaExceededError';throw e;}held+=bytes;let released=false;return ()=>{if(!released){released=true;held-=bytes;}};}finally{releaseGate();}}
+  async function withCapacity(bytes,signal,run){const release=await reserve(bytes,signal);try{stop(signal);return await run();}finally{release();}}
+  return {inspect,reserve,withCapacity,reserved:()=>held};
+ }
+ const budget=makeBudget();
  function stop(signal){if(signal?.aborted)throw Error('中止');}
  function wait(promise,signal,ms=20000){return new Promise((resolve,reject)=>{let done=false,timer=null;const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);fn(v)};const cancel=()=>finish(reject,Error('中止'));Promise.resolve(promise).then(v=>finish(resolve,v),e=>finish(reject,e));if(signal?.aborted){cancel();return}signal?.addEventListener('abort',cancel,{once:true});timer=setTimeout(()=>finish(reject,Error('応答タイムアウト')),ms);});}
  function bounded(run,parent,report=()=>{},idle=120000,max=900000){return new Promise((resolve,reject)=>{const c=new AbortController();let finished=false,idleTimer=null,hardTimer=null;
@@ -49,9 +58,9 @@
   emit(true,'配信一覧を確認済み');
   const worker=async()=>{while(!signal?.aborted&&!halt&&cursor<jobs.length){const p=jobs[cursor++];try{
    await runBounded(async(s,pulse)=>{const progress=n=>{active.set(p.path,n);pulse('受信中');emit();};let cached=false;try{cached=await reuse(p,s);}catch(err){stop(s);if(/quota/i.test(String(err?.name)))throw err;}if(cached){stop(s);reused+=p.bytes;return;}
-    let bytes,rows;for(let attempt=0;;attempt++){try{bytes=await (load?load(p,s,progress):readBytes(rootFor(kind)+p.path,{signal:s,max:p.bytes,onBytes:progress,cache:attempt?'reload':'force-cache'}));stop(s);rows=await waitFor(verifyBytes(bytes,p),s,20000);break;}catch(e){active.delete(p.path);if(s.aborted||attempt>=1||!(/network|load failed|failed to fetch|タイムアウト|HTTP (408|500|502|504)\b|分割(?:容量|ハッシュ)不一致/i.test(error(e))))throw e;log(kind+'-pack','retry',0,classify(e));await waitFor(new Promise(r=>setTimeout(r,1000)),s,3000);}}
+    const release=await budget.reserve(p.bytes,s);try{let bytes,rows;for(let attempt=0;;attempt++){try{bytes=await (load?load(p,s,progress):readBytes(rootFor(kind)+p.path,{signal:s,max:p.bytes,onBytes:progress,cache:attempt?'reload':'force-cache'}));stop(s);rows=await waitFor(verifyBytes(bytes,p),s,20000);break;}catch(e){active.delete(p.path);if(s.aborted||attempt>=1||!(/network|load failed|failed to fetch|タイムアウト|HTTP (408|500|502|504)\b|分割(?:容量|ハッシュ)不一致/i.test(error(e))))throw e;log(kind+'-pack','retry',0,classify(e));await waitFor(new Promise(r=>setTimeout(r,1000)),s,3000);}}
     received+=bytes.byteLength;active.delete(p.path);
-    await commit(p,rows,s,()=>{pulse('保存中');emit();});stop(s);
+    await commit(p,rows,s,()=>{pulse('保存中');emit();});stop(s);}finally{release();}
    },signal,()=>emit(),90000,300000);verified+=p.bytes;
   }catch(e){if(!signal?.aborted){errors.push({path:p.path,message:error(e)});log(kind+'-pack','failed',0,classify(e));if(/quota|保存上限|空き容量/i.test(String(e?.name)+' '+error(e)))halt=true;}}
   finally{active.delete(p.path);finished++;emit(true);}
@@ -61,6 +70,6 @@
  }
  async function json(store,key,signal){const r=await wait(store.match(key),signal,15000);return r?await wait(r.json(),signal,15000):null;}
  async function write(store,key,value,signal){stop(signal);const raw=JSON.stringify(value);await wait(store.put(key,new Response(raw,{headers:{'Content-Type':'application/json'}})),signal,20000);stop(signal);const r=await wait(store.match(key),signal,15000);if(!r||await wait(r.text(),signal,15000)!==raw)throw Error('保存後の再読込不一致');stop(signal);}
- const api={wait,bounded,runPlan,parseIndex,index,runShards,json,write,stop,verify,exclusive,log,readDiagnostics,classify};
+ const api={wait,bounded,runPlan,parseIndex,index,runShards,json,write,stop,verify,exclusive,log,readDiagnostics,classify,makeBudget,capacity:budget.inspect,reserve:budget.reserve,withCapacity:budget.withCapacity};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.CASTLE_OFFLINE_DOWNLOAD=api;
 })(typeof window==='object'?window:globalThis);

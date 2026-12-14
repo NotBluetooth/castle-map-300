@@ -184,7 +184,7 @@ async function checkMap(){
 
 async function checkCompact(){
  const $=id=>document.getElementById(id),wait=()=>new Promise(r=>setTimeout(r,180)),check=(x,msg)=>{if(!x)throw Error(msg)},zoom=()=>+ $('atlas').dataset.zoom;
- const visible=id=>{const el=$(id),r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;};
+ const visible=id=>{const el=$(id),r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1&&(el===document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)||el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));};
  try{
   $('clear').click();$('reset').click();await wait();check($('maparea').getBoundingClientRect().height>=100,'usable map height');
   for(const id of ['zoom-in','zoom-out','reset','full-map'])check(visible(id),id+' clipped');
@@ -207,7 +207,7 @@ async function checkResponsiveRatio(){
   checkNav();check($('maparea').getBoundingClientRect().height>=Math.min(100,innerHeight/3),'map has no usable space');
   for(const [button,screen] of [['primary-search','list'],['primary-record','journal'],['primary-more','mode-hub']]){
    $(button).click();await settle();const d=$(screen);check(d.open&&!d.matches(':modal'),screen+' not a primary page');
-   const r=bounds(d,screen),bar=checkNav();check(Math.abs(r.width-innerWidth)<=2,screen+' not filling available width');check(r.bottom<=bar.top+2,screen+' overlaps navigation');
+   const r=bounds(d,screen),bar=checkNav();check(Math.abs(r.width-innerWidth)<=2,screen+' not filling available width '+JSON.stringify({actual:r.width,expected:innerWidth,style:getComputedStyle(d).width,scale:getComputedStyle(d).scale}));check(r.bottom<=bar.top+2,screen+' overlaps navigation');
    check(d.scrollWidth<=d.clientWidth+3,screen+' horizontal overflow');
   }
   $('primary-map').click();await settle();checkNav();

@@ -138,7 +138,7 @@ async function save(batch=null){
   const r=await fetch(END,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query(b)),credentials:'omit',signal:ac.signal});
   const raw=await limitedJSON(r);if(ac.signal.aborted)throw Error('取得を中止しました。');
   const compiled=compile(raw),p={id,b,km,region:t.region,name:t.name==='地図中心'?'地図中心 '+t.lat.toFixed(3)+', '+t.lon.toFixed(3):t.name,savedAt:Date.now(),...compiled};
-  await transaction('readwrite',s=>s.put(p));packs=[p,...packs.filter(x=>x.id!==id)];revision++;renderList();hooks?.redraw();
+  await (window.CASTLE_OFFLINE_DOWNLOAD?window.CASTLE_OFFLINE_DOWNLOAD.withCapacity(new Blob([JSON.stringify(p)]).size,request?.signal,()=>transaction('readwrite',s=>s.put(p))):transaction('readwrite',s=>s.put(p)));packs=[p,...packs.filter(x=>x.id!==id)];revision++;renderList();hooks?.redraw();
   say('保存完了：'+p.ways.toLocaleString()+'地物。機内モードでも表示できます。OSMデータの収録時点：'+(p.sourceDate||'不明'));return result(true,'周辺地図：保存完了');
  }catch(e){say(ac.signal.aborted?'取得を中止しました。保存済み地図は維持されます。':(e.message||'地図を取得できませんでした。')+' 保存済み地図は維持されます。');return result(false,'周辺地図：未取得・中断');}
  finally{batch?.signal?.removeEventListener('abort',externalCancel);clearTimeout(timeout);request=null;updateControls();}

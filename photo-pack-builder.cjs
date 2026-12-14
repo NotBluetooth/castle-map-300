@@ -62,12 +62,12 @@ async function gatherGallery(c,rows,signal){
   catch(e){console.log('Alternate',c.name,String(e?.message||e).slice(0,100));if(api.photoRateLimited(e)){blocked=true;publisherPauseUntil=Math.max(publisherPauseUntil,Date.now()+1800000);}else if(/budget/i.test(String(e)))blocked=true;}
   finally{clearTimeout(timer);ctrl.abort();flush();}
  }
- const galleries=ordered(targets.filter(c=>covered.has(api.photoIdentity(c))&&due(state.galleryChecked,api.photoIdentity(c),now,30*86400000)),state.galleryChecked).slice(0,covered.size<targets.length/2?2:12);
+ const galleries=covered.size<targets.length*.9?[]:ordered(targets.filter(c=>covered.has(api.photoIdentity(c))&&due(state.galleryChecked,api.photoIdentity(c),now,30*86400000)),state.galleryChecked).slice(0,12);
  const records=recordsFor(new Set(galleries.map(api.photoIdentity)));let galleryProcessed=0;
  for(const c of galleries){if(blocked||requests>=Math.floor(REQUEST_LIMIT*.98)||total>=MAX_TOTAL)break;const id=api.photoIdentity(c),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
   try{const ok=await gatherGallery(c,records.get(id)||[],ctrl.signal);if(ok&&!ctrl.signal.aborted&&!blocked){state.galleryChecked[id]=Date.now();galleryProcessed++;}}
   catch(e){console.log('Gallery',c.name,String(e?.message||e).slice(0,100));if(api.photoRateLimited(e)){blocked=true;publisherPauseUntil=Math.max(publisherPauseUntil,Date.now()+1800000);}else if(/budget/i.test(String(e)))blocked=true;}
   finally{clearTimeout(timer);ctrl.abort();flush();}
  }
- flush();verifyIndex(index,output);index.lastRun={at:new Date().toISOString(),status:blocked?'rate-limited':saved?'published':'no-progress',saved,processed,requests,pauseUntil:publisherPauseUntil,covered:covered.size};saveIndex();if(blocked||!saved&&covered.size<targets.length)console.log('::warning::Photo coverage did not advance: '+index.lastRun.status+'; '+covered.size+'/'+targets.length);console.log(JSON.stringify({processed,galleryProcessed,saved,requests,blocked,covered:covered.size,target:targets.length,totalBytes:total,metadataRejections:api.photoRejects()}));
+ flush();verifyIndex(index,output);index.lastRun={at:new Date().toISOString(),status:publisherPauseUntil>Date.now()?'rate-limited':requests>=REQUEST_LIMIT?'budget-exhausted':saved?'published':'no-progress',saved,processed,requests,pauseUntil:publisherPauseUntil,covered:covered.size};saveIndex();if(blocked||!saved&&covered.size<targets.length)console.log('::warning::Photo coverage did not advance: '+index.lastRun.status+'; '+covered.size+'/'+targets.length);console.log(JSON.stringify({processed,galleryProcessed,saved,requests,blocked,covered:covered.size,target:targets.length,totalBytes:total,metadataRejections:api.photoRejects()}));
 })().catch(e=>{console.error(e);process.exitCode=1;});

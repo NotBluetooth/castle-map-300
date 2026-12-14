@@ -194,7 +194,7 @@ function store(adapter,{hash=digest,estimate=async()=>null}={}){
    let downloaded=0,cursor=0,failure=null;
    const worker=async()=>{while(!failure&&cursor<missing.length){const p=missing[cursor++];try{
     stop();const blob=await load(p,signal);stop();check(await valid(blob,p,hash),'pack hash or length mismatch: '+p.id);
-    await mapIO(adapter.putBlob(p.sha256,blob),30000);stop();downloaded+=p.bytes;onProgress({downloaded,total:pendingBytes,id:p.id});
+    const put=()=>mapIO(adapter.putBlob(p.sha256,blob),30000);const E=globalThis.CASTLE_OFFLINE_DOWNLOAD;if(E)await E.withCapacity(p.bytes,signal,put);else await put();stop();downloaded+=p.bytes;onProgress({downloaded,total:pendingBytes,id:p.id});
    }catch(e){failure=failure||e;}}};
    await Promise.all(Array.from({length:Math.min(missing.length,Math.max(1,Math.min(4,Math.floor(parallel)||1)))},worker));if(failure)throw failure;
    // Keep old active manifest on cancellation, quota failure or corrupt data.
@@ -446,13 +446,14 @@ let records=[],active=null,cache=new Map(),pending=new Set(),queue=[],running=0,
 let layer,canvas,status,enabled=true,loading=false,connections=[],problem='',generation=0;
 const say=s=>{problem=s;if(status)status.textContent=s};
 const dataDate=rec=>{const m=rec.archive.metadata||{},d=m['planetiler:osm:osmosisreplicationtime']||m['osm:timestamp']||m['osm_timestamp']||m.timestamp||m.data_timestamp;return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(0,10):'不明'};
-function activate(rec){if(active===rec)return;active?.blob?.release?.();active=rec;generation++;tileRevision++;cache.clear();queue=[];pending.clear();wanted=new Set();problem='';lastPaintKey=''}
+function activate(rec){if(active===rec)return;active?.blob?.release?.();active=rec;generation++;tileRevision++;cache.clear();tileFailures.clear();queue=[];pending.clear();wanted=new Set();problem='';lastPaintKey=''}
+function mapReadTimeout(p,ms=20000,onTimeout=()=>{}){return new Promise((resolve,reject)=>{const t=setTimeout(()=>{try{onTimeout()}catch{}reject(Error('地図読み込みタイムアウト'))},ms);Promise.resolve(p).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)})})}
 async function openExisting(name,stores){
  if(!window.indexedDB)return null;
- if(indexedDB.databases){try{const list=await indexedDB.databases();if(!list.some(d=>d.name===name))return null}catch{}}
- return new Promise((resolve,reject)=>{const req=indexedDB.open(name);let missing=false;req.onupgradeneeded=()=>{missing=true;req.transaction.abort()};req.onerror=()=>missing?resolve(null):reject(req.error);req.onblocked=()=>reject(Error('保存領域が使用中'));req.onsuccess=()=>{const db=req.result;if(!stores.every(s=>db.objectStoreNames.contains(s))){db.close();resolve(null);return}db.onversionchange=()=>db.close();resolve(db)}});
+ if(indexedDB.databases){try{const list=await mapReadTimeout(indexedDB.databases(),5000);if(!list.some(d=>d.name===name))return null}catch{}}
+ return new Promise((resolve,reject)=>{const req=indexedDB.open(name);let missing=false,done=false;const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(timer);fn(v)};const timer=setTimeout(()=>finish(reject,Error('地図DB応答なし')),20000);req.onupgradeneeded=()=>{missing=true;req.transaction.abort()};req.onerror=()=>missing?finish(resolve,null):finish(reject,req.error);req.onblocked=()=>finish(reject,Error('保存領域が使用中'));req.onsuccess=()=>{const db=req.result;if(done||!stores.every(s=>db.objectStoreNames.contains(s))){db.close();finish(resolve,null);return}db.onversionchange=()=>db.close();finish(resolve,db)}});
 }
-function read(db,store,fn){return new Promise((resolve,reject)=>{const t=db.transaction(store,'readonly'),r=fn(t.objectStore(store));t.oncomplete=()=>resolve(r.result);t.onerror=t.onabort=()=>reject(t.error||Error('保存領域を読み込めません'))})}
+function read(db,store,fn){let tx;return mapReadTimeout(new Promise((resolve,reject)=>{tx=db.transaction(store,'readonly');const r=fn(tx.objectStore(store));tx.oncomplete=()=>resolve(r.result);tx.onerror=tx.onabort=()=>reject(tx.error||Error('保存領域を読み込めません'))}),25000,()=>tx?.abort())}
 const packApi=window.OFFLINE_MAP_PACKS,lib=window.OFFLINE_LARGE_ARCHIVE;
 function options(adapter){return {adapter,packApi,Archive}}
 let storageSignature='';
@@ -471,7 +472,7 @@ async function refresh(force=true){
   for(const {name,nat,manifest} of sources){try{const raw={getActive:()=>Promise.resolve(manifest),getBlob:key=>read(nat,'blobs',x=>x.get(key))},adapter=window.OFFLINE_MAP_COMPRESSION.wrap(raw,packApi);const rec=await lib.open(options(adapter));if(rec){rec.id=name+'/'+rec.id;next.push(rec)}}catch{failed++}}
   for(const rec of saved){try{if(!rec.blob||!rec.id)continue;next.push({...rec,archive:await new Archive(rec.blob).init()})}catch{failed++}}
   for(const r of records)r.blob.release?.();for(const c of connections)c.close();connections=opened;
-  records=next;storageSignature=failed?'':signature;generation++;tileRevision++;active=null;lastPaintKey='';cache.clear();queue=[];pending.clear();wanted=new Set();problem='';
+  records=next;storageSignature=failed?'':signature;generation++;tileRevision++;active=null;lastPaintKey='';cache.clear();tileFailures.clear();queue=[];pending.clear();wanted=new Set();problem='';
   status.textContent=records.length?'保存済み地図 '+records.length+'件・通信不要'+(failed?'（一部読み込み不可）':''):failed?'保存済み地図を読み込めません。元のアプリで修復してください。':'詳細地図未保存。全国地図の保存またはファイル取り込みをご利用ください。';
   hooks?.schedule();
  }catch(e){for(const c of opened)c.close();say('地図を確認できません：'+e.message)}
@@ -639,9 +640,10 @@ function scheduleTilePaint(){
  if(tileFrame||!lastView||document.hidden)return;
  tileFrame=requestAnimationFrame(()=>{tileFrame=0;if(lastView&&!document.hidden)renderShared(lastView)})
 }
-function trimTileCache(){
- while(cache.size>80){const k=[...cache.keys()].find(k=>!wanted.has(k));if(k===undefined)break;cache.delete(k)}
-}
+const tileCosts=new WeakMap(),tileFailures=new Map(),CACHE_BUDGET=48*1024*1024;
+function tileCost(value){if(!Array.isArray(value))return 64;let n=tileCosts.get(value);if(n!==undefined)return n;n=64;for(const f of value){n+=160;for(const path of f.paths||[])n+=64+path.length*48;for(const [k,v] of Object.entries(f.props||{}))n+=64+2*(k.length+String(v).length);}tileCosts.set(value,n);return n;}
+function trimTileCache(){let size=0;for(const v of cache.values())size+=tileCost(v);while(cache.size>80||size>CACHE_BUDGET){const k=[...cache.keys()].find(k=>!wanted.has(k));if(k===undefined)break;size-=tileCost(cache.get(k));cache.delete(k)}}
+
 function renderShared(v){
  lastView={...v,center:[...v.center]};
  const atlas=$('atlas'),land=$('land'),shape=land?.querySelector('path'),d=shape?.getAttribute('d')||'';
@@ -685,8 +687,8 @@ function renderShared(v){
   if(v.region==='jp'){const view={a,b,res,w:v.width,h:v.height,screen:p=>[(p[0]-a[0])/res,(b[1]-p[1])/res]};if(!window.MAP_CARTOGRAPHY.isOverview(view))window.MAP_CARTOGRAPHY.drawFerries(ctx,view,paintFerryWater);const pins=Array.from(document.querySelectorAll('#pins .pin')).map(n=>{const m=(n.getAttribute('transform')||'').match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/);return m?[+m[1],+m[2]]:null}).filter(Boolean);window.MAP_CARTOGRAPHY.majorLabels(ctx,view,pins)}else paintFerries(ctx);lastPaintKey=paintKey;if(problem)status.textContent=problem;
  }catch(e){hide();status.textContent='詳細地図を描画できません：'+e.message+'。概略地図を表示しています。'}
 }
-function requestTile(rec,z,x,y,k){if(cache.has(k)){const value=cache.get(k);cache.delete(k);cache.set(k,value);return}if(pending.has(k))return;pending.add(k);queue.push({rec,z,x,y,k})}
-function pump(){while(running<3&&queue.length){const t=queue.shift();if(t.rec!==active||!wanted.has(t.k)){pending.delete(t.k);continue}running++;const gen=generation;t.rec.archive.tile(t.z,t.x,t.y).then(v=>{if(t.rec===active&&gen===generation){cache.set(t.k,v);tileRevision++;trimTileCache()}}).catch(e=>{if(t.rec===active&&gen===generation){cache.set(t.k,null);tileRevision++;say('一部の詳細地図を読み込めません：'+e.message)}}).finally(()=>{running--;if(gen===generation&&t.rec===active){pending.delete(t.k);scheduleTilePaint()}pump()})}}
+function requestTile(rec,z,x,y,k){const failure=tileFailures.get(k);if(failure&&failure.until>Date.now())return;if(failure){tileFailures.delete(k);cache.delete(k);}if(cache.has(k)){const value=cache.get(k);cache.delete(k);cache.set(k,value);return}if(pending.has(k))return;pending.add(k);queue.push({rec,z,x,y,k})}
+function pump(){while(running<3&&queue.length){const t=queue.shift();if(t.rec!==active||!wanted.has(t.k)){pending.delete(t.k);continue}running++;const gen=generation;mapReadTimeout(t.rec.archive.tile(t.z,t.x,t.y),30000).then(v=>{if(t.rec===active&&gen===generation){cache.set(t.k,v);tileRevision++;trimTileCache()}}).catch(e=>{if(t.rec===active&&gen===generation){tileFailures.set(t.k,{until:Date.now()+15000});if(tileFailures.size>160)tileFailures.delete(tileFailures.keys().next().value);tileRevision++;say('一部の詳細地図を読み込めません：'+e.message)}}).finally(()=>{running--;if(gen===generation&&t.rec===active){pending.delete(t.k);scheduleTilePaint()}pump()})}}
 const LAYERS=['land','landuse','landcover','sites','ocean','water_polygons','buildings','street_polygons','water_lines','dam_polygons','pier_polygons','dam_lines','pier_lines','boundaries','streets','bridges','ferries','aerialways','street_labels','place_labels','places','water_labels','water_lines_labels','water_polygons_labels','boundary_labels','street_labels_points','streets_polygons_labels','public_transport','pois','addresses'];
 const layerCache394=new WeakMap();function groupLayers394(features){let grouped=layerCache394.get(features);if(!grouped){grouped=new Map();for(const f of features){if(!grouped.has(f.layer))grouped.set(f.layer,[]);grouped.get(f.layer).push(f)}layerCache394.set(features,grouped)}return grouped}
 

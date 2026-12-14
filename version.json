@@ -79,8 +79,8 @@
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 216526,
-      "sha256": "ee90eceeef9c9c945379eaf94fc45acc33bada8bffd8ae1b4a997d81849c171f"
+      "bytes": 219294,
+      "sha256": "1981687170feab8ccc59ca770d5e57677d05042975441da8dbaff33b3722731e"
     },
     "data.js": {
       "bytes": 221390,
@@ -207,8 +207,8 @@
       "sha256": "31d972f3e13a55b0847907b4e6dc1880c2f8f3b77ca1114d470546a23c695ccc"
     },
     "wiki-live.js": {
-      "bytes": 176328,
-      "sha256": "c07e0eb1e4283ca3f0ce200f56c3e793949e3cf1f8f65a2c7b4a25ecaef13076"
+      "bytes": 176377,
+      "sha256": "dae763d0dcfe9ec2535fbca49a766240eead86af3844939462b12ebc0f6f3d4f"
     },
     "wiki-live.css": {
       "bytes": 10907,
@@ -231,20 +231,20 @@
       "sha256": "ae84ccc51655313ae1345efab7614d7fd4b3d222cc8927f961c2f3e744e86633"
     },
     "offline-detail.js": {
-      "bytes": 20423,
-      "sha256": "a6e4d9886af1b169a8abd2a8ad4114889f742778a20da4a3146453e498210c67"
+      "bytes": 20593,
+      "sha256": "6338933fb2a38dd095a11c878d505052ea85721ebb83f19fbab54b0645ecb952"
     },
     "terrain.js": {
-      "bytes": 36820,
-      "sha256": "dbc56473fa3113677abc447db781075be4b37013ba81409a6224f2b3f9a51978"
+      "bytes": 37454,
+      "sha256": "5523695bca47c7d7c94248233ed9d9aefdd9414048a8c63919f0657b5fda7962"
     },
     "terrain-overview.js": {
       "bytes": 4608,
       "sha256": "9e74d35fafbda093c0b9d1faf26789cbe9404cb057bc0a4b7d830fb91ee4c1d6"
     },
     "shared-map.js": {
-      "bytes": 127076,
-      "sha256": "54aa61855a9084d9efe0ba337899dfce92adeb9ba1b1181f8a009ec8d10f766b"
+      "bytes": 128556,
+      "sha256": "30c38d42cc8e412e1f2d95c606b1cc1e4cb6c54e45a7637072aeab16e4732b20"
     },
     "map-shoreline-z6.js": {
       "bytes": 160047,
@@ -283,8 +283,8 @@
       "sha256": "faef599fad7d66fd410ea61fd924cde4a905eee7493d37302a9eb0b4d0e130f9"
     },
     "castle-bgm.js": {
-      "bytes": 39350,
-      "sha256": "02a47cc695540387f6a99899169cd3b83862fdf5786c1631dbe897b8377bfe32"
+      "bytes": 39450,
+      "sha256": "3731ffcaf339c65e3e9ec9896cef62d8fead2244fd5e746929dbb259f437c318"
     },
     "historic-spots.js": {
       "bytes": 1513705,
@@ -323,12 +323,12 @@
       "sha256": "6fe35c317ff5cebe90209b518d290db7db99a8d0ac41f25d695f42141ea9bb8f"
     },
     "universal-ui.css": {
-      "bytes": 49739,
-      "sha256": "3ee74dbf64126df9c3fd4c3f81eb7e1fbe25fbfab67a0366edbb345ea0ec0777"
+      "bytes": 50734,
+      "sha256": "5b6b615e299fc58fbffe82781d53e22deab0c076b3151657e4fc960b46ddefe5"
     },
     "offline-download.js": {
-      "bytes": 10901,
-      "sha256": "99b5d4c27ea103e2fc3734bc1b05f9564c1dbfc1178bb9b40b06ca317a649faf"
+      "bytes": 12295,
+      "sha256": "231901d8b7d249ff476fb871f50a726ee8e88b6de2bd649893a48fc7f7be7101"
     }
   }
 }
