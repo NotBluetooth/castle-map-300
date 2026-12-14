@@ -36,7 +36,7 @@ function startProgress(rid){
 function renderResearch(){
  const p=$('ai-trip-research');p.replaceChildren();p.hidden=!freshSources.length&&!failedMessage;
  if(failedMessage){const warning=node('div',null,'ai-failure');warning.append(node('p',failedMessage));if(failedDraft)warning.append(btn('もう一度送信',()=>{const draft=failedDraft;failedDraft='';failedMessage='';switchTab('chat');send(draft);},'ai-retry'));p.append(warning);}
- if(freshSources.length){const details=sourceDetails(freshSources,freshSources[0].checkedAt);if(details){details.open=!!failedMessage;details.querySelector('summary').textContent='今回取得した情報 '+freshSources.length+'件';p.append(details);}}
+ if(freshSources.length){const details=sourceDetails(freshSources,freshSources[0].checkedAt);if(details){details.open=!!failedMessage;details.querySelector('summary').textContent='今回取得した情報 '+freshSources.length+'件';p.append(details);if(failedMessage){p.append(node('small','AIの回答ではなく、今回取得した資料の抜粋です。適用日・内容は元のサイトをご確認ください。','ai-excerpt-note'));for(const s of freshSources.slice(0,3)){if(!s.excerpt)continue;const q=node('div',null,'ai-excerpt');q.append(link(s.title||s.url,s.url),node('p',s.excerpt));p.append(q);}}}}
 }
 function clearResearch(){freshSources=[];failedMessage='';failedDraft='';renderResearch();}
 function stopProgress(){
@@ -141,7 +141,7 @@ async function send(explicit){
  if(!hasAIConsent())return;
  const t=thread(),rid=++requestId,ac=new AbortController();controller=ac;activeDraft=text;
  try{
-  clearResearch();startProgress(rid);$('ai-trip-send').disabled=true;
+  clearResearch();startProgress(rid);$('ai-trip-send').disabled=true;await new Promise(resolve=>setTimeout(resolve,0));if(rid!==requestId||ac.signal.aborted)return;
   // Protect every preflight operation. A catalogue/storage failure must not lock Send.
   let ctx={},catalogueAvailable=true;
   try{
