@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+const {chat}=require('../ai-anonymous.js');
+const real=globalThis.fetch,origin='https://notbluetooth.github.io';
+globalThis.fetch=async(url,options={})=>{
+ const r=await real(url,{...options,headers:{...options.headers,Origin:origin}});
+ if(!['*',origin].includes(r.headers.get('access-control-allow-origin')))throw Error('CORS: '+new URL(url).hostname+' '+r.status);
+ console.log('HTTP',new URL(url).hostname,r.status);
+ return r;
+};
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+3*86400000));
+const result=await chat({message:today+'に小田原駅から小田原城への日帰り計画を作って。小田原城公式サイトの営業時間・料金・臨時情報を確認して。',conditions:'徒歩と公共交通のみ。昼食も。',history:[],catalog:[{id:'castle:23',name:'小田原城',area:'神奈川県',lat:35.2509,lon:139.1539,official:'https://odawaracastle.com/info/'}]},{signal:AbortSignal.timeout(165000),onStatus:s=>console.log(s)});
+assert.equal(result.model,'gpt-oss-120b');
+assert.ok(result.answer.length>30);
+assert.ok(result.research.successfulSearches>=1);
+assert.ok(result.research.pages>=1);
+assert.ok(result.sources.some(x=>x.url.includes('odawaracastle.com')||x.url.includes('city.odawara.kanagawa.jp')));
+assert.ok(result.plan?.days?.some(d=>d.items.some(i=>i.catalogId==='castle:23'&&i.point)));
+assert.equal(result.plan.checks.length,6);
+console.log(JSON.stringify({model:result.model,research:result.research,sources:result.sources.map(x=>x.url),plan:result.plan,answer:result.answer},null,2));
