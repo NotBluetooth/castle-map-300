@@ -16,3 +16,5 @@ assert.deepEqual([...nav.matchAll(/<button\b[^>]*\bid="primary-([^"]+)"/g)].map(
 assert.ok(app.includes("ai:['ai-trip-dialog','ai-trip-launch']"));
 for(const id of new Set([...js.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1])))assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
 console.log('AI integration and release hashes verified');
+
+if(j.assets['ai-anonymous.js']){const s=await read('ai-anonymous.js');assert.equal(j.assets['ai-anonymous.js'].bytes,Buffer.byteLength(s));assert.equal(j.assets['ai-anonymous.js'].sha256,hash(s));assert.ok(html.includes('src="ai-anonymous.js"'));}
