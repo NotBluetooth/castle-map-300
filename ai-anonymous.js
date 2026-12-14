@@ -194,6 +194,8 @@ function makeQueries(body){
  const seed=[safe,places,previous].filter(Boolean).join(' ').slice(0,420);
  if(!seed)return [];
  if(!travel)return [seed.slice(0,500)];
+ const wantsPlan=/旅行|旅程|日程|計画|城巡り|城廻|経由|宿泊|泊|日帰り|巡りたい|回りたい|回れる|行きたい|周る|巡る|回る/.test(raw)||(!historical&&continuation&&!!body.plan);
+ if(!wantsPlan)return [...new Set([(seed+' 公式 最新 お知らせ').slice(0,550),((places||seed)+' '+(raw.match(/開館|営業時間|休館|定休日|料金|入場料|運賃|時刻表|終電|アクセス|熊|天気|御城印/g)||[]).join(' ')+' 公式 案内 改定').slice(0,550)])];
  const dateText=raw+(continuation?' '+history.join(' '):'');
  const relative=/明後日|あさって/.test(dateText)?2:/明日|あした/.test(dateText)?1:/今日|本日/.test(dateText)?0:null;
  const dates=[...(dateText.match(/\d{4}[-/年]\d{1,2}(?:[-/月]\d{1,2}日?)?|\d{1,2}月\d{1,2}日/g)||[]),...(relative!==null?[dateShift(body.today,relative)]:[])].filter(Boolean).slice(0,5).join(' ');
@@ -254,14 +256,15 @@ async function chat(input,{signal,onStatus=()=>{}}={}){
    const r=await exa.call('web_search_advanced_exa',{query,numResults:4,type:'auto',userLocation:'JP',textMaxCharacters:4800,maxAgeHours:0,livecrawlTimeout:12000});
    const found=freshPages(r);if(found.length)successfulSearches++;else failures.push(query);
    found.sort((a,b)=>Number(official(b.url))-Number(official(a.url)));groups.push(found);
+   const gathered=selectTargets(groups,[],queries.length<=2?4:9).map(({content,...page},i)=>({...page,id:i+1}));onStatus('最新情報を検索・閲覧中',{stage:'search',done:index+1,total:queries.length,sources:gathered,pages:gathered.length});
   }catch(e){cancelled(signal);searchError=String(e.message||e);failures.push(query);groups.push([]);if(/無料利用枠/.test(searchError)){failures.push(...queries.slice(index+1));break;}}
  }
- const pages=selectTargets(groups,[],9);
+ const pages=selectTargets(groups,[],queries.length<=2?4:9);
  if(!successfulSearches||!pages.length)throw Error('最新のWeb本文を取得できませんでした。'+(searchError?' '+searchError:' 検索結果に本文がありません。')+' 古い情報では回答しません。');
  onStatus('最新のWeb本文を照合中',{stage:'read',done:pages.length,total:pages.length,pages:pages.length});
  const sources=pages.map(({content,...p},i)=>({...p,id:i+1}));
  onStatus('AIの回答を待っています',{stage:'answer',pages:pages.length,sources});
- const result=await inference(ANSWER,{...body,queries,pages:pages.map((p,i)=>({...p,id:i+1})),successfulSearches,unconfirmedSearches:failures,freshness:'maxAgeHours=0で新しい本文を要求。公開日、改定日、適用期間が未確認なら明記する。'},signal,6500);
+ const result=await inference(ANSWER,{...body,queries,pages:pages.map((p,i)=>({...p,id:i+1})),successfulSearches,unconfirmedSearches:failures,freshness:'maxAgeHours=0で新しい本文を要求。公開日、改定日、適用期間が未確認なら明記する。'},signal,queries.length<=2?3200:9000);
  cancelled(signal);onStatus('回答・日程を確認中',{stage:'verify'});
  const answer=normalizedCitations(result?.answer,sources.length).trim();if(!answer)throw Error('回答を取得できませんでした。');
  const plan=cleanPlan(result.plan,body.catalog,sources);if(result.plan&&!plan&&!result.warning)result.warning='日程を保存できなかったため、回答のみ表示しています。保存済みの日程は変更していません。';
