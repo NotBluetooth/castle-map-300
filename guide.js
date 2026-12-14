@@ -1144,21 +1144,23 @@ function matchesAccess(c,value){const r=access(c);if(value==='walk')return r.kin
  }
 
  let railDrawKey='';
- function drawRail({region,center,scale,width,height,xy,make,inv}){
+ function drawRail({region,center,scale,width,height,padding={x:0,y:0},xy,make,inv}){
   const layer=$('rail-stations-layer'),credit=$('rail-map-credit');if(!layer)return;
   const show=railMapEnabled(),visible=show&&region==='jp'&&Number.isFinite(scale)&&scale>=RAIL_LABEL_SCALE.major,toggle=$('rail-layer-toggle');
   if(toggle){const label=railOn===null?'駅表示：自動':railOn?'駅表示：オン':'駅表示：オフ';if(toggle.textContent!==label)toggle.textContent=label;toggle.setAttribute('aria-pressed',String(visible))}
   if(credit)credit.hidden=!visible;
-  const renderKey=[region,center[0],center[1],scale,width,height,visible].join('|');if(railDrawKey===renderKey)return;railDrawKey=renderKey;layer.replaceChildren();
+  const renderKey=[region,center[0],center[1],scale,width,height,padding.x,padding.y,visible].join('|');if(railDrawKey===renderKey)return;railDrawKey=renderKey;layer.replaceChildren();
   if(!visible||!railSource?.rows)return;
-  const a=inv(center[0]-width/(2*scale),center[1]-height/(2*scale)),b=inv(center[0]+width/(2*scale),center[1]+height/(2*scale));
+  const w=(width/2+padding.x)/scale,h=(height/2+padding.y)/scale,a=inv(center[0]-w,center[1]-h),b=inv(center[0]+w,center[1]+h);
   const candidates=railWithin(a[0],a[1],b[0],b[1]).map(s=>({s,info:railTier(s)})).filter(x=>scale>=x.info.minScale);
-  candidates.sort((a,b)=>a.info.rank-b.info.rank||Number(b.info.shinkansen)-Number(a.info.shinkansen)||b.info.routes-a.info.routes||b.info.operators-a.info.operators||a.s.id-b.s.id);
-  const dots=new Set(),occupied=[],frag=document.createDocumentFragment(),seen=new Map();let count=0;
+  const onScreen=s=>{const [x,y]=xy(s.lon,s.lat);return x>=0&&x<=width&&y>=0&&y<=height;};
+  candidates.sort((a,b)=>Number(onScreen(b.s))-Number(onScreen(a.s))||a.info.rank-b.info.rank||Number(b.info.shinkansen)-Number(a.info.shinkansen)||b.info.routes-a.info.routes||b.info.operators-a.info.operators||a.s.id-b.s.id);
+  const dots=new Set(),occupied=[],frag=document.createDocumentFragment(),seen=new Map();let count=0,coreCount=0;const coreLimit=Math.min(100,Math.max(12,Math.floor(width*height/3300))),limit=Math.min(140,Math.ceil(coreLimit*1.4));
   const spacing=scale>=RAIL_LABEL_SCALE.minor?18:scale>=RAIL_LABEL_SCALE.local?32:scale>=RAIL_LABEL_SCALE.regional?52:82;
   for(const {s,info} of candidates){
    const near=seen.get(s.key)||[];if(near.some(p=>distanceKm(s,p)<=.7))continue;
-   const [x,y]=xy(s.lon,s.lat);if(x<0||y<0||x>width||y>height)continue;
+   const [x,y]=xy(s.lon,s.lat);if(x< -padding.x||y< -padding.y||x>width+padding.x||y>height+padding.y)continue;
+   const inside=onScreen(s);if(inside&&coreCount>=coreLimit)continue;
    const key=Math.floor(x/spacing)+','+Math.floor(y/spacing);if(dots.has(key))continue;
    const name=railName(s),size=info.rank===0?12:11,labelWidth=Array.from(name).length*size+12,r=info.rank===0?3.5:info.rank===1?2.75:2.25;
    const box=[x-r-2,y-20,x+labelWidth+10,y+r+4];
@@ -1166,7 +1168,7 @@ function matchesAccess(c,value){const r=access(c);if(value==='walk')return r.kin
    dots.add(key);occupied.push(box);near.push(s);seen.set(s.key,near);
    frag.append(make('rect',{x:(x-r).toFixed(2),y:(y-r).toFixed(2),width:r*2,height:r*2,rx:1,class:'rail-map-station','data-tier':info.tier}));
    const t=make('text',{x:(x+r+4).toFixed(2),y:(y-5).toFixed(2),class:'rail-map-label','data-tier':info.tier});t.textContent=name;frag.append(t);
-   if(++count>=Math.min(100,Math.max(12,Math.floor(width*height/3300))))break;
+   if(inside)coreCount++;if(++count>=limit)break;
   }layer.append(frag)
  }
  const railApi={index:railIndex,within:railWithin,nearest:railNearest,search:railSearch,related:railRelated,init:initRail,draw:drawRail,setLayer:railSet,open:openRail,castlePanel:railCastlePanel,stationTier:railTier,mapEnabled:railMapEnabled,matchingStation:matchingRailStation,labelScales:RAIL_LABEL_SCALE};
