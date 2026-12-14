@@ -160,7 +160,7 @@
     },
     "premium.js": {
       "bytes": 17686,
-      "sha256": "32ee2a361c9484a7a35cc3af74158395dae1ed40845cb9a5f684c6d2b571702c"
+      "sha256": "3bd88c5cf3f1db1ab86c29facc8e3fb42ce1143311b38c66784d850876332ff3"
     },
     "online-map.js": {
       "bytes": 626,
@@ -323,8 +323,8 @@
       "sha256": "6fe35c317ff5cebe90209b518d290db7db99a8d0ac41f25d695f42141ea9bb8f"
     },
     "universal-ui.css": {
-      "bytes": 49179,
-      "sha256": "d987ce29cc7d7c7c3fd3eb316c250a72b7409daf75ef6645e308f3f8a7c70478"
+      "bytes": 49739,
+      "sha256": "3ee74dbf64126df9c3fd4c3f81eb7e1fbe25fbfab67a0366edbb345ea0ec0777"
     },
     "offline-download.js": {
       "bytes": 10901,

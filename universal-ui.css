@@ -537,3 +537,7 @@ html,body{width:100%;min-width:0;margin:0}
 #app:not(.full-map)>#primary-nav{position:relative;z-index:60;isolation:isolate;flex-shrink:0}
 #app[data-primary-page]:not([data-primary-page=map])>#primary-nav{position:fixed;z-index:60}
 @media(max-width:300px){#app:not(.full-map)>#primary-nav button{flex-direction:column;gap:1px;font-size:10px;min-width:0}#app:not(.full-map)>#primary-nav{min-height:44px}}
+
+/* Full primary pages must not inherit modal scale/translate transitions. */
+:root dialog[data-primary-screen][open]{inset:0 0 var(--primary-screen-nav-height)!important;width:100%!important;max-width:none!important;margin:0!important;scale:1!important;translate:0 0!important;transform:none!important;opacity:1!important;animation:none!important;transition:none!important}
+:root.premium-custom-background #app :is(.searchbar,.controls button:not([aria-pressed=true]),#primary-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}

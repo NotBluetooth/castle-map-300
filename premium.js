@@ -19,7 +19,7 @@ function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));}
 function luminance(hex){return rgb(hex).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);}
 function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 function mix(a,b,t){const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('');}
-function readable(color,...backgrounds){const score=c=>Math.min(...backgrounds.map(bg=>contrast(c,bg)));if(score(color)>=4.5)return color;const target=score('#ffffff')>score('#000000')?'#ffffff':'#000000';for(let i=1;i<=20;i++){const c=mix(color,target,i/20);if(score(c)>=4.5)return c;}return target;}
+function readable(color,...backgrounds){const score=c=>Math.min(...backgrounds.map(bg=>contrast(c,bg)));if(score(color)>=4.8)return color;const target=score('#ffffff')>score('#000000')?'#ffffff':'#000000';for(let i=1;i<=20;i++){const c=mix(color,target,i/20);if(score(c)>=4.8)return c;}return target;}
 function palette(theme,background){const t=themes[theme]||themes.default,paper=background||t.paper,surface=background?paper:t.surface,dark=luminance(paper)<.179,ink=readable(t.ink,paper,surface),muted=readable(t.muted,paper,surface),accent=readable(t.accent,paper,surface),onAccent=readable(dark?'#18241e':'#ffffff',accent);return {...t,paper,surface,ink,muted,accent,onAccent,dark,line:background?mix(paper,ink,.24):t.line,warning:readable(dark?'#f4c67f':'#984718',paper,surface),focus:readable(accent,paper,surface)};}
 function apply(){
  const root=document.documentElement,custom=state.background==='custom',t=palette(state.theme,custom?state.customBackground:null);
