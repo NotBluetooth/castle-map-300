@@ -5,6 +5,7 @@ const SengokuEngine=(function engineFactory(graph,sea){
   const VERSION=4, YEARS=[1560], SPECIAL=new Set(["hokkaido","ryukyu"]);
   const pair=(a,b)=>[a,b].sort().join("|");
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const difficultySettings={practice:{name:"入門",initial:1.6,income:1.4,combat:1.12},standard:{name:"標準",initial:1,income:1,combat:1},expert:{name:"難関",initial:.85,income:.9,combat:.95}};
   const armyTypes={
     ashigaru:{name:"足軽主体",equipment:2,attack:1,defense:1},
     mounted:{name:"騎馬主体",equipment:3,attack:1.16,defense:.9},
@@ -61,9 +62,9 @@ const SengokuEngine=(function engineFactory(graph,sea){
   function ownersAt(map,year){if(!YEARS.includes(year))throw Error("未対応年代");return Object.fromEntries(Object.keys(map.regions).map(id=>[id,map.model.timelines[id].filter(r=>r[0]<=year).at(-1)?.[1]||"x"]))}
   function audit(map,year){const own=ownersAt(map,year);return Object.entries(own).map(([id,owner])=>({id,name:map.regions[id].name,owner,label:map.model.names[owner],...map.evidence[id]}))}
   function choices(map,y){const counts={};for(const x of audit(map,y))if(x.status!=="未確定")counts[x.owner]=(counts[x.owner]||0)+1;return Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([id,count])=>({id,count,name:map.model.names[id]}))}
-  function create(map,year,player,seed=7321){
+  function create(map,year,player,seed=7321,difficulty="standard"){if(!difficultySettings[difficulty])throw Error("難易度不正");
     if(!choices(map,year).some(x=>x.id===player))throw Error("選択できない勢力");
-    const state={version:VERSION,year,player,day:0,seed:seed>>>0,nextArmy:1,regions:{},factions:{},armies:{},relations:{},events:[],finished:false,outcome:null,decisionState:{},warRecords:{},battles:[]};
+    const state={version:VERSION,year,player,day:0,seed:seed>>>0,nextArmy:1,regions:{},factions:{},armies:{},relations:{},events:[],finished:false,outcome:null,decisionState:{},warRecords:{},battles:[],difficulty};
     for(const a of audit(map,year)){
       const owner=a.owner;
       if(!state.factions[owner])state.factions[owner]={id:owner,name:a.label,proxy:false,capital:map.model.factions[owner].capital,allegiance:map.model.factions[owner].allegiance,historyNote:map.model.factions[owner].note,ruler:map.model.factions[owner].person?.ruler||null,commander:map.model.factions[owner].person?.commander||null,gold:90,food:100,authority:20,equipment:20,manpower:12,production:"balanced",focus:[],project:null};
@@ -71,7 +72,7 @@ const SengokuEngine=(function engineFactory(graph,sea){
     }
     for(const f of Object.values(state.factions)){
       const lands=territories(state,f.id);f.gold+=lands.length*20;f.food+=lands.length*25;f.equipment+=lands.length*4;f.manpower+=lands.length*3;
-      addArmy(state,f.id,f.capital,Math.min(8,2+lands.length),100,"ashigaru",f.commander);
+      if(f.id===player)for(const key of ["gold","food","equipment","manpower"])f[key]=Math.floor(f[key]*difficultySettings[difficulty].initial);addArmy(state,f.id,f.capital,Math.min(8,2+lands.length),100,"ashigaru",f.commander);
     }
     for(const f of Object.values(state.factions))if(f.allegiance)setRelation(state,f.id,f.allegiance,"alliance");
     for(const [a,b] of [["takeda","hojo"],["takeda","imagawa"],["imagawa","hojo"]])setRelation(state,a,b,"alliance");
@@ -180,8 +181,8 @@ const SengokuEngine=(function engineFactory(graph,sea){
     if(relation(s,a.owner,r.owner)!=="war")return;
     if(phase==="march"){a.order={target:t,phase:"siege",days:3+r.fort*2};if(a.owner===s.player)log(s,map.regions[t].name+" の攻城を開始");return}
     const f=s.factions[a.owner],defender=s.factions[r.owner],def=Object.values(s.armies).filter(x=>x.owner===r.owner&&x.region===t);
-    const before=a.size,attack=a.size*armyTypes[a.type].attack*(1+a.experience/250)*(a.commander?1.1:1)*(.4+a.morale/100)*(f.focus.includes("training")?1.15:1)*(f.focus.some(x=>["takeda_force","uesugi_force","shimazu_force"].includes(x))?1.1:1)*(supply(map,s,a.owner).has(old)?1:.65)*(0.85+rng(s)*.3);
-    const defense=(1+def.reduce((n,x)=>n+x.size*armyTypes[x.type].defense*(1+x.experience/250)*(x.commander?1.1:1)*(.4+x.morale/100),0))*(1+r.fort*.18)*(defender.focus.includes("training")?1.15:1)*(defender.focus.includes("hojo_castles")?1.15:1);
+    const before=a.size,attack=(a.owner===s.player?difficultySettings[s.difficulty||"standard"].combat:1)*a.size*armyTypes[a.type].attack*(1+a.experience/250)*(a.commander?1.1:1)*(.4+a.morale/100)*(f.focus.includes("training")?1.15:1)*(f.focus.some(x=>["takeda_force","uesugi_force","shimazu_force"].includes(x))?1.1:1)*(supply(map,s,a.owner).has(old)?1:.65)*(0.85+rng(s)*.3);
+    const defense=(r.owner===s.player?difficultySettings[s.difficulty||"standard"].combat:1)*(1+def.reduce((n,x)=>n+x.size*armyTypes[x.type].defense*(1+x.experience/250)*(x.commander?1.1:1)*(.4+x.morale/100),0))*(1+r.fort*.18)*(defender.focus.includes("training")?1.15:1)*(defender.focus.includes("hojo_castles")?1.15:1);
     const win=attack>defense;
     a.size=Math.max(0,a.size-Math.max(1,Math.floor(defense/(win?4:2.8))));a.morale=clamp(a.morale-(win?12:30),0,100);a.experience=Math.min(100,a.experience+(win?12:6));battleRecord(s,a.owner,r.owner,t,win&&a.size>0,before-a.size);
     for(const d of def){d.size=Math.max(0,d.size-Math.max(1,Math.floor(attack/(win?3.5:6)/Math.max(1,def.length))));d.morale=clamp(d.morale-(win?35:12),0,100);d.experience=Math.min(100,d.experience+(win?4:10));if(!d.size)delete s.armies[d.id]}
@@ -197,28 +198,31 @@ const SengokuEngine=(function engineFactory(graph,sea){
     const lands=territories(s,f.id);if(!lands.length)return;
     const owned=Object.values(s.armies).filter(a=>a.owner===f.id);
     const tryOrder=c=>{try{order(map,s,f.id,c);return true}catch{return false}};
-    if(owned.length<Math.min(5,1+Math.ceil(lands.length/2))&&f.gold>=45&&f.food>=30)tryOrder({type:"recruit",region:f.capital,size:3});
-    if(!f.project&&f.gold>=60){const p=Object.keys(policies).filter(id=>eligible(f,id)).sort((a,b)=>Number(!!policies[b].house)-Number(!!policies[a].house))[0];if(p)tryOrder({type:"focus",id:p})}
-    if(f.gold>=100){const kind=f.equipment<12?"workshop":f.food<30?"economy":"fort";const r=lands.find(id=>!s.regions[id].build&&s.regions[id][kind]<3);if(r)tryOrder({type:"build",region:r,kind})}if(f.equipment<10)f.production="weapons";else if(f.food<30)f.production="food";else f.production="balanced";
+    const demand=owned.reduce((n,a)=>n+Math.ceil(a.size*.7)*2,0),short=f.food<Math.max(35,demand*2),warNearby=lands.some(r=>map.regions[r].neighbors.some(n=>relation(s,f.id,s.regions[n].owner)==="war"));
+    if(short)f.production="food";else if(f.equipment<12)f.production="weapons";else f.production="balanced";
+    const reserve=Math.max(25,demand*2);
+    if(!owned.length||!short&&owned.length<Math.min(6,1+Math.ceil(lands.length/2))&&f.gold>=50&&f.food>=reserve+15)tryOrder({type:"recruit",region:f.capital,size:3});
+    if(!f.project&&f.gold>=70){const priorities=short?["survey","markets","roads","logistics","infrastructure"]:warNearby?["training","horsemanship","arsenal","firearms","roads"]:["survey","markets","diplomacy","roads"];const p=[...priorities,...Object.keys(policies).filter(id=>policies[id].house===f.id),...Object.keys(policies)].find(id=>eligible(f,id));if(p)tryOrder({type:"focus",id:p})}
+    if(f.gold>=75){const kind=short||f.gold<100?"economy":f.equipment<15?"workshop":warNearby?"fort":"economy";const candidates=lands.filter(id=>!s.regions[id].build&&s.regions[id][kind]<4).sort((a,b)=>s.regions[a][kind]-s.regions[b][kind]);if(candidates.length)tryOrder({type:"build",region:candidates[0],kind})}
     if(f.proxy||s.day<20)return;
-    if(f.food>=35&&f.equipment>=4&&f.manpower>=2){const weak=owned.find(a=>!a.order&&a.size<=4&&a.morale>=50);if(weak)tryOrder({type:"reinforce",army:weak.id})}
+    if(!short&&f.food>=35&&f.equipment>=4&&f.manpower>=2){const weak=owned.filter(a=>!a.order&&a.size<=10&&a.morale>=50).sort((a,b)=>b.size-a.size)[0];if(weak)tryOrder({type:"reinforce",army:weak.id})}
     const neighbors=[...new Set(lands.flatMap(r=>map.regions[r].neighbors.map(n=>s.regions[n].owner)))].filter(o=>o!==f.id);
-    const power=o=>Object.values(s.armies).filter(a=>a.owner===o).reduce((n,a)=>n+a.size,0);
-    if(!neighbors.some(o=>relation(s,f.id,o)==="war")&&f.authority>=10&&f.food>=50&&rng(s)<.28){const target=neighbors.filter(o=>relation(s,f.id,o)==="peace"&&power(f.id)>power(o)*1.35).sort((a,b)=>power(a)-power(b))[0];if(target)tryOrder({type:"war",target})}
-    if(f.food<18){const enemy=neighbors.find(o=>relation(s,f.id,o)==="war");if(enemy)tryOrder({type:"peace",target:enemy,terms:"white"})}
+    const power=o=>Object.values(s.armies).filter(a=>a.owner===o).reduce((n,a)=>n+a.size*(.5+a.morale/200),0);const coalitionPower=o=>{let group=subjects(s,o),master=s.factions[o]?.allegiance;if(master&&active(s,master))for(const id of subjects(s,master))group.add(id);return [...group].reduce((n,id)=>n+power(id),0)};
+    if(!neighbors.some(o=>relation(s,f.id,o)==="war")&&f.authority>=10&&f.food>=50&&rng(s)<.28){const target=neighbors.filter(o=>relation(s,f.id,o)==="peace"&&coalitionPower(f.id)>coalitionPower(o)*1.45).sort((a,b)=>power(a)-power(b))[0];if(target)tryOrder({type:"war",target})}
+    if(short&&f.food<Math.max(18,demand)){const enemy=neighbors.find(o=>relation(s,f.id,o)==="war");if(enemy)tryOrder({type:"peace",target:enemy,terms:"white"})}
     for(const a of owned){if(a.order||a.size<2||a.morale<35)continue;const ns=map.regions[a.region].neighbors;const attack=ns.filter(n=>relation(s,f.id,s.regions[n].owner)==="war").sort((x,y)=>s.regions[x].fort-s.regions[y].fort)[0];if(attack&&f.food>15){tryOrder({type:"move",army:a.id,target:attack});continue}
       const war=neighbors.find(o=>relation(s,f.id,o)==="war");if(war){a.plan={kind:"front",target:war};frontStep(map,s,a)}
     }
   }
-  function tick(map,s){
+  function tick(map,s,options={}){
     if(s.finished)return;
     s.day++;
     for(const r of Object.values(s.regions)){if(r.build&&--r.build.days<=0){r[r.build.kind]++;r.build=null}if(s.day%5===0)r.stability=Math.min(100,r.stability+(s.factions[r.owner].focus.includes("local_governance")?6:3))}
-    for(const id of Object.keys(decisions)){if(decisionReady(map,s,id)){s.decisionState[id]={day:s.day,choice:null};const d=decisions[id];if(d.house===s.player)log(s,"選択イベント："+d.name)}const pending=s.decisionState[id];if(pending&&!pending.choice&&decisions[id].house!==s.player)applyDecision(s,id,decisions[id].options[0][0])}
+    for(const id of Object.keys(decisions)){if(decisionReady(map,s,id)){s.decisionState[id]={day:s.day,choice:null};const d=decisions[id];if(d.house===s.player)log(s,"選択イベント："+d.name)}const pending=s.decisionState[id];if(pending&&!pending.choice&&(decisions[id].house!==s.player||options.autoPlayer))applyDecision(s,id,decisions[id].options[0][0])}
     for(const f of Object.values(s.factions)){
       const lands=territories(s,f.id);if(!lands.length)continue;
       if(f.project&&--f.project.days<=0){f.focus.push(f.project.id);if(f.id===s.player)log(s,policies[f.project.id].name+" 完了");f.project=null}
-      if(s.day%10===0){const output=lands.reduce((n,r)=>n+s.regions[r].economy*(.65+.35*map.regions[r].weight)*(.4+.6*s.regions[r].stability/100),0);const boost=1+(f.focus.includes("survey")?.2:0)+(f.focus.includes("markets")?.25:0);const trade=f.focus.some(x=>["oda_trade","mori_trade"].includes(x))?1.15:1;const foodBoost=(f.focus.includes("infrastructure")?1.2:1)*(f.focus.includes("mori_trade")?1.15:1)*(f.production==="food"?1.45:f.production==="weapons"?.8:1);const workshop=lands.reduce((n,r)=>n+s.regions[r].workshop,0);f.gold=Math.min(100000,f.gold+Math.floor(output*8*boost*trade));f.food=Math.min(100000,f.food+Math.floor(output*12*foodBoost));f.equipment=Math.min(100000,f.equipment+Math.max(1,Math.floor(workshop*(f.production==="weapons"?4:f.production==="food"?1:2)+(f.focus.includes("oda_trade")?1:0))));f.manpower=Math.min(100000,f.manpower+Math.max(1,Math.floor(output)+(f.focus.includes("reserve")?2:0)));f.authority=Math.min(100,f.authority+2);if(f.allegiance&&active(s,f.allegiance)){const t=s.factions[f.allegiance],tax=Math.min(f.gold,Math.floor(output*1.5));f.gold-=tax;t.gold=Math.min(100000,t.gold+tax)}}
+      if(s.day%10===0){const output=(f.id===s.player?difficultySettings[s.difficulty||"standard"].income:1)*lands.reduce((n,r)=>n+s.regions[r].economy*(.65+.35*map.regions[r].weight)*(.4+.6*s.regions[r].stability/100),0);const boost=1+(f.focus.includes("survey")?.2:0)+(f.focus.includes("markets")?.25:0);const trade=f.focus.some(x=>["oda_trade","mori_trade"].includes(x))?1.15:1;const foodBoost=(f.focus.includes("infrastructure")?1.2:1)*(f.focus.includes("mori_trade")?1.15:1)*(f.production==="food"?1.45:f.production==="weapons"?.8:1);const workshop=lands.reduce((n,r)=>n+s.regions[r].workshop,0);f.gold=Math.min(100000,f.gold+Math.floor(output*8*boost*trade));f.food=Math.min(100000,f.food+Math.floor(output*12*foodBoost));f.equipment=Math.min(100000,f.equipment+Math.max(1,Math.floor(workshop*(f.production==="weapons"?4:f.production==="food"?1:2)+(f.focus.includes("oda_trade")?1:0))));f.manpower=Math.min(100000,f.manpower+Math.max(1,Math.floor(output)+(f.focus.includes("reserve")?2:0)));f.authority=Math.min(100,f.authority+2);if(f.allegiance&&active(s,f.allegiance)){const t=s.factions[f.allegiance],tax=Math.min(f.gold,Math.floor(output*1.5));f.gold-=tax;t.gold=Math.min(100000,t.gold+tax)}}
     }
     for(const [k,v] of Object.entries(s.relations))if(v.status==="truce"&&v.until<=s.day)delete s.relations[k];
     const supplyCache=new Map();
@@ -228,12 +232,12 @@ const SengokuEngine=(function engineFactory(graph,sea){
       if(s.day%5===0){if(!supplyCache.has(a.owner))supplyCache.set(a.owner,supply(map,s,a.owner));const connected=supplyCache.get(a.owner).has(a.region);const cost=Math.ceil(a.size*(connected?.7:1.2)*(f.focus.includes("logistics")?.85:1)*(a.order?.phase==="siege"?1.25:1));if(f.food>=cost&&connected){f.food-=cost;a.morale=Math.min(100,a.morale+4)}else{f.food=Math.max(0,f.food-cost);a.morale=Math.max(0,a.morale-10);if(a.morale===0)a.size--;if(a.size<=0){delete s.armies[a.id];continue}}}
       if(a.order?.phase==="siege"){const target=s.regions[a.order.target].owner;if(target===a.owner){a.region=a.order.target;a.order=null;if(a.plan?.kind==="route"&&a.plan.target===a.region)a.plan=null}else if(relation(s,a.owner,target)!=="war"||a.morale<20){a.order=null;a.plan=null}}if(a.order&&--a.order.days<=0)resolve(map,s,a);if(s.armies[a.id]&&a.plan&&!a.order&&s.day%3===0)frontStep(map,s,a)
     }
-    if(s.day%7===0)for(const f of Object.values(s.factions))if(f.id!==s.player)ai(map,s,f);
+    if(s.day%7===0)for(const f of Object.values(s.factions))if(f.id!==s.player||options.autoPlayer)ai(map,s,f);
     const remaining=territories(s,s.player).length;
-    const domain=subjects(s,s.player);const unified=Object.values(s.regions).every(r=>domain.has(r.owner));if(remaining===0||unified){s.finished=true;s.outcome=remaining?"victory":"defeat";log(s,remaining?"直轄・臣従勢力によって天下を統一しました":"支配地域を喪失しました")}
+    const domain=subjects(s,s.player);const unified=Object.values(s.regions).every(r=>domain.has(r.owner));if(!options.observe&&(remaining===0||unified)){s.finished=true;s.outcome=remaining?"victory":"defeat";log(s,remaining?"直轄・臣従勢力によって天下を統一しました":"支配地域を喪失しました")}
   }
   function validate(map,s){
-    if(!s||!s.factions||!s.regions||!s.armies||!s.relations||!s.warRecords||!s.decisionState||!Array.isArray(s.battles)||s.battles.length>80||s.version!==VERSION||!YEARS.includes(s.year)||!Number.isInteger(s.day)||s.day<0||!Number.isInteger(s.seed)||s.seed<0||s.seed>4294967295||!Number.isInteger(s.nextArmy)||s.nextArmy<1||Object.keys(s.factions).length!==Object.keys(map.model.factions).length||typeof s.finished!=="boolean"||!([null,"victory","defeat"].includes(s.outcome))||s.finished!==(s.outcome!==null)||!s.factions?.[s.player]||s.factions[s.player].proxy||Object.keys(s.regions||{}).length!==Object.keys(map.regions).length||!Array.isArray(s.events)||s.events.length>100)return false;
+    if(!s||!s.factions||!s.regions||!s.armies||!s.relations||!difficultySettings[s.difficulty||"standard"]||!s.warRecords||!s.decisionState||!Array.isArray(s.battles)||s.battles.length>80||s.version!==VERSION||!YEARS.includes(s.year)||!Number.isInteger(s.day)||s.day<0||!Number.isInteger(s.seed)||s.seed<0||s.seed>4294967295||!Number.isInteger(s.nextArmy)||s.nextArmy<1||Object.keys(s.factions).length!==Object.keys(map.model.factions).length||typeof s.finished!=="boolean"||!([null,"victory","defeat"].includes(s.outcome))||s.finished!==(s.outcome!==null)||!s.factions?.[s.player]||s.factions[s.player].proxy||Object.keys(s.regions||{}).length!==Object.keys(map.regions).length||!Array.isArray(s.events)||s.events.length>100)return false;
     const number=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
     for(const [id,r] of Object.entries(s.regions)){if(!map.regions[id]||!s.factions[r.owner]||!s.factions[r.legalOwner]||!number(r.fort,1,5)||!number(r.economy,1,5)||!number(r.workshop,1,5)||!number(r.stability,0,100)||r.build&&(!["fort","economy","workshop"].includes(r.build.kind)||!number(r.build.days,1,25)))return false}
     for(const [id,f] of Object.entries(s.factions)){if(!map.model.factions[id]||f.id!==id||typeof f.name!=="string"||!(f.ruler===null||typeof f.ruler==="string")||!(f.commander===null||typeof f.commander==="string")||!map.regions[f.capital]||(territories(s,id).length>0&&s.regions[f.capital].owner!==id)||!number(f.gold,0,100000)||!number(f.food,0,100000)||!number(f.authority,0,100)||!number(f.equipment,0,100000)||!number(f.manpower,0,100000)||!["balanced","weapons","food"].includes(f.production)||f.allegiance&&(!s.factions[f.allegiance]||f.allegiance===id)||!Array.isArray(f.focus)||f.focus.some(p=>!policies[p])||f.project&&(!policies[f.project.id]||!number(f.project.days,1,100)))return false}
@@ -249,7 +253,7 @@ const SengokuEngine=(function engineFactory(graph,sea){
     if(!state||typeof state!=="object")throw Error("保存データが不正です");
     if(state.version===VERSION){if(!validate(map,state))throw Error("保存データの整合性検査に失敗");return state}
     if(state.version!==3||!state.factions||!state.regions||!state.armies||!state.relations||Object.keys(state.regions).length!==Object.keys(map.regions).length)throw Error("このセーブの版には未対応です");
-    const s=JSON.parse(JSON.stringify(state));s.version=VERSION;s.decisionState={};s.warRecords={};s.battles=[];
+    const s=JSON.parse(JSON.stringify(state));s.version=VERSION;s.difficulty="standard";s.decisionState={};s.warRecords={};s.battles=[];
     for(const [id,f] of Object.entries(s.factions)){f.ruler=map.model.factions[id]?.person?.ruler||null;f.commander=map.model.factions[id]?.person?.commander||null}
     for(const r of Object.values(s.regions))r.stability=r.owner===r.legalOwner?100:50;
     for(const a of Object.values(s.armies)){a.type="ashigaru";a.experience=0;a.commander=null;if(a.order)a.order.phase="march"}
@@ -257,6 +261,6 @@ const SengokuEngine=(function engineFactory(graph,sea){
     for(const [id,v] of Object.entries(s.relations))if(v.status==="war")s.warRecords[id]={start:s.day,score:0};
     if(!validate(map,s))throw Error("旧版の保存データが不正です");return s;
   }
-  return {migrate,armyTypes,decisions,warScore,VERSION,YEARS,policies,eligible,route,subjects,buildMap,audit,choices,create,order,tick,territories,relation,supply,validate}
+  return {difficultySettings,migrate,armyTypes,decisions,warScore,VERSION,YEARS,policies,eligible,route,subjects,buildMap,audit,choices,create,order,tick,territories,relation,supply,validate}
 })("mutsu:dewa,shimotsuke,hitachi\ndewa:echigo,kozuke\nechigo:etchu,shinano,kozuke\netchu:noto,kaga,hida,shinano\nnoto:kaga\nkaga:echizen,hida\nechizen:wakasa,omi,mino,hida\nwakasa:omi,tamba,tango\nshinano:hida,mino,mikawa,totomi,kai,musashi,kozuke\nkozuke:shimotsuke,musashi\nshimotsuke:hitachi,shimosa,musashi\nhitachi:shimosa\nmusashi:shimosa,sagami,kai\nshimosa:kazusa\nkazusa:awa-boso\nsagami:izu,suruga,kai\nkai:suruga\nizu:suruga\nsuruga:totomi\ntotomi:mikawa\nmikawa:owari,mino\nowari:mino\nmino:hida,omi,ise\nomi:yamashiro,iga,ise,tamba\nise:iga,shima,kii,yamato\niga:yamato,yamashiro\nshima:kii\nyamato:yamashiro,kawachi,kii\nyamashiro:settsu,kawachi,tamba\nkawachi:settsu,izumi,kii\nizumi:kii\nsettsu:tamba,harima\ntamba:tango,tajima,harima\ntango:tajima\ntajima:inaba,harima\nharima:inaba,mimasaka,bizen\ninaba:hoki,mimasaka\nhoki:izumo,mimasaka,bitchu\nizumo:iwami,bingo\niwami:bingo,aki,suo\nmimasaka:bizen,bitchu\nbizen:bitchu\nbitchu:bingo\nbingo:aki\naki:suo\nsuo:nagato\nawa-shikoku:sanuki,iyo,tosa\nsanuki:iyo\niyo:tosa\nchikuzen:buzen,chikugo,hizen\nchikugo:hizen,higo,bungo\nbuzen:bungo\nbungo:higo,hyuga\nhigo:hyuga,satsuma,osumi\nhyuga:osumi,satsuma\nsatsuma:osumi","echigo:sado\nizumo:oki\nnagato:buzen\nsuo:bungo\nchikuzen:iki\niki:tsushima\nhizen:iki\nhizen:higo\nsanuki:bizen\niyo:aki\nawa-shikoku:kii,awaji\nawaji:settsu,harima\nowari:ise\nawa-boso:sagami");
 if(typeof module!=="undefined"&&module.exports)module.exports=SengokuEngine;else globalThis.SengokuEngine=SengokuEngine;
