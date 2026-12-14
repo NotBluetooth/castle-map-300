@@ -15,6 +15,19 @@ function status(s){$('ai-trip-status').textContent=s;}
 function url(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function link(title,href){const u=url(href);if(!u)return node('span',title);const a=node('a',title);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a;}
 const available=()=>document.querySelector('meta[name="castle-ai-mode"]')?.content==='anonymous'&&typeof window.CASTLE_AI_ANON?.chat==='function';
+const CONSENT_KEY='castle.ai.consent.anonymous.v1';
+let consentForPage=false;
+function hasAIConsent(){
+ if(consentForPage)return true;
+ try{if(localStorage.getItem(CONSENT_KEY)==='yes'){consentForPage=true;return true;}}catch{}
+ let previous=false;
+ try{previous=sessionStorage.getItem(CONSENT_KEY)==='yes';}catch{}
+ if(!previous&&!confirm('相談内容・前提条件・関連地点の訪問状況をOVHcloudのGPT-OSS 120Bへ、調査用検索語をExaへ送信します。個人情報を含めずに続けますか？（この端末では初回のみ）'))return false;
+ consentForPage=true;
+ try{localStorage.setItem(CONSENT_KEY,'yes');}catch{}
+ try{sessionStorage.setItem(CONSENT_KEY,'yes');}catch{}
+ return true;
+}
 const labels={walk:'徒歩',transit:'公共交通',bus:'バス',rail:'電車',car:'車',ferry:'船',other:'移動'};
 function switchTab(t){tab=t;status('');for(const b of root.querySelectorAll('[data-ai-tab]'))b.setAttribute('aria-selected',String(b.dataset.aiTab===t));for(const p of root.querySelectorAll('[data-ai-panel]'))p.hidden=p.dataset.aiPanel!==t;if(t==='plan')renderPlan();if(t==='map')renderMap();if(t==='history')renderHistory();if(t==='conditions')$('ai-trip-conditions').value=state.conditions||'';}
 function renderChat(scroll=true){
@@ -58,7 +71,7 @@ function renderMap(){const p=$('ai-trip-map'),sel=$('ai-trip-map-day');p.replace
 function cancel(){if(controller){controller.abort();controller=null;requestId++;}renderChat(false);status('');}
 async function send(explicit){
  if(controller)return;const field=$('ai-trip-input'),text=(explicit||field.value).trim();if(!text)return;if(text.length>1800){status('1回の入力は1,800文字までです。');return;}
- if(!available()){status('AIサービスは未設定です。保存済みの日程・前提条件は閲覧できます。');return;}let consent=false;try{consent=sessionStorage.getItem('castle.ai.consent.anonymous.v1')==='yes';}catch{}if(!consent){if(!confirm('相談内容・前提条件・関連地点の訪問状況をOVHcloudのGPT-OSS 120Bへ、調査用検索語をExaへ送信します。個人情報を含めずに続けますか？'))return;try{sessionStorage.setItem('castle.ai.consent.anonymous.v1','yes');}catch{}}
+ if(!available()){status('AIサービスは未設定です。保存済みの日程・前提条件は閲覧できます。');return;}if(!hasAIConsent())return;
  if(!navigator.onLine){status('オフラインです。保存済みの会話・日程は閲覧できます。');return;}
  const t=thread(),rid=++requestId,ac=new AbortController();controller=ac;
  const ctx=window.CASTLE_AI_CONTEXT?.(text+' '+(state.conditions||'')+' '+(t.messages.slice(-4).map(m=>m.text).join(' ')))||{};
