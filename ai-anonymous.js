@@ -9,6 +9,25 @@ const arr=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
 const coord=x=>x&&Number.isFinite(x.lat)&&Number.isFinite(x.lon)&&Math.abs(x.lat)<=85&&Math.abs(x.lon)<=180;
 function publicURL(x){try{const u=new URL(x);if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||/^\d|:|\.local$|\.internal$|\.localhost$|\.test$/.test(u.hostname))return '';u.hash='';return u.href;}catch{return '';}}
 const official=u=>{try{return /\.(go|lg)\.jp$|(^|\.)jreast\.co\.jp$|(^|\.)jr-central\.co\.jp$|(^|\.)westjr\.co\.jp$|(^|\.)jr-shikoku\.co\.jp$/.test(new URL(u).hostname)}catch{return false}};
+// Repair only JSON punctuation and raw control characters; never synthesize missing plan data.
+function repairJSON(raw){
+ let out='',quoted=false,escaped=false;
+ for(let i=0;i<raw.length;i++){
+  const ch=raw[i];
+  if(quoted){
+   if(escaped){out+=ch;escaped=false;continue;}
+   if(ch==='\\'){out+=ch;escaped=true;continue;}
+   if(ch==='"'){out+=ch;quoted=false;continue;}
+   const n=ch.charCodeAt(0);out+=n<32?'\\u'+n.toString(16).padStart(4,'0'):ch;
+  }else{
+   if(ch==='"')quoted=true;
+   if(ch===','&&/^\s*[}\]]/.test(raw.slice(i+1)))continue;
+   out+=ch;
+  }
+ }
+ return out;
+}
+function readJSON(raw){try{return JSON.parse(raw);}catch{return JSON.parse(repairJSON(raw));}}
 // The completion is untrusted data. Recover complete JSON without evaluating code.
 function parseResponse(value,finishReason=''){
  let raw=typeof value==='string'?value:Array.isArray(value)?value.filter(p=>p?.type==='text'&&typeof p.text==='string').map(p=>p.text).join('\n'):'';
@@ -18,7 +37,7 @@ function parseResponse(value,finishReason=''){
  function result(x){const plan=x.plan&&typeof x.plan==='object'&&!Array.isArray(x.plan)?x.plan:null;return {answer:x.answer,plan,warning:x.plan!=null&&!plan?warning:''};}
  if(!raw){throw Error(finishReason==='length'?'AIの回答が長さの上限に達しました。日数や条件を分けてもう一度お試しください。':'AIから回答本文が届きませんでした。もう一度お試しください。');}
  const cleaned=raw.replace(/^\s*\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60\s*$/,'').trim();
- try{const parsed=JSON.parse(cleaned);if(valid(parsed))return result(parsed);}catch{}
+ try{const parsed=readJSON(cleaned);if(valid(parsed))return result(parsed);}catch{}
  // Ignore braces inside strings and allow a prose introduction or Markdown code fence.
  let begin=-1,depth=0,quoted=false,escape=false,attempts=0;
  for(let i=0;i<cleaned.length;i++){
@@ -27,7 +46,7 @@ function parseResponse(value,finishReason=''){
   if(quoted){if(escape)escape=false;else if(ch==='\\')escape=true;else if(ch==='"')quoted=false;continue;}
   if(ch==='"'){quoted=true;continue;}
   if(ch==='{')depth++;else if(ch==='}'&&--depth===0){
-   try{const parsed=JSON.parse(cleaned.slice(begin,i+1));if(valid(parsed))return result(parsed);}catch{}
+   try{const parsed=readJSON(cleaned.slice(begin,i+1));if(valid(parsed))return result(parsed);}catch{}
    begin=-1;if(++attempts>=16)break;
   }
  }
@@ -35,11 +54,15 @@ function parseResponse(value,finishReason=''){
  // Never guess missing fields or save a truncated itinerary.
  const field=/"answer"\s*:\s*"/.exec(cleaned);
  if(field){
-  const at=field.index+field[0].length-1;let escaped=false;
+  const at=field.index+field[0].length-1;let escaped=false,closed=false;
   for(let i=at+1;i<cleaned.length;i++){
    const ch=cleaned[i];
    if(escaped){escaped=false;continue;}if(ch==='\\'){escaped=true;continue;}
-   if(ch==='"'){try{const answer=JSON.parse(cleaned.slice(at,i+1));if(typeof answer==='string'&&answer.trim())return {answer,plan:null,warning};}catch{}break;}
+   if(ch==='"'){closed=true;try{const answer=readJSON(cleaned.slice(at,i+1));if(typeof answer==='string'&&answer.trim())return {answer,plan:null,warning};}catch{}break;}
+  }
+  if(!closed&&finishReason==='length'){
+   // Only salvage visible answer text, not the remainder of the JSON document.
+   for(let trim=0;trim<7;trim++)try{const partial=readJSON(cleaned.slice(at,cleaned.length-trim)+'"');if(typeof partial==='string'&&partial.trim().length>=20)return {answer:partial.trim()+'…',plan:null,warning:'回答が途中で終了しました。表示できる本文のみ残しています。日程は変更していません。'};}catch{}
   }
  }
  // Plain-language replies remain useful even when the model ignores the requested schema.
@@ -219,7 +242,7 @@ async function chat(input,{signal,onStatus=()=>{}}={}){
  const result=await inference(ANSWER,{...body,queries,pages:pages.map((p,i)=>({...p,id:i+1})),successfulSearches,unconfirmedSearches:failures,requestedPages:targets.length},signal,9000);
  onStatus('回答・日程を確認中',{stage:'verify'});
  const answer=normalizedCitations(result?.answer,sources.length).trim();if(!answer)throw Error('回答を取得できませんでした。');
- const plan=cleanPlan(result.plan,body.catalog,sources);if(plan){plan.warnings=planWarnings(plan.days);if(failures.length||pages.length<targets.length)plan.warnings.push('一部の検索・サイト本文取得に失敗。未確認事項を再確認してください。');}
+ const plan=cleanPlan(result.plan,body.catalog,sources);if(result.plan&&!plan&&!result.warning)result.warning='日程を保存できなかったため、回答のみ表示しています。保存済みの日程は変更していません。';if(plan){plan.warnings=planWarnings(plan.days);if(failures.length||pages.length<targets.length)plan.warnings.push('一部の検索・サイト本文取得に失敗。未確認事項を再確認してください。');}
  return {answer,plan,warning:result.warning||'',sources,checkedAt:new Date().toISOString(),research:{searches:queries.length,successfulSearches,pages:pages.length,requestedPages:targets.length},complete:false,model:MODEL};
 }
 globalThis.CASTLE_AI_ANON=Object.freeze({chat,model:MODEL});
