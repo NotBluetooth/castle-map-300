@@ -1,0 +1,26 @@
+name: Anonymous AI real connection probe
+on:
+  push:
+    branches:
+      - feature/ai-trip-anonymous
+    paths:
+      - 'ai-worker/anonymous-probe.mjs'
+      - '.github/workflows/anonymous-ai-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            ai-worker
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node ai-worker/anonymous-probe.mjs
