@@ -586,7 +586,7 @@ function mountAtlasControls(panel,h,importBusy){
 }
 
 function mount(h){
- hooks={schedule:h.redraw};canvas=document.createElement('canvas');canvas.id='castle-shared-canvas';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;const atlas=$('atlas');atlas.parentNode.insertBefore(canvas,atlas);layer=canvas;
+ hooks={schedule:h.redraw};window.addEventListener('castle-shoreline-ready',()=>{lastPaintKey='';h.redraw();});canvas=document.createElement('canvas');canvas.id='castle-shared-canvas';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;const atlas=$('atlas');atlas.parentNode.insertBefore(canvas,atlas);layer=canvas;
  // Local SVG detail also uses the national outline; its coordinates are in viewport space.
  const ns='http://www.w3.org/2000/svg',clip=document.createElementNS(ns,'clipPath'),shape=document.createElementNS(ns,'path');clip.id='castle-japan-detail-clip';clip.setAttribute('clipPathUnits','userSpaceOnUse');shape.setAttribute('clip-rule','evenodd');clip.append(shape);atlas.querySelector('defs').append(clip);
  
