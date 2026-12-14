@@ -569,3 +569,31 @@ html,body{width:100%;min-width:0;margin:0}
  #list .explore-main-copy b{font-size:16px}
  #list .explore-side button{padding-inline:5px}
 }
+
+/* Readable interaction details: no new network dependencies. */
+.visit-undo-notice{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1100;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:9px 12px 9px 15px;background:var(--text);color:var(--surface);border-radius:13px;box-shadow:0 4px 16px #0003;pointer-events:auto;font-size:14px;line-height:1.5}
+body>.visit-undo-notice{bottom:calc(var(--primary-screen-nav-height,60px) + 12px)}
+.visit-undo-notice span{min-width:0;overflow-wrap:anywhere}
+.visit-undo-notice button{flex:none;min-height:44px;min-width:74px;background:var(--surface);color:var(--text);border:0;border-radius:9px;font-weight:700}
+#list .explore-empty{padding:20px 14px;text-align:center;grid-column:1/-1;background:var(--surface)}
+#list .explore-empty button{min-height:44px;margin:4px;border-radius:10px}
+#list .explore-row:focus-within{background:var(--u-tint)}
+#app #map-selection-card h2{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#app #map-selection-card #location{display:block;line-height:1.45;margin:3px 0 8px}
+#app #map-selection-card .actions>*{min-height:44px}
+#app.contrast-map :is(.searchbar,.controls button,#map-selection-card,#map-display-tools,#full-selection){background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--text);box-shadow:none}
+#app.contrast-map .pin .dot{stroke:#fff;stroke-width:2.4;paint-order:stroke fill}
+#app.contrast-map .pin.selected .dot{stroke-width:3.8;paint-order:normal}
+#app .legend-pin.legend-g2{border-radius:3px}
+#app .legend-pin.legend-g3{border-radius:2px;transform:rotate(45deg)}
+@media(prefers-contrast:more){
+ #app :is(.searchbar,.controls button,#map-selection-card,#map-display-tools,#full-selection){background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--text)}
+ #app .pin .dot{stroke-width:2.5}
+}
+@media(pointer:coarse){
+ #app #map-selection-card #clear,#app #map-selection-card .actions>*,#app #primary-nav button{min-height:44px}
+}
+@media(max-height:480px){
+ #app #map-selection-card #location{display:none}
+ .visit-undo-notice{font-size:12px;padding:5px 9px}
+}
