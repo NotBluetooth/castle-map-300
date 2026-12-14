@@ -209,7 +209,7 @@ async function checkResponsiveRatio(){
   checkNav();check($('maparea').getBoundingClientRect().height>=Math.min(100,innerHeight/3),'map has no usable space');
   for(const [button,screen] of [['primary-search','list'],['primary-ai','ai-trip-dialog'],['primary-record','journal'],['primary-more','mode-hub']]){
    $(button).click();await settle();const d=$(screen);check(d.open&&!d.matches(':modal'),screen+' not a primary page');
-   const r=bounds(d,screen),bar=checkNav();check(Math.abs(r.width-innerWidth)<=2,screen+' not filling available width');check(r.bottom<=bar.top+2,screen+' overlaps navigation');
+   const r=bounds(d,screen),bar=checkNav();check(Math.abs(r.width-innerWidth)<=2,screen+' not filling available width: '+JSON.stringify(r.toJSON()));check(r.bottom<=bar.top+2,screen+' overlaps navigation');
    check(d.scrollWidth<=d.clientWidth+3,screen+' horizontal overflow');
   }
   $('primary-map').click();await settle();checkNav();
