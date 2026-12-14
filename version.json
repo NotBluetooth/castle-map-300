@@ -1,5 +1,5 @@
 {
-  "version": "10.2.109",
+  "version": "10.2.110",
   "files": [
     "./",
     "./index.html",
@@ -75,15 +75,15 @@
   "assets": {
     "index.html": {
       "bytes": 90763,
-      "sha256": "0a4683e3ea4e9d8346902ea9f21b778a447d9b5e250070f679fa41ebac15a28c"
+      "sha256": "76e0dc9acece37cf4699855475b7c804627894ef5a08194a4a89931a19c67c97"
     },
     "style.css": {
       "bytes": 139229,
       "sha256": "dcfe559812a81191a615b3c857664f1879783263321dc22b9478e871bdb1da7a"
     },
     "app.js": {
-      "bytes": 222046,
-      "sha256": "7fb66289974b4ad470e586c61e6bb0c5a59088f983fe47edaf87753712fc69ac"
+      "bytes": 222270,
+      "sha256": "8174632c5c67f8ceedd8120653eaa524cf748ab1c07b7b4aa186cfce2193e8c8"
     },
     "data.js": {
       "bytes": 221390,
@@ -338,8 +338,8 @@
       "sha256": "3e3224631c1c1471cd2bc99ec80a19d925a864609f540d25f1416ae23c2bbc6e"
     },
     "ai-trip.css": {
-      "bytes": 5268,
-      "sha256": "ac2d0aae69b63b69ed6b6e53923920ab43c83c3c59a52efda46132fa7f18ef12"
+      "bytes": 5585,
+      "sha256": "84587a869eea943fe83166d4b409c754419c17bff6ec2a56076f77392883ab77"
     },
     "ai-anonymous.js": {
       "bytes": 13744,

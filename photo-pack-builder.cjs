@@ -9,7 +9,7 @@ function shard(rows){const b=encode(rows),sha256=digest(b);assert(b.length<=MAX_
 function verifyIndex(j,dir,onRecord=()=>{}){assert.equal(j.schema,1);const ids=new Set();for(const p of j.packs){assert.match(p.sha256,/^[a-f0-9]{64}$/);assert.equal(p.path,'packs/'+p.sha256+'.json');const b=fs.readFileSync(path.join(dir,p.path));assert.equal(b.length,p.bytes);assert.equal(digest(b),p.sha256);const records=JSON.parse(b.toString('utf8'));assert(Array.isArray(records)&&records.length<=150);const actual=[...new Set(records.map(r=>r.id))];assert.deepEqual(actual,p.ids);p.representativeIds=[...new Set(records.filter(r=>r.representative===true).map(r=>r.id))];for(const id of p.representativeIds)ids.add(id);for(const row of records)onRecord(row);}return ids;}
 if(process.argv.includes('--selftest')){const x=shard([{id:'a',representative:true,f:{data:'test'}}]);assert.equal(x.info.ids[0],'a');assert.equal(x.info.bytes,x.b.length);assert.equal(x.info.path,'packs/'+digest(x.b)+'.json');console.log('Pack builder format self-test passed');process.exit(0);}
 global.window=global;for(const f of ['data.js','premium-data.js','research.js','extras.js','accuracy-data.js','museum-data.js','castle-directory-data.js','historic-spots.js','guide-data.js','guide.js','people.js','museums.js'])require('./'+f);
-const he=require('he');global.location={href:'https://notbluetooth.github.io/castle-map-300/'};
+const he=require('he'),sharp=require('sharp');global.location={href:'https://notbluetooth.github.io/castle-map-300/'};
 global.document={readyState:'loading',addEventListener(){},dispatchEvent(){},createElement(tag){if(tag!=='textarea')throw Error('Unexpected DOM use');return {value:'',set innerHTML(s){this.value=he.decode(String(s));}};}};
 if(typeof global.CustomEvent!=='function')global.CustomEvent=class{constructor(type,options){this.type=type;this.detail=options?.detail;}};
 const {collectAlternativeProviders}=require('./photo-providers.cjs');
@@ -32,10 +32,21 @@ const covered=verifyIndex(index,output,remember);let total=index.packs.reduce((n
 publisherPauseUntil=Number(state.pauseUntil)||0;if(publisherPauseUntil>Date.now())blocked=true;
 const saveIndex=()=>{state.pauseUntil=publisherPauseUntil;index.updatedAt=new Date().toISOString();index.target=targets.length;index.covered=covered.size;index.sourceCounts=sourceCounts;atomic(filename,encode(index));atomic(stateFile,encode(state));};
 function flush(){if(!buffer.length){saveIndex();return;}const x=shard(buffer);if(total+x.b.length>MAX_TOTAL)throw Error('Publisher storage budget reached');atomic(path.join(output,x.info.path),x.b);index.packs.push(x.info);total+=x.b.length;for(const id of x.info.representativeIds)covered.add(id);buffer=[];size=2;saveIndex();}
-function appendRecord(x){if(buffer.length&&!!buffer[0].f?.source!==!!x.f?.source)flush();const n=encode(x).length+1;if(size+n>MAX_SHARD||buffer.length>=100)flush();if(total+size+n>MAX_TOTAL)throw Error('Publisher storage budget reached');buffer.push(x);size+=n;saved++;remember(x);return true;}
+function appendRecord(x){const remaining=Math.max(0,targets.length-covered.size-buffer.filter(r=>r.representative).length);if(!x.representative&&total+size+encode(x).length+remaining*65000>MAX_TOTAL)return false;if(buffer.length&&!!buffer[0].f?.source!==!!x.f?.source)flush();const n=encode(x).length+1;if(size+n>MAX_SHARD||buffer.length>=100)flush();if(total+size+n>MAX_TOTAL)throw Error('Publisher storage budget reached');buffer.push(x);size+=n;saved++;remember(x);return true;}
+// Representative photos are lightweight viewing copies; preserve source metadata and the original link.
+async function compactRepresentative(f){
+ const m=String(f.data||'').match(/^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);if(!m)throw Error('Invalid representative encoding');
+ const input=Buffer.from(m[1],'base64');if(input.length<=46000)return f;
+ let output;for(const [side,quality] of [[640,75],[560,65],[480,58],[400,48],[320,42]]){
+  output=await sharp(input,{limitInputPixels:16000000,failOn:'error'}).rotate().resize({width:side,height:side,fit:'inside',withoutEnlargement:true}).flatten({background:'#ffffff'}).jpeg({quality,mozjpeg:true}).toBuffer();
+  if(output.length<=46000)break;
+ }
+ if(!output||output.length>46000)throw Error('Representative exceeds compact photo budget');
+ return {...f,data:'data:image/jpeg;base64,'+output.toString('base64'),credit:[f.credit,'配信用に縮小・JPEG再圧縮（原典リンクを保持）'].filter(Boolean).join(' ／ ')};
+}
 async function add(c,f,kind,signal){
  const id=api.photoIdentity(c);if(covered.has(id)||buffer.some(r=>r.id===id&&r.representative))return true;
- const data=await api.thumbnailData(f,signal),x={id,at:Date.now(),kind,representative:true,f:{...f,data}};
+ const data=await api.thumbnailData(f,signal),x={id,at:Date.now(),kind,representative:true,f:await compactRepresentative({...f,data})};
  if(!api.validSavedPhoto(c,x))throw Error('Invalid or unlicensed photo');
  return appendRecord(x);
 }
@@ -45,7 +56,7 @@ async function addAlternative(c,f){
  // Only independently verified modern photographs may count as a representative.
  // Museum/NDL materials remain explicitly labeled historical images or maps.
  const representative=f.source==='flickr'&&!api.mapLike(f)&&!api.historicalKind(f)&&!covered.has(id)&&!buffer.some(r=>r.id===id&&r.representative);
- const row={id,at:Date.now(),representative,kind:representative?'外部提供元で名称・所在地・利用条件を照合した写真':'外部提供元の歴史資料・関連画像',f};
+ const row={id,at:Date.now(),representative,kind:representative?'外部提供元で名称・所在地・利用条件を照合した写真':'外部提供元の歴史資料・関連画像',f:representative?await compactRepresentative(f):f};
  if(!api.validSavedPhoto(c,row))throw Error('Invalid external source or licence');
  if(!representative&&externalBytes+encode(row).length>100000000)return false;
  return appendRecord(row);
