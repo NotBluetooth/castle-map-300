@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const {chat,searchHits,fetchedPages,cleanPlan,rpcDecode,model,makeQueries,selectTargets,planWarnings,normalizedCitations,parseResponse,freshPages}=require('../ai-anonymous.js');
+const {chat,searchHits,fetchedPages,cleanPlan,rpcDecode,model,makeQueries,selectTargets,planWarnings,normalizedCitations,parseResponse,freshPages,previewSources}=require('../ai-anonymous.js');
 const url='https://odawaracastle.com/info/';
 const target=[{title:'公式',url}];
 const body={message:'小田原城に行きたい',catalog:[{id:'castle:23',name:'小田原城',area:'神奈川県',lat:35.2509,lon:139.1539,official:url}]};
@@ -106,4 +106,16 @@ test('429 on the primary model uses only the approved backup and the same fresh 
  const p=require.resolve('../ai-anonymous.js');delete require.cache[p];const {chat:isolated}=require(p);
  const old=globalThis.fetch,calls=[];let queries=0;
  try{globalThis.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(b.model){calls.push(b.model);if(b.model==='gpt-oss-120b')return new Response('',{status:429,headers:{'Retry-After':'60'}});assert.equal(b.model,'gpt-oss-20b');assert.ok(JSON.parse(b.messages[1].content).pages.length);return Response.json({model:b.model,choices:[{message:{content:'{"answer":"公式案内 [1]","plan":null}'}}]});}if(b.method==='notifications/initialized')return new Response(null,{status:202});let result={};if(b.method==='initialize')result={protocolVersion:'2025-06-18'};else if(b.method==='tools/list')result={tools:[{name:'web_search_advanced_exa'}]};else if(b.params?.name==='web_search_advanced_exa'){queries++;assert.equal(b.params.arguments.maxAgeHours,0);result={content:[{type:'text',text:JSON.stringify(fresh)}]};}return Response.json({jsonrpc:'2.0',id:b.id,result});};const out=await isolated({...body,message:'小田原城の営業時間'});assert.equal(out.model,'gpt-oss-20b');assert.deepEqual(calls,['gpt-oss-120b','gpt-oss-20b']);assert.equal(queries,1);assert.ok(out.research.freshRequested);assert.ok(out.warning.includes('20B'));}finally{globalThis.fetch=old;delete require.cache[p];}
+});
+
+test('a 503 from the main model switches to the backup without searching again',async()=>{
+ const p=require.resolve('../ai-anonymous.js');delete require.cache[p];const {chat:isolated}=require(p);
+ const old=globalThis.fetch,calls=[];let queries=0;
+ try{
+  globalThis.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(b.model){calls.push(b.model);if(b.model==='gpt-oss-120b')return new Response('',{status:503});return Response.json({model:b.model,choices:[{message:{content:'{"answer":"公式案内 [1]","plan":null}'}}]});}if(b.method==='notifications/initialized')return new Response(null,{status:202});let result={};if(b.method==='initialize')result={protocolVersion:'2025-06-18'};else if(b.method==='tools/list')result={tools:[{name:'web_search_advanced_exa'}]};else if(b.params?.name==='web_search_advanced_exa'){queries++;result={content:[{type:'text',text:JSON.stringify(fresh)}]};}return Response.json({jsonrpc:'2.0',id:b.id,result});};
+  const out=await isolated({...body,message:'小田原城の営業時間'});assert.equal(out.model,'gpt-oss-20b');assert.deepEqual(calls,['gpt-oss-120b','gpt-oss-20b']);assert.equal(queries,1);
+ }finally{globalThis.fetch=old;delete require.cache[p];}
+});
+test('source excerpts are short and extracted from retrieved text, not fabricated',()=>{
+ const text='公式の開館時間についての案内です。'.repeat(15);const out=previewSources([{title:'公式',url:'https://example.org/',content:text}],'開館時間');assert.equal(out.length,1);assert.ok(out[0].excerpt.length<=180);assert.ok(text.includes(out[0].excerpt));assert.equal(out[0].content,undefined);
 });
