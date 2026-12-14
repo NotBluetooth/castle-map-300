@@ -661,7 +661,7 @@ function travelPrepCounts(target,done,saved,existing,missing,failed){return {tar
 function validPrepReceipt(x){return !!x&&Number.isFinite(x.at)&&x.at>0&&x.at<=Date.now()+60000&&typeof x.message==='string'&&x.message.length<=300&&['research','sources','photos'].every(k=>typeof x[k]==='string'&&x[k].length<=700)&&['history','update','bgm'].every(k=>x[k]===undefined||typeof x[k]==='string'&&x[k].length<=700);}
 let travelInfoSteps=()=>[],travelPrepStatus=async()=>null,refreshTravelPrep=()=>{},startUnifiedUpdate=()=>{pendingUnified=true;},pendingUnified=false;
 // Bulk requests never sleep on a throttled provider. Abort only the affected photo batch.
-function bulkPhotoPauseReason(now=Date.now()){return '写真提供元の通信制限中。'+Math.max(1,Math.ceil((mediaPauseUntil-now)/60000))+'分後以降に再試行できます（保存済みは維持）';}
+function bulkPhotoPauseReason(now=Date.now()){return '写真提供元の通信制限：未取得分を保留。保存済みは維持（再試行可能まで約'+Math.max(1,Math.ceil((mediaPauseUntil-now)/60000))+'分）';}
 function deferBulkProvider(now=Date.now()){
  mediaPauseUntil=Math.max(mediaPauseUntil,now+300000);
  try{localStorage.setItem(MEDIA_COOLDOWN_KEY,String(mediaPauseUntil));}catch{}
