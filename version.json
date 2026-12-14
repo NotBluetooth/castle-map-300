@@ -1,5 +1,5 @@
 {
-  "version": "10.2.110",
+  "version": "10.2.111",
   "files": [
     "./",
     "./index.html",
@@ -75,7 +75,7 @@
   "assets": {
     "index.html": {
       "bytes": 90763,
-      "sha256": "76e0dc9acece37cf4699855475b7c804627894ef5a08194a4a89931a19c67c97"
+      "sha256": "378879d51e8a6192950fcbe5be49a671ea297354ff85d8ee781c0e249cfd26fc"
     },
     "style.css": {
       "bytes": 139229,
@@ -83,7 +83,7 @@
     },
     "app.js": {
       "bytes": 222270,
-      "sha256": "8174632c5c67f8ceedd8120653eaa524cf748ab1c07b7b4aa186cfce2193e8c8"
+      "sha256": "ec5f81c3f9a0e1587cd0c238898f6887cbc58770103a63d9c17365b0b1d3e7fe"
     },
     "data.js": {
       "bytes": 221390,
@@ -334,8 +334,8 @@
       "sha256": "ddd6088eed35ba69023bc176a3e866439eb1876a0aea398f48355596c7c8c5ea"
     },
     "ai-trip.js": {
-      "bytes": 15590,
-      "sha256": "3e3224631c1c1471cd2bc99ec80a19d925a864609f540d25f1416ae23c2bbc6e"
+      "bytes": 15943,
+      "sha256": "8a8326e7bb6302b8c0d5816612417f9b83552e40a6baf126f510d1b014ed2a63"
     },
     "ai-trip.css": {
       "bytes": 5585,
