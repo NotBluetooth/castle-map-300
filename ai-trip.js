@@ -16,7 +16,7 @@ function paintProgress(){
  if(!progress)return;
  const elapsed=Math.floor((Date.now()-progress.start)/1000),stageElapsed=Math.floor((Date.now()-progress.last)/1000);
  $('ai-trip-progress-time').textContent=Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0');
- $('ai-trip-progress-hint').textContent=stageElapsed>=30?'応答待ち・中止できます':(progress.meta.total?' '+Math.min(progress.meta.total,(progress.meta.done||0)+1)+' / '+progress.meta.total:progress.meta.pages?'参照 '+progress.meta.pages+' 件':'');
+ $('ai-trip-progress-hint').textContent=stageElapsed>=30?'応答待ち・中止できます':(progress.meta.total?' '+Math.min(progress.meta.total,progress.meta.done||0)+' / '+progress.meta.total:progress.meta.pages?'参照 '+progress.meta.pages+' 件':'');
  $('ai-trip-progress').classList.toggle('ai-waiting',stageElapsed>=30);
 }
 function updateProgress(label,meta={}){
@@ -130,7 +130,7 @@ function cancel(restore=false,message='中止しました。もう一度送信�
  if(restore&&ac){failedDraft=draft;failedMessage=message;if(draft&&!$('ai-trip-input').value)$('ai-trip-input').value=draft;resizeComposer();renderResearch();}
  else clearResearch();
  try{renderChat(false);}catch{}
- status('');
+ status(restore&&ac&&tab!=='chat'?message:'');
 }
 async function send(explicit){
  if(controller)return;
