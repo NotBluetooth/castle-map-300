@@ -837,18 +837,20 @@ function initModeHub($,clearGesture,dismissMapSearch,setMapTools){
 }
 initModeHub($,clearGesture,dismissMapSearch,setMapTools);
  // Read-only AI catalogue bridge. Send only matched public locations; never notes, photos or record dates.
- window.CASTLE_AI_CONTEXT=(query)=>{
+ window.CASTLE_AI_CONTEXT=(query,{focus='',priorIds=[]}={})=>{
    const norm=s=>String(s||'').normalize('NFKC').replace(/[\s　]/g,'').toLowerCase(),q=norm(query);
-   const areas=PREF_NAMES.filter(x=>q.includes(norm(x))||q.includes(norm(x.replace(/[県府]$/,'').replace(/東京都$/,'東京'))));
+   const areaQuery=q.replace(/東京都/g,'東京'),fq=norm(focus),prior=new Set(priorIds);
+   const areas=PREF_NAMES.filter(x=>areaQuery.includes(norm(x))||areaQuery.includes(norm(x.replace(/[県府]$/,'').replace(/東京都$/,'東京'))));
+   const regions={'関東':['東京都','神奈川県','埼玉県','千葉県','茨城県','栃木県','群馬県'],'関西':['大阪府','京都府','兵庫県','滋賀県','奈良県','和歌山県'],'近畿':['大阪府','京都府','兵庫県','滋賀県','奈良県','和歌山県'],'四国':['香川県','徳島県','愛媛県','高知県'],'東北':['青森県','岩手県','宮城県','秋田県','山形県','福島県'],'九州':['福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県'],'北陸':['富山県','石川県','福井県','新潟県'],'中国地方':['鳥取県','島根県','岡山県','広島県','山口県'],'東海':['静岡県','愛知県','岐阜県','三重県']};for(const [k,list] of Object.entries(regions))if(areaQuery.includes(k))for(const name of list)if(!areas.includes(name))areas.push(name);
    const has=x=>typeof x==='string'&&norm(x).length>=2&&q.includes(norm(x));
    const rows=[],seen=new Set();
    function add(c,kind,mark){
      if(!c?.name||c.id==null)return;const key=kind+':'+String(c.id);if(seen.has(key))return;seen.add(key);
      const name=c.name,area=c.area||'',nameHit=has(name)||has(name.replace(/[（(].*?[）)]/g,'')),regionHit=areas.includes(area),localHit=has(c.place);
-     if(!nameHit&&!regionHit&&!localHit)return;
+     const priorHit=prior.has(key),focusHit=fq.includes(norm(name))||fq.includes(norm(name.replace(/[（(].*?[）)]/g,'')));if(!nameHit&&!regionHit&&!localHit&&!priorHit)return;
      const official=kind==='castle'?RESEARCH[c.id]?.official:c.official||c.officialUrl;
      const position=Number.isFinite(c.lat)&&Number.isFinite(c.lon)?{lat:c.lat,lon:c.lon}:{};
-     rows.push({score:(nameHit?1000:0)+(localHit?100:0)+(regionHit?20:0)+(kind==='castle'?10:0)+(mark?0:2),id:key,name,area,visited:!!mark,official:typeof official==='string'?official:'',...position});
+     rows.push({score:(focusHit?2000:0)+(nameHit?1000:0)+(priorHit?700:0)+(localHit?100:0)+(regionHit?20:0)+(kind==='castle'?10:0)+(mark?0:2),id:key,name,area,visited:!!mark,official:typeof official==='string'?official:'',...position});
    }
    for(const c of C)add(c,'castle',!recordsBlocked&&visited(c));
    for(const c of EXTRA_CATALOG)add(c,'extra',!!window.CASTLE_PREMIUM?.isVisited(c));
