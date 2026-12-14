@@ -1,5 +1,5 @@
 {
-  "version": "10.2.99",
+  "version": "10.2.101",
   "files": [
     "./",
     "./index.html",
@@ -71,16 +71,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 90233,
-      "sha256": "16ecdfe5ca617125d2b1944a2e6392e0f3acdc6b4bb2115407cb065145d52ff0"
+      "bytes": 90353,
+      "sha256": "5cd45d854e20aa089fa3fc51c25cf3316f19cb0ed70e1c5ea4508ec5246d6959"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 211874,
-      "sha256": "1a6c25d58b2f02c0a6d576909698a5330f59c42aafbbef9b78c1696eb730b8cf"
+      "bytes": 213019,
+      "sha256": "28c2c1bf75cb88763b474d7f1e1aa7afcc1c66fc5a5712a48bab567650ceacb8"
     },
     "data.js": {
       "bytes": 221390,
@@ -235,8 +235,8 @@
       "sha256": "631ab9dd5564aefc8a60e83e4be42f5e7ac690053fafa034e8ee48cbd402dbce"
     },
     "terrain.js": {
-      "bytes": 36307,
-      "sha256": "d0c025f9b0702586cd41b6f6d17d5f3462e69408314dcecdaf6e954a455c5533"
+      "bytes": 38069,
+      "sha256": "6ff5c6f32dacae434597fb91a2d18c0cc52cd3210d668bf0ef5a670cf6f3cde1"
     },
     "terrain-overview.js": {
       "bytes": 4608,
@@ -263,8 +263,8 @@
       "sha256": "f1b93f9e59d177435c31967d3195b089f7a614d17602970e2292634640bf92ce"
     },
     "map-cartography.js": {
-      "bytes": 30756,
-      "sha256": "cfff1d4c7986418abdf4704a744e8f048de7ce28cff46dd171bc5286d7a1c86a"
+      "bytes": 30881,
+      "sha256": "c9040bde956b6dc8490b172d2a4c04429cf248cbb02a8839bb3e5ef0b8b3fcf4"
     },
     "local-scorebook.js": {
       "bytes": 3621,
