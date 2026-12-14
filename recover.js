@@ -25,11 +25,12 @@
    if(!await timeout(verified(copy,a),CACHE_TIMEOUT,'ファイル検証'))throw Error('公開ファイルの照合不一致');return copy;
   }finally{clearTimeout(t);}
  }
+ async function useCurrent(version){const worker=navigator.serviceWorker?.controller;if(!worker)return false;const ch=new MessageChannel();try{return await timeout(new Promise(resolve=>{ch.port1.onmessage=e=>resolve(e.data?.ok===true&&e.data.version===version);worker.postMessage({type:'CASTLE_USE_CURRENT',version},[ch.port2]);}),30000,'新版の再検証');}catch{return false}finally{ch.port1.close()}}
  async function stage(j,raw){
   const name=prefix+'v'+j.version,c=await timeout(caches.open(name),CACHE_TIMEOUT,'新版の保存領域を開く');
   const oldNames=(await timeout(caches.keys(),CACHE_TIMEOUT,'保存領域の確認')).filter(k=>k!==name&&k.startsWith(prefix+'v')&&valid(k.slice((prefix+'v').length))).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true})).slice(0,2);
   const previous=await Promise.all(oldNames.map(k=>timeout(caches.open(k),CACHE_TIMEOUT,'旧版を開く')));
-  const assets=Object.entries(j.assets),total=j.files.length;let cursor=0,completed=0,failed=null;
+  const assets=Object.entries(j.assets),total=j.files.length;let cursor=0,completed=0,failed=null;let missingBytes=0;for(const [n,a] of assets){if(!await cached(c,new URL(n,base).href,a))missingBytes+=a.bytes;}try{const e=await timeout(Promise.resolve(navigator.storage?.estimate?.()),5000,'容量確認');if(e&&Number.isFinite(e.quota)&&Number.isFinite(e.usage)&&missingBytes>Math.max(0,e.quota-e.usage))throw Error('空き容量不足：旧版は保持');}catch(e){if(/空き容量不足/.test(String(e?.message)))throw e;}
   $('progress').value=0;
   const show=()=>{ $('progress').value=completed;say('Ver.'+j.version+'：'+completed+' / '+total+' ファイルを検証済み。アプリ本体を保存中…'); };
   show();
@@ -65,6 +66,7 @@
    $('latest').textContent='公開版：Ver.'+j.version;$('progress').max=j.files.length;
    let active=await workerVersion();$('current').textContent='稼働版：'+(active?'Ver.'+active:'未確認');
    await stage(j,release.raw);
+   if(active!==j.version&&await useCurrent(j.version))active=await workerVersion();
    policy=await timeout(caches.open(policyName),CACHE_TIMEOUT,'更新設定を開く');
    if(active!==j.version){
     say('全ファイルの検証完了。公開版の再確認中…');

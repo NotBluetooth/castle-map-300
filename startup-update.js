@@ -3,6 +3,8 @@
 const $=id=>document.getElementById(id),KEY='castle.startup-update.auto.v2';let version='',dismissed='',busy=false,lastCheck=-Infinity,latest='',lastOK=0,enabled=true,ready=false,retry=30000,activeController=null;
 const valid=v=>typeof v==='string'&&/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v);
 function newer(a,b){if(!valid(a)||!valid(b))return false;const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false;}
+let bootReport=false;
+window.addEventListener('error',event=>{if(bootReport||window.CASTLE_BOOT_READY)return;const source=event.filename||event.target?.src;if(typeof source!=='string')return;let path;try{const u=new URL(source,location.href);if(u.origin!==location.origin)return;path=u.pathname;}catch{return}if(!/\/(?:app|data)\.js$/.test(path))return;const v=document.querySelector('meta[name=castle-version]')?.content,worker=navigator.serviceWorker?.controller;if(!valid(v)||!worker)return;bootReport=true;const ch=new MessageChannel(),timer=setTimeout(()=>ch.port1.close(),60000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();if(e.data?.ok&&e.data.version!==v&&!window.CASTLE_BOOT_READY)location.replace(new URL('./',location.href).href);};try{worker.postMessage({type:'CASTLE_BOOT_FAILED',version:v},[ch.port2]);}catch{clearTimeout(timer);ch.port1.close()}},true);
 // The release manifest is small. Information packs retain their separate Wi-Fi preference.
 function autoAllowed(nav=navigator,on=enabled){return on!==false&&nav.onLine!==false}
 function status(t){const x=$('startup-update-status');if(x)x.textContent=t+(lastOK?' ／ 最終成功：'+new Date(lastOK).toLocaleString('ja-JP'):'')}

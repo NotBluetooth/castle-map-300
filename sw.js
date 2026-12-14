@@ -3,7 +3,7 @@ const VERSION='10.3.0';
 const SCOPE=new URL(self.registration.scope),PREFIX='shiro-archive:'+SCOPE.href+':',CACHE=PREFIX+'v'+VERSION;
 const FILES=["./","./index.html","./style.css","./app.js","./data.js","./coast.js","./borders.js","./extras.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./update.html","./update.js","./update.css","./prefectures.js","./research.js","./research-sync.js","./calendar.js","./daily.css","./daily-data.js","./daily.js","./premium.css","./premium-data.js","./castle-directory-data.js","./premium.js","./online-map.js","./accuracy-data.js","./accuracy.js","./accuracy.css","./museum-data.js","./historic-spots.js","./museums.js","./museums.css","./startup-update.js","./guide-data.js","./visit-guide.js","./related-videos.js","./guide.js","./people.js","./guide.css","./offline-download.js","./wiki-live.js","./wiki-live.css","./source-refresh.js","./castle-game.js","./castle-game.css","./offline-detail.js","./shared-map.js","./terrain-overview.js","./terrain.js","./map-shoreline-z6.js","./map-shoreline-z8.js","./map-shoreline-z9.js","./map-ferry-overview.js","./map-cartography.js","./local-scorebook.js","./castle-medals.js","./trophy-collection.js","./trophy-collection.css","./castle-bgm.js","./power-regions.js","./power-province-geometry.json","./power-sengoku-model.json","./POWER-DATA-SOURCES.md","./POWER-MODEL-LICENSE.txt","./universal-ui.css","./version.json"];
 const ASSET_NAMES=["index.html","style.css","app.js","data.js","coast.js","borders.js","extras.js","manifest.webmanifest","icon-192.png","icon-512.png","update.html","update.js","update.css","prefectures.js","research.js","research-sync.js","calendar.js","daily.css","daily-data.js","daily.js","premium.css","premium-data.js","premium.js","online-map.js","accuracy-data.js","accuracy.js","accuracy.css","museum-data.js","museums.js","museums.css","startup-update.js","guide-data.js","guide.js","guide.css","offline-download.js","wiki-live.js","wiki-live.css","source-refresh.js","people.js","castle-game.js","castle-game.css","offline-detail.js","terrain.js","terrain-overview.js","shared-map.js","map-shoreline-z6.js","map-shoreline-z8.js","map-shoreline-z9.js","map-ferry-overview.js","map-cartography.js","local-scorebook.js","castle-medals.js","trophy-collection.js","trophy-collection.css","castle-bgm.js","historic-spots.js","castle-directory-data.js","power-regions.js","power-province-geometry.json","power-sengoku-model.json","POWER-DATA-SOURCES.md","POWER-MODEL-LICENSE.txt","visit-guide.js","related-videos.js","universal-ui.css"];
-const MANIFEST_SHA='e52b6c98fa46f3219fed2768eabf483b58c49613372851438795d354e6b07a7d';
+const MANIFEST_SHA='2f12ae5bb6e2975007a92767bf3c91b506f8c209821130125847b3b0be2caf93';
 const abs=f=>new URL(f,SCOPE).href;
 const UPDATE_POLICY=PREFIX+'update-policy-v1',POLICY_URL=abs('__castle_update_policy__'),APPROVAL_URL=abs('__castle_update_approval__');
 async function allowedInstall(){if(!self.registration.active||!await caches.has(UPDATE_POLICY))return true;const c=await caches.open(UPDATE_POLICY);if(!await c.match(POLICY_URL))return true;const r=await c.match(APPROVAL_URL);if(!r)return false;try{const a=await r.json();return a.version===VERSION&&Number.isFinite(a.until)&&a.until>Date.now()&&a.until<Date.now()+900000;}catch{return false;}}
@@ -70,7 +70,39 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  // The updater reports completion only after cleanup has been attempted.
  await self.clients.claim();
 })()));
-self.addEventListener('message',e=>{if(typeof e.source?.url!=='string'||!e.source.url.startsWith(SCOPE.href))return;if(e.data?.type==='CASTLE_VERSION')e.ports[0]?.postMessage({version:VERSION,total:FILES.length});if(e.data?.type==='CASTLE_BOOT_OK'&&e.data.version===VERSION)e.waitUntil((async()=>{try{const c=await caches.open(UPDATE_POLICY);await c.put(abs('__castle_boot_receipt__'),new Response(JSON.stringify({version:VERSION,at:Date.now()})));}catch{}})());});
+
+/* A fallback is a whole verified release, never a mixture of old and new scripts. */
+const ROLLBACK_URL=abs('__castle_rollback__'),PIN_PREFIX=abs('__castle_release_client__/'),pins=new Map(),oldManifests=new Map();
+let chosenRelease=null,rollbackJob=null;
+const validVersion=v=>typeof v==='string'&&/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(v),oldVersion=v=>validVersion(v)&&olderRelease(PREFIX+'v'+v),permitted=v=>v===VERSION||oldVersion(v);
+function parseOld(j,v){if(!j||j.version!==v||!oldVersion(v)||!Array.isArray(j.files)||j.files.length<5||j.files.length>256||new Set(j.files).size!==j.files.length||!['./','./index.html','./app.js','./version.json'].every(n=>j.files.includes(n))||!j.files.every(n=>n==='./'||typeof n==='string'&&/^\.\/[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$/.test(n))||!j.assets||Array.isArray(j.assets))throw Error('旧版の配信一覧が不正');const names=j.files.filter(n=>n!=='./'&&n!=='./version.json').map(n=>n.slice(2));if(Object.keys(j.assets).length!==names.length||!names.every(n=>{const x=j.assets[n];return Object.prototype.hasOwnProperty.call(j.assets,n)&&x&&Number.isSafeInteger(x.bytes)&&x.bytes>=1&&x.bytes<=20000000&&/^[a-f0-9]{64}$/.test(x.sha256)}))throw Error('旧版の検証情報が不正');return j}
+async function oldManifest(v){if(oldManifests.has(v))return oldManifests.get(v);if(!oldVersion(v)||!await caches.has(PREFIX+'v'+v))throw Error('旧版がありません');const c=await caches.open(PREFIX+'v'+v),r=await c.match(manifestURL);if(!r||!r.ok)throw Error('旧版の配信一覧がありません');const j=parseOld(await r.json(),v);oldManifests.set(v,j);return j}
+async function verifyOld(v){oldManifests.delete(v);const j=await oldManifest(v),c=await caches.open(PREFIX+'v'+v);for(const n of Object.keys(j.assets)){const a=j.assets[n];await verify(await c.match(abs(n)),a.sha256,a.bytes);}const a=j.assets['index.html'];await verify(await c.match(abs('./')),a.sha256,a.bytes);return j}
+async function preferred(){if(chosenRelease!==null)return chosenRelease;try{const c=await caches.open(UPDATE_POLICY),r=await c.match(ROLLBACK_URL),x=r?await r.json():null;if(x?.worker===VERSION&&oldVersion(x.version)&&await caches.has(PREFIX+'v'+x.version))return chosenRelease=x.version;}catch{}return chosenRelease=VERSION}
+const safeId=id=>typeof id==='string'&&/^[a-z0-9_-]{1,100}$/i.test(id);
+async function pin(id,v){if(!safeId(id)||!permitted(v))return;pins.set(id,v);if(pins.size>1000)pins.delete(pins.keys().next().value);try{const c=await caches.open(UPDATE_POLICY);await c.put(PIN_PREFIX+encodeURIComponent(id),new Response(JSON.stringify({worker:VERSION,version:v})));}catch{}}
+async function pinned(id){if(!safeId(id))return null;if(pins.has(id))return pins.get(id);try{const c=await caches.open(UPDATE_POLICY),r=await c.match(PIN_PREFIX+encodeURIComponent(id)),x=r?await r.json():null;if(x?.worker===VERSION&&permitted(x.version)){pins.set(id,x.version);return x.version}}catch{}return null}
+async function setPreferred(v){if(!permitted(v))throw Error('Invalid release');const policy=await caches.open(UPDATE_POLICY);const before=await preferred();
+ // Freeze existing document clients before changing the default for new navigations.
+ if(self.clients.matchAll){const clients=await self.clients.matchAll({type:'window',includeUncontrolled:false});for(const c of clients){if(!c.url?.startsWith(SCOPE.href))continue;const path=new URL(c.url).pathname;if(path===new URL('recover.html',SCOPE).pathname||path===new URL('update.html',SCOPE).pathname)continue;if(!await pinned(c.id))await pin(c.id,before);}}
+ if(v===VERSION)await policy.delete(ROLLBACK_URL);else await policy.put(ROLLBACK_URL,new Response(JSON.stringify({worker:VERSION,version:v,at:Date.now()})));
+ chosenRelease=v;return v}
+async function rollback(){if(rollbackJob)return rollbackJob;rollbackJob=(async()=>{const from=await preferred();if(from!==VERSION){try{await verifyOld(from);return from}catch{}}const candidates=(await caches.keys()).filter(olderRelease).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true})).map(n=>n.slice((PREFIX+'v').length));for(const v of candidates){try{await verifyOld(v);return await setPreferred(v)}catch{}}throw Error('検証済みの旧版がありません');})();try{return await rollbackJob}finally{rollbackJob=null}}
+async function responseFor(v,canonical){const c=await caches.open(PREFIX+'v'+v),n=canonical===abs('./')?'index.html':new URL(canonical).pathname.slice(SCOPE.pathname.length);
+ if(v!==VERSION){const j=await oldManifest(v);if(!j.files.includes('./'+n)&&canonical!==abs('./'))throw Error('旧版にないファイル');if(n==='version.json')return c.match(manifestURL);const a=j.assets[n];if(!a)throw Error('旧版にないファイル');return verify(await c.match(canonical),a.sha256,a.bytes);}
+ const stored=await c.match(canonical);if(stored&&n!=='index.html')return stored;
+ const m=await verify(await c.match(manifestURL),MANIFEST_SHA),j=validateManifest(await m.json()),a=j.assets[n];if(!a)throw Error('Unlisted asset');
+ if(stored)try{return await verify(stored,a.sha256,a.bytes)}catch{}
+ const fetched=await verify(await net(abs(n)),a.sha256,a.bytes);await c.put(canonical,fetched.clone());return fetched;
+}
+
+self.addEventListener('message',e=>{if(typeof e.source?.url!=='string'||!e.source.url.startsWith(SCOPE.href))return;const type=e.data?.type,port=e.ports?.[0],id=e.source.id,path=new URL(e.source.url).pathname,home=path===SCOPE.pathname||path===new URL('index.html',SCOPE).pathname,updater=path===new URL('recover.html',SCOPE).pathname||path===new URL('update.html',SCOPE).pathname;
+ if(type==='CASTLE_VERSION')e.waitUntil((async()=>{const version=updater?await preferred():await pinned(id)||await preferred();port?.postMessage({version,total:FILES.length,worker:VERSION});})());
+ if(type==='CASTLE_BOOT_OK'&&e.data.version===VERSION&&home)e.waitUntil((async()=>{try{await pin(id,VERSION);const c=await caches.open(UPDATE_POLICY);await c.put(abs('__castle_boot_receipt__'),new Response(JSON.stringify({version:VERSION,at:Date.now()})));}catch{}})());
+ if(type==='CASTLE_ROLLBACK'&&updater||type==='CASTLE_BOOT_FAILED'&&home&&e.data.version===VERSION)e.waitUntil((async()=>{try{const version=await rollback();port?.postMessage({ok:true,version});}catch(err){port?.postMessage({ok:false,message:String(err?.message||err).slice(0,120)});}})());
+ if(type==='CASTLE_USE_CURRENT'&&updater&&e.data.version===VERSION)e.waitUntil((async()=>{try{await fromCache(await caches.open(CACHE));await setPreferred(VERSION);port?.postMessage({ok:true,version:VERSION});}catch(err){port?.postMessage({ok:false,message:String(err?.message||err).slice(0,120)});}})());
+});
+
 self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==SCOPE.origin||!u.href.startsWith(SCOPE.href))return;
  if(u.pathname===new URL(manifestURL).pathname){e.respondWith(fetch(r,{cache:'no-store'}));return;}
@@ -79,8 +111,12 @@ self.addEventListener('fetch',e=>{
  if(!allowed.has(canonical)||u.hash)return;
  // Only known query variants may use the saved updater or home document.
  if(u.search&&!(canonical===abs('update.html')&&['?start=1','?recover=1'].includes(u.search)))return;
- e.respondWith((async()=>{const c=await caches.open(CACHE),stored=await c.match(canonical);if(stored)return stored;
-  // A deleted asset may be repaired only with exactly the same release bytes.
-  const m=await verify(await c.match(manifestURL),MANIFEST_SHA),j=validateManifest(await m.json()),n=canonical===abs('./')?'index.html':u.pathname.slice(SCOPE.pathname.length),a=j.assets[n];if(!a)throw Error('Unlisted asset');const fetched=await verify(await net(abs(n)),a.sha256,a.bytes);await c.put(canonical,fetched.clone());return fetched;
+ const home=canonical===abs('./')||canonical===abs('index.html'),nav=r.mode==='navigate',updatePage=canonical===abs('update.html');
+ e.respondWith((async()=>{let version=nav?await preferred():await pinned(e.clientId)||await preferred();
+  // The recovery controls always come from the installed worker release, even while the old app is selected.
+  if(updatePage)version=VERSION;
+  if(nav&&home){try{const result=await responseFor(version,canonical);await pin(e.resultingClientId||e.clientId,version);return result;}catch(err){if(version!==VERSION)throw err;const old=await rollback(),result=await responseFor(old,canonical);await pin(e.resultingClientId||e.clientId,old);return result;}}
+  if(nav&&updatePage)await pin(e.resultingClientId||e.clientId,VERSION);
+  return responseFor(version,canonical);
  })());
 });
