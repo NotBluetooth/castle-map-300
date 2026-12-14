@@ -52,8 +52,6 @@
     "./terrain-overview.js",
     "./terrain.js",
     "./map-shoreline-z6.js",
-    "./map-shoreline-z8.js",
-    "./map-shoreline-z9.js",
     "./map-ferry-overview.js",
     "./map-cartography.js",
     "./local-scorebook.js",
@@ -70,20 +68,21 @@
     "./version.json",
     "./castle-data-engine.js",
     "./castle-data-worker.js",
-    "./castle-release-store.js"
+    "./castle-release-store.js",
+    "./map-shoreline-regions.js"
   ],
   "assets": {
     "index.html": {
-      "bytes": 85793,
-      "sha256": "eb5357d7cf58211c53ee2d5d476cfff5da586f59534d1a7f8b27a7434f3ebcd5"
+      "bytes": 85847,
+      "sha256": "b8ec913cba0c3cb91012825df0cba7d3f2753ed434dbfac2a9563622ff562535"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 222231,
-      "sha256": "4fbaf11777a96b488ba45d4c6238adb9ec9501b8316635269a928dc7d62f8222"
+      "bytes": 222212,
+      "sha256": "71d75b9c4e27db303cbf1a34c0919768efc97c6b89390d2bd0f0772ed4023f01"
     },
     "data.js": {
       "bytes": 221390,
@@ -378,8 +377,8 @@
       "sha256": "31d972f3e13a55b0847907b4e6dc1880c2f8f3b77ca1114d470546a23c695ccc"
     },
     "wiki-live.js": {
-      "bytes": 178169,
-      "sha256": "9f6ec50a1dba58a5a9d8e252d0353cb010817676169b2e82748d05282c0b1c53"
+      "bytes": 178287,
+      "sha256": "014304c97550da18d91710252ee1e15c109b3ce1846d453b49315d26ad851cbb"
     },
     "wiki-live.css": {
       "bytes": 10907,
@@ -421,101 +420,13 @@
       "bytes": 160047,
       "sha256": "0ac0e1649c18faa1fd7cb9c335e0fe5254218514680b780b056ee5ab40bb7a08"
     },
-    "map-shoreline-z8.js": {
-      "bytes": 555106,
-      "sha256": "59ca7ec26ed13156406b393b4b8fc6909bcde0c4699e6b5b39371e50ecebbbb4",
-      "chunks": [
-        {
-          "bytes": 48868,
-          "sha256": "f28427021c65f287c750450cbaf7057095c36efe7144249da4afc98d6f2f1292"
-        },
-        {
-          "bytes": 40828,
-          "sha256": "372ec71bd6746d16919db6ffede767e6afccc6ea3cdb3a1dacaa0cb8f3ea061e"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "3b4cfd632669b3422ae5a0318de0cbbd506e0e187f25b4cc0dd61717460a2d4a"
-        },
-        {
-          "bytes": 64293,
-          "sha256": "0d86e48d36e6a836fb6e5167b26c00725bfea8bfac5fa99bf8c5e8bf1e28a096"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "be16418bfde81e5610683be57ddf6345f8fa9960fda2fe0826f336d6d253fa78"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "689ab5e923a8014f5bee030cdebc0a8f545b3fb342aa1d6e10999e993e23898f"
-        },
-        {
-          "bytes": 7901,
-          "sha256": "27e1d2823bedd6dadb7e5cf37c216e4f6593c6ea82f2be8caef4562e000d0d0e"
-        }
-      ]
-    },
-    "map-shoreline-z9.js": {
-      "bytes": 1164780,
-      "sha256": "6bbb46239215a341f5d41c591ed077eff423ef175f6db93efe2a0b702d49286b",
-      "chunks": [
-        {
-          "bytes": 118598,
-          "sha256": "a7b14f70fe1ef4957b31c44f574ca1d2cdd09c5eb4aa654e0bf6ff1f7117e307"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "f369de25adce558da97d6faa3926e50280d119f0bc0c57a533ba2fe8b9151d93"
-        },
-        {
-          "bytes": 88503,
-          "sha256": "974ec75bf7eede4a850aff171a6b517f057c58c24b6474bf96b605d0ca90e41c"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "88b9589b7bd3edd9f8a4aefa7aa9e2e60573a09c71ccc75d94d2d8bd17db69dc"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "3a2ce2e64b4f405b074c63efa9ef1efef6315cf834f70803d726924ee7f94c51"
-        },
-        {
-          "bytes": 62495,
-          "sha256": "cd91c2e5a45350f42adb775be649a320c3e0c065f935fa3b561ac72a8536022a"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "1c2d30f36558c6b6dfc6d05bd1679c067bb545392d16801f6d72cf9c6710069b"
-        },
-        {
-          "bytes": 83091,
-          "sha256": "d1d2f9410474a0226678e3b7df32a7efcdcae96504fe55aacc36498f8d1099e2"
-        },
-        {
-          "bytes": 51812,
-          "sha256": "04798408e31b75c394f1b44c967f95f0a661ac49ffbe9d7f4f7c139629adcc96"
-        },
-        {
-          "bytes": 41021,
-          "sha256": "47cc4fed2324f49fca4848401a3e59399a0559cc67339971cccacfa7407bf2fc"
-        },
-        {
-          "bytes": 131072,
-          "sha256": "c5de7e1e13613c113d85dbabcf0dce53c84acc173fd48a8f9f034733ab5831ca"
-        },
-        {
-          "bytes": 63900,
-          "sha256": "c54b6c99aa6c13b1ee52d4f1adfeb6f9dde4a55619f91885848c346f04f7c264"
-        }
-      ]
-    },
     "map-ferry-overview.js": {
       "bytes": 53693,
       "sha256": "f1b93f9e59d177435c31967d3195b089f7a614d17602970e2292634640bf92ce"
     },
     "map-cartography.js": {
-      "bytes": 31560,
-      "sha256": "f88f7ddf3eebf56fc63960eaabbc2512b9a1b95fd54d3146bf6bbea8ba136dbc"
+      "bytes": 35684,
+      "sha256": "6dfa02c6c929fa8d611fddf27d1514cdbb962578daf4f2d1c065f79bb70e7f38"
     },
     "local-scorebook.js": {
       "bytes": 3621,
@@ -694,7 +605,205 @@
     "castle-release-store.js": {
       "bytes": 5866,
       "sha256": "13b522434f82516121ee3d6e9bf5517591610bbde97527983addf5d5abc3244c"
+    },
+    "map-shoreline-regions.js": {
+      "bytes": 1461,
+      "sha256": "62567c35c891270a074ba71b85397bcb59a26c48b38a37f440a05d8a0689dd72"
     }
   },
-  "storage": "cas-v1"
+  "storage": "cas-v1",
+  "optionalAssets": {
+    "shore-z8-53-26.js": {
+      "bytes": 263,
+      "sha256": "aaa7d3ec51ff1e2d732d5ffe7b14e303d68165268088242ec0b01af2400e6c5e"
+    },
+    "shore-z8-53-27.js": {
+      "bytes": 1813,
+      "sha256": "6a2580dffcc819a0e12e9c3042da01e40dc37b724af22eeccd3c61c1c91d1bcc"
+    },
+    "shore-z8-54-25.js": {
+      "bytes": 53113,
+      "sha256": "4d557ec7f984b7536b2c9fb0e0b64c6c8356d08f32d886237efe302f3874e7f7"
+    },
+    "shore-z8-54-26.js": {
+      "bytes": 8908,
+      "sha256": "66c96cdab40d75a053899902546a18719446139b7027f29d6b903500d53bbdf1"
+    },
+    "shore-z8-54-27.js": {
+      "bytes": 27806,
+      "sha256": "4d67e8463efaa51e34113dfcfa8a249c8aed61d1569df97ed6b8dde43d5cd190"
+    },
+    "shore-z8-55-24.js": {
+      "bytes": 298,
+      "sha256": "8fda2a0dffa6e23595a9c45f9fb6c46a6addcdbddab25307dad94a3aa95a1ca2"
+    },
+    "shore-z8-55-25.js": {
+      "bytes": 193185,
+      "sha256": "1f4088fdd0687cd65fdaa31d737c54b466400b4b3d259bfcb422af21763110c6"
+    },
+    "shore-z8-55-26.js": {
+      "bytes": 23284,
+      "sha256": "02b043ce20a5d20a6c201e39e52c5e538d6875674b07284f3f03252fe9722360"
+    },
+    "shore-z8-55-27.js": {
+      "bytes": 617,
+      "sha256": "501bb80f2936243d8c6c8d52538ff991bac0a1c3d19f19226f560d62c17e720b"
+    },
+    "shore-z8-56-22.js": {
+      "bytes": 262,
+      "sha256": "f4db1edd019b6af0ba5430b6071abbf56a71fdf57d7f2921f8eaf68c5fa942d0"
+    },
+    "shore-z8-56-23.js": {
+      "bytes": 11058,
+      "sha256": "a96ad71dff803d969af6c8e01998e9bb735486caa81259269380e3bb492016e3"
+    },
+    "shore-z8-56-24.js": {
+      "bytes": 40130,
+      "sha256": "409ef9257636d0985a880336aaa0376317220f0efa14f29741e476d2e1f882c8"
+    },
+    "shore-z8-56-25.js": {
+      "bytes": 102194,
+      "sha256": "8b23868d8b8f8304ac80bfe34a15317830127c64ac1dbf526596e737f247a7d0"
+    },
+    "shore-z8-56-26.js": {
+      "bytes": 582,
+      "sha256": "3efdfcd21283c79c91bed7ecdc004c41fef52b72bdb34d105f92911d129f40a4"
+    },
+    "shore-z8-56-27.js": {
+      "bytes": 448,
+      "sha256": "055452a8c240695370af566efc749ab959791c121928c7883e82a27ed7351935"
+    },
+    "shore-z8-56-28.js": {
+      "bytes": 295,
+      "sha256": "fb933dd3f2485a73f9b24b1fbd2d3d175667e365eb44932a465e65206dc27802"
+    },
+    "shore-z8-57-22.js": {
+      "bytes": 4678,
+      "sha256": "ace5d68ca915af859c957eb5a644ca58522aa49685ecc31871eb51c20fe085fd"
+    },
+    "shore-z8-57-23.js": {
+      "bytes": 50626,
+      "sha256": "56c37af73c16afdad286c12db35e63388b9fc3029c2a6ae8d7457b8532b1bcf6"
+    },
+    "shore-z8-57-24.js": {
+      "bytes": 32694,
+      "sha256": "18731c6958c31be6de857ead03fc2e5d89258bce28590c80bbfdaeeb86287cf6"
+    },
+    "shore-z8-57-25.js": {
+      "bytes": 3198,
+      "sha256": "358dd062acad21895df7bad15c4d95ee33fbac3821031dcf72656fd69b899d6a"
+    },
+    "shore-z8-57-26.js": {
+      "bytes": 2086,
+      "sha256": "6f2c8bf570b746938da00e0c3e2751946f7f1bb2be4504e519de7452afe47eb5"
+    },
+    "shore-z8-57-27.js": {
+      "bytes": 2200,
+      "sha256": "cb47286b6061706c2c72948732c0c4d3803b5d28affd8d151c91a5916995d383"
+    },
+    "shore-z8-58-23.js": {
+      "bytes": 262,
+      "sha256": "4475521d98702df5489952ffda56846be24f4d88b01b1c47259c9f06bd2f55b1"
+    },
+    "shore-z8-59-27.js": {
+      "bytes": 331,
+      "sha256": "37b601c82af525446ed2c21ddce747d25fa09c502df7e7176fcf239b1f6a4ab3"
+    },
+    "shore-z9-53-26.js": {
+      "bytes": 263,
+      "sha256": "b101d733455c61eb25c113dbeecb3d34fbc676047a2edd1963d61b2da3b61df9"
+    },
+    "shore-z9-53-27.js": {
+      "bytes": 3256,
+      "sha256": "4f77dfe016b06e2c66b3b18dc23aa1da3e8b83645a6d7f29b0075f58168b2663"
+    },
+    "shore-z9-54-25.js": {
+      "bytes": 52242,
+      "sha256": "6c66d245dbb5e24f38965c964819ee19c1f3909dba661869a8704056baa090cb"
+    },
+    "shore-z9-54-26.js": {
+      "bytes": 17510,
+      "sha256": "f7c8cf2a3eaee20de6c8af8a79104190f64e6bc2e68905595a05eb475f6a1e36"
+    },
+    "shore-z9-54-27.js": {
+      "bytes": 55438,
+      "sha256": "fc72124cffa252debb816db9a47952c52612f2fc2769b92428a4397e388d4bd5"
+    },
+    "shore-z9-55-24.js": {
+      "bytes": 374,
+      "sha256": "f9463aa8e5c91e8f181ae596b857c3253af729053ab494136c0581680611216e"
+    },
+    "shore-z9-55-25.js": {
+      "bytes": 418030,
+      "sha256": "193a1296f7e345fc63aa7c86228b1c1866e08032a31fb8cd22be9a49d600d1ec"
+    },
+    "shore-z9-55-26.js": {
+      "bytes": 48983,
+      "sha256": "f18fe4389798f22edcce200929a4c3b5073640646d47c5db9fbeafcb5588ca12"
+    },
+    "shore-z9-55-27.js": {
+      "bytes": 921,
+      "sha256": "b749e86ff833ab48e6ccb2ff66376de3c0dbfd5ce9ccc1323d6fac9f69d7fc81"
+    },
+    "shore-z9-56-22.js": {
+      "bytes": 300,
+      "sha256": "7c769d043cabc66f53b25f0f1689ccd1e3224d9ad72fca655af203a6df9dcb71"
+    },
+    "shore-z9-56-23.js": {
+      "bytes": 23508,
+      "sha256": "1f4580cf547e9e8ad0fecfb97ad868bd3863efd3b0e65bdc68f2d6b50bc2035f"
+    },
+    "shore-z9-56-24.js": {
+      "bytes": 101514,
+      "sha256": "7e5dc74b582c860a6ace601ec3141762d4eeecd3954efa38ace2806721b145a6"
+    },
+    "shore-z9-56-25.js": {
+      "bytes": 232833,
+      "sha256": "bc15c47bc8ba9d5a1d178cc5919ea41b2bedfccf4d54278167d484b94995c268"
+    },
+    "shore-z9-56-26.js": {
+      "bytes": 1234,
+      "sha256": "d0783a6bf6a804869cc58f4d3edd4906130f814702608a76dc9412ca61e964f9"
+    },
+    "shore-z9-56-27.js": {
+      "bytes": 781,
+      "sha256": "ca021012a673e7968d95a893ea999254fbedb49e7a1a12de421b83a6e335643b"
+    },
+    "shore-z9-56-28.js": {
+      "bytes": 315,
+      "sha256": "f9eea773fa06bc3a079b469c12b9dc4020ea7290188822e5c4900c40b38da2ff"
+    },
+    "shore-z9-57-22.js": {
+      "bytes": 8635,
+      "sha256": "9d9c0276bf509fde4e0606c7267128a81b749af30fbc3b6519bbf63b5b494a90"
+    },
+    "shore-z9-57-23.js": {
+      "bytes": 113934,
+      "sha256": "2d869b67617f5acd7337e13bbb775a47af53e8d6a2480460534afbc1304fb467"
+    },
+    "shore-z9-57-24.js": {
+      "bytes": 74102,
+      "sha256": "14564f2490fa33f6975060eff0b5e90fea200242608108dd4f628538b1f91683"
+    },
+    "shore-z9-57-25.js": {
+      "bytes": 5897,
+      "sha256": "db2cdbc5396bfeb3f8478ba06501fc16a70a4bf96079edba2e3a31ef3be8e50c"
+    },
+    "shore-z9-57-26.js": {
+      "bytes": 4834,
+      "sha256": "4657cdd8e98c302636badc35cc4a23b37fb719e0da4a091165f7bf8345eeb8dc"
+    },
+    "shore-z9-57-27.js": {
+      "bytes": 4310,
+      "sha256": "b46ec9ec8853407acd0ee373484dd63662c333b01fd0adbe0468a4239a5760b3"
+    },
+    "shore-z9-58-23.js": {
+      "bytes": 263,
+      "sha256": "5967d1fe3d099120a6655d0d0eb320cb77edd4b50c7fb51feee6caac52be2dfb"
+    },
+    "shore-z9-59-27.js": {
+      "bytes": 528,
+      "sha256": "6c9752aad987a4e7ec36cb6fb02169d867c48755901aee70ea5a67236c44cfca"
+    }
+  }
 }

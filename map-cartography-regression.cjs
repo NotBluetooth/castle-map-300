@@ -134,3 +134,9 @@ console.log(JSON.stringify({japanBoundaryPolicy:true,northernLandChecks:northern
   assert(dash.some(d=>d.length===0),'active services remain solid');
   console.log('PASS: Lake Biwa 3 active legs, 2 suspended routes, exact port connections and zoom visibility');
  }
+
+ // Regional scripts must preserve every original encoded geometry byte.
+ {const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync('map-shoreline-regions.js','utf8'),context);
+ const manifest=JSON.parse(fs.readFileSync('version.json','utf8')),index=context.window.MAP_SHORELINE_REGIONS;
+ for(const z of [8,9]){for(const n of Object.values(index[z])){assert(manifest.optionalAssets[n]);vm.runInContext(fs.readFileSync(n,'utf8'),context);}assert.deepEqual(JSON.parse(JSON.stringify(context.window.MAP_SHORELINE_TILES[z])),MAP_SHORELINE_TILES[z]);}
+ assert.equal(Object.keys(context.window.MAP_SHORELINE_REGION_LOADED).length,48);console.log('PASS: 718 detailed shoreline tiles preserved exactly in 48 independent regional files');}

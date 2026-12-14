@@ -1,0 +1,3 @@
+/* ODbL 1.0: OpenStreetMap contributors / Protomaps / Natural Earth; japan-compact-20261206-z13. */
+Object.assign((window.MAP_SHORELINE_TILES ||= {})[8] ||= {}, {"227/110":"AAEE/wH/AYBEAACARP9DAAA=","226/110":"AAEE/wH/AYBEAACARP9DAAA=","226/108":"AAEE/wH/AYBEAACARP9DAAA=","226/109":"AAEE/wH/AYBEAACARP9DAAA=","227/109":"AAEE/wH/AYBEAACARP9DAAA=","227/108":"AAEE/wH/AYBEAACARP9DAAA="});
+(window.MAP_SHORELINE_REGION_LOADED ||= {})['8/56-27']=true;
