@@ -1,5 +1,5 @@
 {
-  "version": "10.2.106",
+  "version": "10.2.107",
   "files": [
     "./",
     "./index.html",
@@ -67,20 +67,22 @@
     "./POWER-DATA-SOURCES.md",
     "./POWER-MODEL-LICENSE.txt",
     "./universal-ui.css",
+    "./ai-trip.js",
+    "./ai-trip.css",
     "./version.json"
   ],
   "assets": {
     "index.html": {
-      "bytes": 86924,
-      "sha256": "43117f7c499c7cdc76bf864386ca70088919d2d7bb0834dc2e89728a77b5ddfa"
+      "bytes": 90531,
+      "sha256": "7d0aa9b38e612c9e0da3bde3304b9225e3169408f004269b7bef673ce7b42be0"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 219385,
-      "sha256": "dcbecf6ecef92a8fce517bf8b1a7a8e065117417d141aafdb26fea0fe226aaad"
+      "bytes": 221351,
+      "sha256": "3294725ee493750a19c5e309442add805260eed4a873dff2c60d7fee30fc9ad8"
     },
     "data.js": {
       "bytes": 221390,
@@ -329,6 +331,14 @@
     "offline-download.js": {
       "bytes": 8174,
       "sha256": "ddd6088eed35ba69023bc176a3e866439eb1876a0aea398f48355596c7c8c5ea"
+    },
+    "ai-trip.js": {
+      "bytes": 15674,
+      "sha256": "ea91a0752e5c26dc52e788ef83a963050d2c9ddae9014bfbdbc20997b4027f1b"
+    },
+    "ai-trip.css": {
+      "bytes": 5268,
+      "sha256": "ac2d0aae69b63b69ed6b6e53923920ab43c83c3c59a52efda46132fa7f18ef12"
     }
   }
 }
