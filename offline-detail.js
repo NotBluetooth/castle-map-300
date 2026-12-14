@@ -163,7 +163,8 @@ function render(v){
     for(const k of ORDER)if(p.paths[k])geom.append(svg('path',{d:p.paths[k],class:'offline-v-'+k,'vector-effect':'non-scaling-stroke','fill-rule':'evenodd'}));
     g.append(cp,geom);
    }
-   g.append(svg('rect',{...rect,class:'offline-v-coverage','vector-effect':'non-scaling-stroke'}));layer.append(g);
+   // Keep clipping geometry but do not draw saved-area frames.
+   if(detail)layer.append(g);
   }
  }
  layer.setAttribute('transform','translate('+(v.width/2-v.center[0]*v.scale)+' '+(v.height/2+v.center[1]*v.scale)+') scale('+v.scale+' '+(-v.scale)+')');
@@ -173,7 +174,7 @@ function render(v){
  credit.textContent='© OpenStreetMap contributors（保存地図 '+visible.length+'地域）';
  const mode=$('offline-detail-map-state');if(mode){
   mode.hidden=live;
-  const s=visible.length?(detail?'保存地図を併用・範囲外は概略':'保存範囲を枠で表示・拡大で地物表示'):'未保存範囲：概略地図';
+  const s=visible.length?(detail?'保存地図を併用・範囲外は概略':'保存地図あり・拡大で地物表示'):'未保存範囲：概略地図';
   if(mode.textContent!==s)mode.textContent=s;
  }
 }
