@@ -16,6 +16,17 @@ const v={center:[0,0],width:400,height:300,scale:1000,region:'jp',padding:{x:80,
 render(v);assert.equal(layer.children.length,1,'off-screen detail still prepared');assert.deepEqual(layer.children[0].children.map(n=>n.tag),['clipPath','g']);assert.equal(layer.children[0].children[0].children[0].tag,'rect','invisible clip remains');assert.equal(layer.children[0].children[1].children[0].tag,'path','saved road remains visible');
 render({...v,scale:500});assert.equal(layer.children.length,0,'no outline at overview zoom');assert(!mode.textContent.includes('枠'));
 assert(fs.readFileSync(__dirname+'/style.css','utf8').includes('.offline-v-coverage{display:none}'));
-const national=new Function(app.slice(app.indexOf('function nationalPrefFill('),app.indexOf('function drawPrefFill('))+';return nationalPrefFill')();
-for(const fit of [8,12,26,64]){assert(national('jp',fit,fit,true));assert(national('jp',fit*.5,fit,true));assert(!national('jp',fit*1.25,fit,true));assert(!national('jp',fit*10,fit,true));assert(!national('jp',fit,fit,false));assert(!national('eu',fit,fit,true));}
-console.log('PASS: hidden coverage frames, retained clipping/overscan and nationwide-only prefecture fill');
+const boundsJP={jp:[122.5,20.1,154.4,45.9]},project=(lon,lat)=>[lon,180/Math.PI*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))];
+const national=new Function('bounds','project',app.slice(app.indexOf('function nationalPrefFill('),app.indexOf('function setPrefFillVisibility('))+';return nationalPrefFill')(boundsJP,project);
+const p0=project(122.5,20.1),q0=project(154.4,45.9),center=[(p0[0]+q0[0])/2,(p0[1]+q0[1])/2];
+for(const [w,h] of [[240,330],[320,400],[390,640],[430,800],[740,240],[1440,800]]){
+ const fit=Math.max(.08,Math.min((w-Math.min(36,w*.12))/(q0[0]-p0[0]),(h-Math.min(100,h*.26))/(q0[1]-p0[1])));
+ const check=(z,c=center,r='jp',enabled=true)=>national(r,z,fit,enabled,c,w,h);
+ assert(check(fit),'fit '+w);assert(check(fit*.5),'zoom out '+w);assert(!check(fit*1.02),'small zoom '+w);assert(!check(fit*1.65),'regional zoom '+w);assert(!check(fit*10),'street zoom '+w);
+ assert(!check(fit,[center[0]+w/fit,center[1]]),'horizontal pan '+w);assert(!check(fit,[center[0],center[1]+h/fit]),'vertical pan '+w);assert(!check(fit,center,'eu'),'Europe');assert(!check(fit,center,'jp',false),'setting off');
+}
+const node={dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;}};
+const visibility=new Function('$',app.slice(app.indexOf('function setPrefFillVisibility('),app.indexOf('function prefOverviewNow('))+';return setPrefFillVisibility')(()=>node);
+visibility(false);assert.equal(node.attrs.display,'none');assert.equal(node.dataset.overview,'off');visibility(true);assert.equal(node.attrs.display,'inline');assert.equal(node.dataset.overview,'on');
+assert(app.includes('function scheduleCamera(){setPrefFillVisibility(prefOverviewNow());'));
+console.log('PASS: strict national extent, tiny zoom, pan, portrait/landscape, immediate layer hiding and retained overscan');
