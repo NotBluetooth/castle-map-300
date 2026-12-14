@@ -1,0 +1,31 @@
+name = "castle-trip-ai"
+main = "worker.mjs"
+compatibility_date = "2026-12-14"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://notbluetooth.github.io"
+AI_ENABLED = "false"
+GATEWAY_ID = "default"
+
+[ai]
+binding = "AI"
+
+[browser]
+binding = "BROWSER"
+
+[[durable_objects.bindings]]
+name = "DAILY_QUOTA"
+class_name = "DailyQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyQuota"]
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1201"
+simple = { limit = 3, period = 60 }
+
+[observability]
+enabled = false
