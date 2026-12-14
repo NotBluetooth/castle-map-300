@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/ai-trip-release-v109
+      - fix/ai-consent-persistent-v111
   workflow_dispatch:
 permissions:
   contents: read
