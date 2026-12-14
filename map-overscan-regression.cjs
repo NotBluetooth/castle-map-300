@@ -1,0 +1,7 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const app=fs.readFileSync(__dirname+'/app.js','utf8'),shared=fs.readFileSync(__dirname+'/shared-map.js','utf8');
+const {mapOverscan,previewCovers}=new Function(app.slice(app.indexOf('function mapOverscan('),app.indexOf('let mapPadding='))+';return {mapOverscan,previewCovers}')(),p=mapOverscan(390,844);assert.deepEqual(p,{x:78,y:169});assert(previewCovers(390,844,p,1,60,-120));assert(!previewCovers(390,844,p,1,79,0));assert(previewCovers(390,844,p,.85,29.25,63.3));assert(!previewCovers(390,844,p,.6,78,168.8));
+const plan=new Function('WORLD','clamp',shared.slice(shared.indexOf('function bufferedTilePlan('),shared.indexOf('function draw(ctx,view)'))+';return bufferedTilePlan')(40075000,(v,a,b)=>Math.min(b,Math.max(a,v)));
+for(const [w,h,res] of [[390,844,8],[1440,900,30],[240,480,100],[2560,1440,2500]]){const p=mapOverscan(w,h),v={res,a:[-w*res/2,-h*res/2],b:[w*res/2,h*res/2]},expanded={res,visibleA:v.a,visibleB:v.b,a:[v.a[0]-p.x*res,v.a[1]-p.y*res],b:[v.b[0]+p.x*res,v.b[1]+p.y*res]},bounds={min:0,max:16},lo=[-20037500,-20037500],hi=[20037500,20037500],a=plan(v,bounds,lo,hi),b=plan(expanded,bounds,lo,hi);assert(a&&b);assert.equal(a.z,b.z);assert(b.tiles.length>=a.tiles.length&&b.tiles.length<=80);assert(a.tiles.every(t=>b.tiles.some(u=>t.x===u.x&&t.y===u.y)));}
+console.log('PASS: bounded overscan, pan/zoom coverage, visible tile resolution and priority');
