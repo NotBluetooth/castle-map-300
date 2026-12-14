@@ -2,7 +2,7 @@ name: Diagnose deployed AI
 on:
   push:
     branches: [fix/ai-response-v119]
-    paths: [".github/workflows/ai-public-probe.yml","ai-worker/public-probe.mjs"]
+    paths: [".github/workflows/ai-public-probe.yml","ai-worker/public-probe.mjs","ai-worker/backup-probe.mjs"]
 permissions:
   contents: read
 jobs:
@@ -17,4 +17,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright-core@1.57.0
-      - run: node ai-worker/public-probe.mjs
+      - run: node ai-worker/backup-probe.mjs
