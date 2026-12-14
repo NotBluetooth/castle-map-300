@@ -1,0 +1,33 @@
+name: AI release candidate checks
+on:
+  push:
+    branches:
+      - feature/ai-trip-release-v109
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /version.json
+            /sw.js
+            /ai-worker/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Checkout exact release assets only
+        run: |
+          node -e 'const j=require("./version.json");console.log(j.files.filter(x=>x!=="./").map(x=>"/"+x.slice(2)).join("\n"));console.log("/sw.js\n/ai-worker/")' | git sparse-checkout set --no-cone --stdin
+      - run: node --check app.js && node --check ai-trip.js && node --check ai-anonymous.js && node --check sw.js
+      - run: node --test ai-worker/anonymous.test.mjs
+      - run: node ai-worker/verify-release.mjs
+      - run: npm install --no-save --no-package-lock playwright-core@1.57.0
+      - run: node ai-worker/browser.test.mjs

@@ -1,0 +1,47 @@
+/* AI is a separate screen; no map or record state is replaced. */
+#app #primary-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+#ai-trip-dialog[data-primary-screen][open]{display:flex;flex-direction:column;gap:0;padding:env(safe-area-inset-top) 0 0;overflow:hidden;box-sizing:border-box}
+#ai-trip-dialog *{box-sizing:border-box}
+#ai-trip-dialog [hidden]{display:none!important}
+#ai-trip-dialog .ai-shell{display:flex;flex-direction:column;min-height:0;width:100%;max-width:960px;flex:1;margin:0 auto;padding-inline:max(12px,env(safe-area-inset-left))}
+#ai-trip-dialog .ai-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 8px}
+#ai-trip-dialog .ai-head h2{font-size:clamp(18px,5vw,25px);margin:0;line-height:1.3}
+#ai-trip-dialog .ai-head small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(62vw,620px)}
+#ai-trip-dialog button,#ai-trip-dialog a{min-height:42px}
+#ai-trip-dialog .ai-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;border:1px solid var(--line);background:var(--surface);border-radius:13px;flex:none}
+#ai-trip-dialog .ai-tabs button{font-size:12px;line-height:1.2;padding:4px 1px;min-width:0;border:none;background:transparent;border-radius:9px;color:var(--muted)}
+#ai-trip-dialog .ai-tabs button[aria-selected=true]{background:var(--paper);color:var(--accent);font-weight:800}
+#ai-trip-dialog .ai-panel{min-height:0;flex:1;overflow:auto;padding:12px 0;overscroll-behavior:contain}
+#ai-trip-dialog .ai-chat-panel{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+#ai-trip-messages{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 2px 12px;display:flex;flex-direction:column;gap:12px}
+#ai-trip-dialog .ai-welcome{margin:auto 0;padding:12px 0;display:grid;gap:8px}
+#ai-trip-dialog .ai-welcome h3{margin:0;font-size:24px}
+#ai-trip-dialog p{line-height:1.65;margin:4px 0;overflow-wrap:anywhere}
+#ai-trip-dialog .ai-suggestion{background:var(--surface);text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px}
+#ai-trip-dialog .ai-message{max-width:90%;min-width:0;align-self:flex-start;padding:10px 13px;background:var(--surface);border:1px solid var(--line);border-radius:15px 15px 15px 4px}
+#ai-trip-dialog .ai-user{align-self:flex-end;background:var(--paper);border-color:var(--accent);border-radius:15px 15px 4px 15px}
+#ai-trip-dialog .ai-msg-label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+#ai-trip-dialog .ai-msg-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:15px}
+#ai-trip-dialog .ai-inline-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:7px}
+#ai-trip-dialog .ai-sources,#ai-trip-dialog .ai-checks{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}
+#ai-trip-dialog .ai-sources a,#ai-trip-dialog .ai-sources small{display:block;overflow-wrap:anywhere}
+#ai-trip-dialog .ai-composer{flex:none;display:flex;gap:7px;align-items:flex-end;padding:8px 0;background:var(--paper)}
+#ai-trip-dialog textarea{width:100%;min-width:0;font:inherit;font-size:16px;resize:vertical;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:10px}
+#ai-trip-input{flex:1;min-height:48px;max-height:140px;resize:none!important}
+#ai-trip-dialog .ai-composer button{flex:none;padding-inline:12px;min-height:46px}
+#ai-trip-status,#ai-trip-config-note{font-size:12px;color:var(--muted);margin:4px 0;line-height:1.4;overflow-wrap:anywhere;flex:none}
+#ai-trip-dialog .ai-day{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:12px;margin:12px 0}
+#ai-trip-dialog .ai-day h4{margin:0 0 10px;font-size:17px}
+#ai-trip-dialog .ai-item{display:grid;grid-template-columns:minmax(64px,auto) 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#ai-trip-dialog .ai-time{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#ai-trip-dialog .ai-warning{border-left:3px solid #a86e18;padding-left:9px;font-size:13px}
+#ai-trip-dialog .ai-empty{padding:24px 10px;text-align:center;color:var(--muted)}
+#ai-trip-dialog .ai-map-stop,#ai-trip-dialog .ai-history-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#ai-trip-dialog .ai-map-stop strong,#ai-trip-dialog .ai-history-row button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+#ai-trip-map svg{display:block;width:100%;max-height:60dvh;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+#ai-trip-dialog small{color:var(--muted)}
+#ai-trip-dialog .ai-quiet{font-size:12px}
+#ai-trip-dialog .ai-map-note{display:block}
+@media(min-width:800px){#ai-trip-dialog .ai-shell{padding-inline:20px}#ai-trip-dialog .ai-message{max-width:75%}}
+@media(max-height:480px){#ai-trip-dialog .ai-head{padding-block:3px}#ai-trip-dialog .ai-head small{display:none}#ai-trip-dialog .ai-tabs button{min-height:32px}#ai-trip-dialog .ai-panel{padding-top:5px}#ai-trip-dialog .ai-composer{padding-block:3px}}
+@media(prefers-reduced-motion:reduce){#ai-trip-dialog *{scroll-behavior:auto!important;transition:none!important}}
