@@ -1,5 +1,5 @@
 {
-  "version": "10.2.102",
+  "version": "10.2.103",
   "files": [
     "./",
     "./index.html",
@@ -71,16 +71,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 86813,
-      "sha256": "55a33d95f5ac9d11fc28c1f1a78adc056823fd2c22442eeb961e22c3ab3f41cf"
+      "bytes": 86894,
+      "sha256": "bc1a59a101a05d5e1e2fc6777ee9477efa47340c4d57530983477629dcd4a5ea"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 213228,
-      "sha256": "0472401b3619ca9df2002158a0514d014f59d16909f858d7fb1316956b29ff5f"
+      "bytes": 219385,
+      "sha256": "73388152af9d4512484dd8216ce98258088973184b70614ae447e38d26ad0d86"
     },
     "data.js": {
       "bytes": 221390,
@@ -159,8 +159,8 @@
       "sha256": "75d9483d5061637ecd73cdb04b163b30a74f3e00d0f4654ce63d3ccfea51e410"
     },
     "premium.js": {
-      "bytes": 17686,
-      "sha256": "32ee2a361c9484a7a35cc3af74158395dae1ed40845cb9a5f684c6d2b571702c"
+      "bytes": 17833,
+      "sha256": "873588d98c185a5a5c09d1c125fa3c7f4039dcf6ff576a4761fe7b03a8e9c7df"
     },
     "online-map.js": {
       "bytes": 626,
@@ -183,8 +183,8 @@
       "sha256": "f739bb09a9094ab77f141d409d42eb9439da5fdc79874cfec95ddf974a2d9ccc"
     },
     "museums.js": {
-      "bytes": 21230,
-      "sha256": "87046433a291636028815bd4617d8c9c54e572ec484e2eb42e40385b2927467a"
+      "bytes": 21371,
+      "sha256": "1999ea73e5f763ebaa0db4c8fe6db35f5897f68d6b8e726681836eefe1b32e25"
     },
     "museums.css": {
       "bytes": 6662,
@@ -200,7 +200,7 @@
     },
     "guide.js": {
       "bytes": 253332,
-      "sha256": "81b04efb425f4b1049e968c67664de9457307dcea94095fcb2aa131334f48627"
+      "sha256": "32f816617c27fba272513887dc34f4d36d357801547977088e006cbcd0580d16"
     },
     "guide.css": {
       "bytes": 64466,
@@ -323,8 +323,8 @@
       "sha256": "6fe35c317ff5cebe90209b518d290db7db99a8d0ac41f25d695f42141ea9bb8f"
     },
     "universal-ui.css": {
-      "bytes": 51684,
-      "sha256": "c38263e2bb26c3c9a774401f56e9ba2f04a5d74aa8f3e158835e21bc3a6fc20b"
+      "bytes": 53981,
+      "sha256": "e337697e92b45ff58bcac83417744b9b770f7e824b7635efa91a3b0aeddbf266"
     },
     "offline-download.js": {
       "bytes": 8174,
