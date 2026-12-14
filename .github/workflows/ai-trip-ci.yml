@@ -1,0 +1,31 @@
+name: AI trip planner checks
+on:
+  push:
+    branches:
+      - feature/ai-trip-ready-v106
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /app.js
+            /sw.js
+            /version.json
+            /ai-trip.js
+            /ai-trip.css
+            /ai-worker/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check ai-trip.js && node --check app.js && node --check sw.js && node --check ai-worker/worker.mjs
+      - run: node --test ai-worker/worker.test.mjs
+      - run: node ai-worker/verify-release.mjs
