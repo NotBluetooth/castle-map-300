@@ -1,0 +1,1637 @@
+{
+  "schema": 1,
+  "year": 1560,
+  "label": "1560年頃（年内変動のある参考シナリオ）",
+  "status": "provisional-roster",
+  "warning": "勢力名・本拠の地域別候補。全件の一次史料確認、同時点での独立性、精密領域は未完了。座標は既存SVG上の作図用概算点であり史料座標ではない。",
+  "commonSources": [
+    "https://samurai.ufirst.jp/sengoku-map/ja/kuni",
+    "https://samurai.ufirst.jp/sengoku-map/ja/1560",
+    "https://miru-lab.jp/contents/sengoku-map",
+    "https://wich.co.jp/sengoku/seiryoku/"
+  ],
+  "regionalSources": {
+    "dewa": [
+      "https://common3.pref.akita.lg.jp/genkimura/archive/contents-196"
+    ],
+    "bizen": [
+      "https://www.pref.okayama.lg.jp/site/kodai/622716.html",
+      "https://www.city.bizen.lg.jp/soshiki/33/551.html"
+    ],
+    "harima": [
+      "https://www.city.bizen.lg.jp/soshiki/33/551.html"
+    ],
+    "bitchu": [
+      "https://www.pref.okayama.lg.jp/site/kodai/622716.html"
+    ],
+    "mimasaka": [
+      "https://samurai.ufirst.jp/sengoku-map/en/kuni/美作国",
+      "https://www.pref.okayama.lg.jp/site/kodai/622716.html"
+    ],
+    "hitachi": [
+      "https://samurai.ufirst.jp/sengoku-map/ja/kuni/常陸国"
+    ],
+    "tosa": [
+      "https://samurai.ufirst.jp/sengoku-map/en/kuni/土佐国?year=1560"
+    ],
+    "higo": [
+      "https://samurai.ufirst.jp/sengoku-map/ja/kuni/肥後国"
+    ]
+  },
+  "notes": {
+    "ando_hiyama": "檜山・湊の別系統。統合以前。",
+    "ando_minato": "檜山・湊の別系統。統合以前。",
+    "uragami_masamune": "宗景と対立した政宗方。室津。",
+    "uragami_munekage": "政宗と対立した宗景方。天神山。",
+    "ukita": "1560年頃は浦上宗景の家臣。独立大名扱いではない。",
+    "hachinohe": "南部一族の別系統。従属関係は精査要。",
+    "matsudaira": "今川方から自立への移行期。",
+    "uesugi": "1560年時点は長尾景虎。北信濃は係争域の近似。",
+    "honma_kawarada": "佐渡本間氏の別系統。",
+    "honma_hamochi": "佐渡本間氏の別系統。",
+    "honma_kuchi": "佐渡本間氏の別系統。",
+    "honma_sawane": "佐渡本間氏の別系統。",
+    "shibuya": "諸家集約。各支族の分割は未完成。",
+    "yuri": "国人諸家集約。個別分割は未完成。",
+    "matsunaga": "三好方。",
+    "kikkawa": "毛利両川の一翼。",
+    "kobayakawa": "毛利両川の一翼。",
+    "shimazu_sasshu": "島津宗家とは別系統。",
+    "kiso": "武田方への従属関係。",
+    "sakai": "自治都市。",
+    "iga_league": "自治的な惣国。",
+    "koya": "寺社領。",
+    "honganji": "門徒の広域連合。地方単位分離は未完成。"
+  },
+  "capitals": {
+    "ashikaga": "yamashiro",
+    "miyoshi": "settsu",
+    "imagawa": "suruga",
+    "hojo": "sagami",
+    "takeda": "kai",
+    "uesugi": "echigo",
+    "satomi": "awa-boso",
+    "date": "mutsu",
+    "mori": "aki",
+    "amago": "izumo",
+    "otomo": "bungo",
+    "honganji": "settsu",
+    "shimazu": "satsuma",
+    "uragami_masamune": "harima",
+    "uragami_munekage": "bizen",
+    "kobayakawa": "aki",
+    "hatakeyama_kii": "kii"
+  },
+  "allegiances": {
+    "ukita": "uragami_munekage",
+    "matsunaga": "miyoshi",
+    "miyoshi_awa": "miyoshi",
+    "ataka": "miyoshi",
+    "sogo": "miyoshi",
+    "kikkawa": "mori",
+    "kobayakawa": "mori",
+    "mimura": "mori",
+    "masaki": "satomi",
+    "kiso": "takeda",
+    "okudaira": "imagawa",
+    "honjo": "uesugi",
+    "nakajo": "uesugi"
+  },
+  "roster": {
+    "yamashiro": [
+      {
+        "tag": "ashikaga",
+        "name": "足利将軍家",
+        "x": 355,
+        "y": 609,
+        "place": "京都"
+      },
+      {
+        "tag": "miyoshi",
+        "name": "三好宗家",
+        "x": 363,
+        "y": 625,
+        "place": "南山城"
+      }
+    ],
+    "yamato": [
+      {
+        "tag": "matsunaga",
+        "name": "松永氏",
+        "x": 360,
+        "y": 630,
+        "place": "多聞山・信貴山"
+      },
+      {
+        "tag": "tsutsui",
+        "name": "筒井氏",
+        "x": 355,
+        "y": 642,
+        "place": "筒井"
+      },
+      {
+        "tag": "toichi",
+        "name": "十市氏",
+        "x": 369,
+        "y": 649,
+        "place": "十市"
+      }
+    ],
+    "kawachi": [
+      {
+        "tag": "miyoshi",
+        "name": "三好宗家",
+        "x": 350,
+        "y": 635,
+        "place": "飯盛山"
+      },
+      {
+        "tag": "hatakeyama_kii",
+        "name": "紀伊河内畠山氏",
+        "x": 351,
+        "y": 646,
+        "place": "高屋周辺"
+      }
+    ],
+    "izumi": [
+      {
+        "tag": "miyoshi",
+        "name": "三好宗家",
+        "x": 335,
+        "y": 649,
+        "place": "和泉南部"
+      },
+      {
+        "tag": "sakai",
+        "name": "堺自治都市",
+        "x": 345,
+        "y": 639,
+        "place": "堺"
+      }
+    ],
+    "settsu": [
+      {
+        "tag": "miyoshi",
+        "name": "三好宗家",
+        "x": 345,
+        "y": 618,
+        "place": "芥川山"
+      },
+      {
+        "tag": "honganji",
+        "name": "本願寺",
+        "x": 348,
+        "y": 634,
+        "place": "石山"
+      }
+    ],
+    "iga": [
+      {
+        "tag": "iga_league",
+        "name": "伊賀惣国一揆",
+        "x": 378,
+        "y": 630,
+        "place": "伊賀"
+      }
+    ],
+    "ise": [
+      {
+        "tag": "kitabatake",
+        "name": "北畠氏",
+        "x": 392,
+        "y": 643,
+        "place": "多気"
+      },
+      {
+        "tag": "nagano_ise",
+        "name": "長野工藤氏",
+        "x": 392,
+        "y": 626,
+        "place": "長野"
+      },
+      {
+        "tag": "seki",
+        "name": "関氏",
+        "x": 384,
+        "y": 610,
+        "place": "亀山"
+      }
+    ],
+    "shima": [
+      {
+        "tag": "kuki",
+        "name": "九鬼氏",
+        "x": 407,
+        "y": 646,
+        "place": "波切"
+      }
+    ],
+    "owari": [
+      {
+        "tag": "oda",
+        "name": "織田弾正忠家",
+        "x": 409,
+        "y": 606,
+        "place": "清洲"
+      },
+      {
+        "tag": "imagawa",
+        "name": "今川氏",
+        "x": 418,
+        "y": 622,
+        "place": "鳴海・大高周辺"
+      }
+    ],
+    "mikawa": [
+      {
+        "tag": "matsudaira",
+        "name": "松平宗家",
+        "x": 428,
+        "y": 621,
+        "place": "岡崎"
+      },
+      {
+        "tag": "imagawa",
+        "name": "今川氏",
+        "x": 449,
+        "y": 620,
+        "place": "東三河"
+      },
+      {
+        "tag": "okudaira",
+        "name": "奥平氏",
+        "x": 441,
+        "y": 608,
+        "place": "作手"
+      }
+    ],
+    "totomi": [
+      {
+        "tag": "imagawa",
+        "name": "今川氏",
+        "x": 460,
+        "y": 614,
+        "place": "曳馬"
+      }
+    ],
+    "suruga": [
+      {
+        "tag": "imagawa",
+        "name": "今川氏",
+        "x": 485,
+        "y": 608,
+        "place": "駿府"
+      }
+    ],
+    "izu": [
+      {
+        "tag": "hojo",
+        "name": "後北条氏",
+        "x": 507,
+        "y": 613,
+        "place": "韮山"
+      }
+    ],
+    "kai": [
+      {
+        "tag": "takeda",
+        "name": "甲斐武田氏",
+        "x": 491,
+        "y": 580,
+        "place": "躑躅ヶ崎"
+      }
+    ],
+    "sagami": [
+      {
+        "tag": "hojo",
+        "name": "後北条氏",
+        "x": 512,
+        "y": 591,
+        "place": "小田原"
+      }
+    ],
+    "musashi": [
+      {
+        "tag": "hojo",
+        "name": "後北条氏",
+        "x": 526,
+        "y": 578,
+        "place": "江戸・河越"
+      },
+      {
+        "tag": "ota",
+        "name": "岩付太田氏",
+        "x": 530,
+        "y": 555,
+        "place": "岩付"
+      },
+      {
+        "tag": "narita",
+        "name": "成田氏",
+        "x": 510,
+        "y": 550,
+        "place": "忍"
+      }
+    ],
+    "awa-boso": [
+      {
+        "tag": "satomi",
+        "name": "里見氏",
+        "x": 550,
+        "y": 608,
+        "place": "安房"
+      }
+    ],
+    "kazusa": [
+      {
+        "tag": "satomi",
+        "name": "里見氏",
+        "x": 556,
+        "y": 595,
+        "place": "南部"
+      },
+      {
+        "tag": "sakai_kazusa",
+        "name": "上総酒井氏",
+        "x": 568,
+        "y": 575,
+        "place": "土気・東金"
+      },
+      {
+        "tag": "masaki",
+        "name": "正木氏",
+        "x": 574,
+        "y": 595,
+        "place": "大多喜"
+      }
+    ],
+    "shimosa": [
+      {
+        "tag": "chiba",
+        "name": "千葉氏",
+        "x": 577,
+        "y": 565,
+        "place": "本佐倉"
+      },
+      {
+        "tag": "yuki",
+        "name": "結城氏",
+        "x": 555,
+        "y": 543,
+        "place": "結城"
+      },
+      {
+        "tag": "koga",
+        "name": "古河公方足利家",
+        "x": 541,
+        "y": 542,
+        "place": "古河"
+      },
+      {
+        "tag": "hara",
+        "name": "原氏",
+        "x": 553,
+        "y": 567,
+        "place": "小金"
+      }
+    ],
+    "hitachi": [
+      {
+        "tag": "satake",
+        "name": "佐竹氏",
+        "x": 574,
+        "y": 514,
+        "place": "太田"
+      },
+      {
+        "tag": "edo",
+        "name": "常陸江戸氏",
+        "x": 580,
+        "y": 537,
+        "place": "水戸"
+      },
+      {
+        "tag": "oda_hitachi",
+        "name": "常陸小田氏",
+        "x": 556,
+        "y": 551,
+        "place": "小田"
+      },
+      {
+        "tag": "daijo",
+        "name": "大掾氏",
+        "x": 567,
+        "y": 548,
+        "place": "府中"
+      },
+      {
+        "tag": "kashima",
+        "name": "鹿島氏",
+        "x": 585,
+        "y": 560,
+        "place": "鹿島"
+      }
+    ],
+    "omi": [
+      {
+        "tag": "asai",
+        "name": "浅井氏",
+        "x": 379,
+        "y": 579,
+        "place": "江北・小谷"
+      },
+      {
+        "tag": "rokkaku",
+        "name": "六角氏",
+        "x": 383,
+        "y": 607,
+        "place": "江南・観音寺"
+      },
+      {
+        "tag": "kutsuki",
+        "name": "朽木氏",
+        "x": 365,
+        "y": 588,
+        "place": "朽木"
+      }
+    ],
+    "mino": [
+      {
+        "tag": "saito",
+        "name": "斎藤氏",
+        "x": 409,
+        "y": 591,
+        "place": "稲葉山"
+      },
+      {
+        "tag": "endo",
+        "name": "遠藤氏",
+        "x": 411,
+        "y": 565,
+        "place": "郡上"
+      }
+    ],
+    "hida": [
+      {
+        "tag": "miki",
+        "name": "三木・姉小路氏",
+        "x": 418,
+        "y": 565,
+        "place": "南飛騨"
+      },
+      {
+        "tag": "ema",
+        "name": "江馬氏",
+        "x": 436,
+        "y": 539,
+        "place": "高原郷"
+      },
+      {
+        "tag": "uchigashima",
+        "name": "内ヶ島氏",
+        "x": 408,
+        "y": 543,
+        "place": "白川郷"
+      }
+    ],
+    "shinano": [
+      {
+        "tag": "takeda",
+        "name": "甲斐武田氏",
+        "x": 459,
+        "y": 562,
+        "place": "中南部"
+      },
+      {
+        "tag": "uesugi",
+        "name": "越後長尾氏",
+        "x": 465,
+        "y": 516,
+        "place": "北信濃係争圏"
+      },
+      {
+        "tag": "kiso",
+        "name": "木曾氏",
+        "x": 437,
+        "y": 573,
+        "place": "木曽"
+      }
+    ],
+    "kozuke": [
+      {
+        "tag": "hojo",
+        "name": "後北条氏",
+        "x": 521,
+        "y": 545,
+        "place": "南東部"
+      },
+      {
+        "tag": "nagano",
+        "name": "長野氏",
+        "x": 497,
+        "y": 537,
+        "place": "箕輪"
+      },
+      {
+        "tag": "yura",
+        "name": "由良氏",
+        "x": 525,
+        "y": 536,
+        "place": "金山"
+      }
+    ],
+    "shimotsuke": [
+      {
+        "tag": "utsunomiya",
+        "name": "下野宇都宮氏",
+        "x": 546,
+        "y": 517,
+        "place": "宇都宮"
+      },
+      {
+        "tag": "nasu",
+        "name": "那須氏",
+        "x": 551,
+        "y": 501,
+        "place": "那須"
+      },
+      {
+        "tag": "oyama",
+        "name": "小山氏",
+        "x": 543,
+        "y": 536,
+        "place": "祇園"
+      },
+      {
+        "tag": "sano",
+        "name": "佐野氏",
+        "x": 527,
+        "y": 531,
+        "place": "唐沢山"
+      },
+      {
+        "tag": "mibu",
+        "name": "壬生氏",
+        "x": 536,
+        "y": 523,
+        "place": "壬生"
+      },
+      {
+        "tag": "nagao_ashikaga",
+        "name": "足利長尾氏",
+        "x": 525,
+        "y": 524,
+        "place": "足利"
+      }
+    ],
+    "mutsu": [
+      {
+        "tag": "nanbu",
+        "name": "三戸南部氏",
+        "x": 575,
+        "y": 271,
+        "place": "三戸・津軽方面"
+      },
+      {
+        "tag": "hachinohe",
+        "name": "八戸南部氏",
+        "x": 615,
+        "y": 282,
+        "place": "根城"
+      },
+      {
+        "tag": "shiba_oshu",
+        "name": "奥州斯波氏",
+        "x": 600,
+        "y": 335,
+        "place": "高水寺"
+      },
+      {
+        "tag": "waga",
+        "name": "和賀氏",
+        "x": 585,
+        "y": 355,
+        "place": "和賀"
+      },
+      {
+        "tag": "hienuki",
+        "name": "稗貫氏",
+        "x": 605,
+        "y": 355,
+        "place": "稗貫"
+      },
+      {
+        "tag": "kasai",
+        "name": "葛西氏",
+        "x": 620,
+        "y": 391,
+        "place": "石巻・牡鹿方面"
+      },
+      {
+        "tag": "osaki",
+        "name": "大崎氏",
+        "x": 587,
+        "y": 396,
+        "place": "古川"
+      },
+      {
+        "tag": "rusu",
+        "name": "留守氏",
+        "x": 607,
+        "y": 414,
+        "place": "岩切"
+      },
+      {
+        "tag": "date",
+        "name": "伊達氏",
+        "x": 568,
+        "y": 444,
+        "place": "伊達"
+      },
+      {
+        "tag": "soma",
+        "name": "相馬氏",
+        "x": 617,
+        "y": 450,
+        "place": "小高"
+      },
+      {
+        "tag": "ashina",
+        "name": "蘆名氏",
+        "x": 548,
+        "y": 470,
+        "place": "黒川"
+      },
+      {
+        "tag": "iwaki",
+        "name": "岩城氏",
+        "x": 616,
+        "y": 493,
+        "place": "大館"
+      },
+      {
+        "tag": "tamura",
+        "name": "田村氏",
+        "x": 601,
+        "y": 477,
+        "place": "三春"
+      },
+      {
+        "tag": "nihonmatsu",
+        "name": "二本松畠山氏",
+        "x": 581,
+        "y": 461,
+        "place": "二本松"
+      },
+      {
+        "tag": "nikaido",
+        "name": "二階堂氏",
+        "x": 580,
+        "y": 485,
+        "place": "須賀川"
+      },
+      {
+        "tag": "shirakawa",
+        "name": "白河結城氏",
+        "x": 566,
+        "y": 500,
+        "place": "白河"
+      },
+      {
+        "tag": "ishikawa_mutsu",
+        "name": "陸奥石川氏",
+        "x": 594,
+        "y": 495,
+        "place": "石川"
+      }
+    ],
+    "dewa": [
+      {
+        "tag": "ando_hiyama",
+        "name": "檜山安東氏",
+        "x": 535,
+        "y": 316,
+        "place": "檜山"
+      },
+      {
+        "tag": "ando_minato",
+        "name": "湊安東氏",
+        "x": 540,
+        "y": 347,
+        "place": "土崎湊"
+      },
+      {
+        "tag": "tozawa",
+        "name": "戸沢氏",
+        "x": 568,
+        "y": 350,
+        "place": "角館"
+      },
+      {
+        "tag": "onodera",
+        "name": "小野寺氏",
+        "x": 567,
+        "y": 374,
+        "place": "横手"
+      },
+      {
+        "tag": "yuri",
+        "name": "由利衆",
+        "x": 536,
+        "y": 374,
+        "place": "由利"
+      },
+      {
+        "tag": "daihoji",
+        "name": "大宝寺氏",
+        "x": 539,
+        "y": 408,
+        "place": "庄内"
+      },
+      {
+        "tag": "mogami",
+        "name": "最上氏",
+        "x": 570,
+        "y": 426,
+        "place": "山形"
+      },
+      {
+        "tag": "date",
+        "name": "伊達氏",
+        "x": 563,
+        "y": 451,
+        "place": "米沢"
+      },
+      {
+        "tag": "asari",
+        "name": "浅利氏",
+        "x": 570,
+        "y": 313,
+        "place": "比内"
+      }
+    ],
+    "wakasa": [
+      {
+        "tag": "takeda_wakasa",
+        "name": "若狭武田氏",
+        "x": 361,
+        "y": 585,
+        "place": "小浜"
+      },
+      {
+        "tag": "henmi",
+        "name": "逸見氏",
+        "x": 346,
+        "y": 584,
+        "place": "高浜"
+      }
+    ],
+    "echizen": [
+      {
+        "tag": "asakura",
+        "name": "朝倉氏",
+        "x": 390,
+        "y": 566,
+        "place": "一乗谷"
+      }
+    ],
+    "kaga": [
+      {
+        "tag": "honganji",
+        "name": "本願寺",
+        "x": 397,
+        "y": 539,
+        "place": "加賀門徒"
+      }
+    ],
+    "noto": [
+      {
+        "tag": "hatakeyama_noto",
+        "name": "能登畠山氏",
+        "x": 416,
+        "y": 495,
+        "place": "七尾"
+      }
+    ],
+    "etchu": [
+      {
+        "tag": "jinbo",
+        "name": "神保氏",
+        "x": 420,
+        "y": 523,
+        "place": "富山"
+      },
+      {
+        "tag": "shiina",
+        "name": "椎名氏",
+        "x": 440,
+        "y": 514,
+        "place": "松倉"
+      },
+      {
+        "tag": "honganji",
+        "name": "本願寺",
+        "x": 410,
+        "y": 534,
+        "place": "越中西部門徒"
+      }
+    ],
+    "echigo": [
+      {
+        "tag": "uesugi",
+        "name": "越後長尾氏",
+        "x": 470,
+        "y": 493,
+        "place": "春日山"
+      },
+      {
+        "tag": "honjo",
+        "name": "本庄氏",
+        "x": 529,
+        "y": 435,
+        "place": "村上"
+      },
+      {
+        "tag": "nakajo",
+        "name": "中条氏",
+        "x": 525,
+        "y": 454,
+        "place": "鳥坂"
+      }
+    ],
+    "sado": [
+      {
+        "tag": "honma_kawarada",
+        "name": "河原田本間氏",
+        "x": 475,
+        "y": 439,
+        "place": "河原田"
+      },
+      {
+        "tag": "honma_hamochi",
+        "name": "羽茂本間氏",
+        "x": 471,
+        "y": 451,
+        "place": "羽茂"
+      },
+      {
+        "tag": "honma_kuchi",
+        "name": "久知本間氏",
+        "x": 480,
+        "y": 436,
+        "place": "久知"
+      },
+      {
+        "tag": "honma_sawane",
+        "name": "沢根本間氏",
+        "x": 470,
+        "y": 440,
+        "place": "沢根"
+      }
+    ],
+    "tamba": [
+      {
+        "tag": "naito",
+        "name": "内藤宗勝方",
+        "x": 349,
+        "y": 607,
+        "place": "八木"
+      },
+      {
+        "tag": "hatano",
+        "name": "波多野氏",
+        "x": 335,
+        "y": 610,
+        "place": "八上"
+      },
+      {
+        "tag": "akai",
+        "name": "赤井氏",
+        "x": 329,
+        "y": 595,
+        "place": "黒井"
+      }
+    ],
+    "tango": [
+      {
+        "tag": "isshiki",
+        "name": "一色氏",
+        "x": 333,
+        "y": 582,
+        "place": "丹後"
+      }
+    ],
+    "tajima": [
+      {
+        "tag": "yamana_tajima",
+        "name": "但馬山名氏",
+        "x": 309,
+        "y": 593,
+        "place": "此隅山"
+      }
+    ],
+    "inaba": [
+      {
+        "tag": "yamana_inaba",
+        "name": "因幡山名氏",
+        "x": 287,
+        "y": 589,
+        "place": "因幡"
+      },
+      {
+        "tag": "takeda_inaba",
+        "name": "因幡武田氏",
+        "x": 278,
+        "y": 596,
+        "place": "鳥取周辺"
+      }
+    ],
+    "hoki": [
+      {
+        "tag": "amago",
+        "name": "尼子氏",
+        "x": 249,
+        "y": 592,
+        "place": "西部"
+      },
+      {
+        "tag": "nanjo",
+        "name": "南条氏",
+        "x": 270,
+        "y": 591,
+        "place": "羽衣石"
+      }
+    ],
+    "izumo": [
+      {
+        "tag": "amago",
+        "name": "尼子氏",
+        "x": 235,
+        "y": 590,
+        "place": "月山富田"
+      }
+    ],
+    "iwami": [
+      {
+        "tag": "mori",
+        "name": "毛利氏",
+        "x": 178,
+        "y": 632,
+        "place": "西部"
+      },
+      {
+        "tag": "amago",
+        "name": "尼子氏",
+        "x": 207,
+        "y": 609,
+        "place": "銀山係争圏"
+      },
+      {
+        "tag": "masuda",
+        "name": "益田氏",
+        "x": 181,
+        "y": 627,
+        "place": "益田"
+      }
+    ],
+    "oki": [
+      {
+        "tag": "oki",
+        "name": "隠岐氏",
+        "x": 241,
+        "y": 545,
+        "place": "隠岐"
+      }
+    ],
+    "harima": [
+      {
+        "tag": "akamatsu",
+        "name": "赤松宗家",
+        "x": 307,
+        "y": 606,
+        "place": "北部"
+      },
+      {
+        "tag": "bessho",
+        "name": "別所氏",
+        "x": 322,
+        "y": 620,
+        "place": "三木"
+      },
+      {
+        "tag": "kodera",
+        "name": "小寺氏",
+        "x": 306,
+        "y": 627,
+        "place": "御着"
+      },
+      {
+        "tag": "akamatsu_tatsuno",
+        "name": "龍野赤松氏",
+        "x": 296,
+        "y": 620,
+        "place": "龍野"
+      },
+      {
+        "tag": "uragami_masamune",
+        "name": "浦上政宗方",
+        "x": 290,
+        "y": 615,
+        "place": "室津"
+      }
+    ],
+    "mimasaka": [
+      {
+        "tag": "amago",
+        "name": "尼子氏",
+        "x": 265,
+        "y": 598,
+        "place": "北西部"
+      },
+      {
+        "tag": "uragami_munekage",
+        "name": "浦上宗景方",
+        "x": 289,
+        "y": 613,
+        "place": "東部"
+      },
+      {
+        "tag": "miura",
+        "name": "美作三浦氏",
+        "x": 269,
+        "y": 606,
+        "place": "高田"
+      }
+    ],
+    "bizen": [
+      {
+        "tag": "uragami_munekage",
+        "name": "浦上宗景方",
+        "x": 287,
+        "y": 623,
+        "place": "天神山"
+      },
+      {
+        "tag": "ukita",
+        "name": "宇喜多氏",
+        "x": 274,
+        "y": 630,
+        "place": "沼"
+      },
+      {
+        "tag": "matsuda",
+        "name": "松田氏",
+        "x": 268,
+        "y": 620,
+        "place": "金川"
+      },
+      {
+        "tag": "uragami_masamune",
+        "name": "浦上政宗方",
+        "x": 265,
+        "y": 637,
+        "place": "西南部"
+      }
+    ],
+    "bitchu": [
+      {
+        "tag": "mimura",
+        "name": "三村氏",
+        "x": 254,
+        "y": 621,
+        "place": "鶴首"
+      },
+      {
+        "tag": "sho",
+        "name": "庄氏",
+        "x": 263,
+        "y": 641,
+        "place": "猿掛"
+      },
+      {
+        "tag": "ishikawa_bitchu",
+        "name": "備中石川氏",
+        "x": 266,
+        "y": 630,
+        "place": "幸山"
+      },
+      {
+        "tag": "niimi",
+        "name": "新見氏",
+        "x": 249,
+        "y": 605,
+        "place": "楪"
+      },
+      {
+        "tag": "tajibe",
+        "name": "多治部氏",
+        "x": 255,
+        "y": 609,
+        "place": "塩城山"
+      }
+    ],
+    "bingo": [
+      {
+        "tag": "mori",
+        "name": "毛利氏",
+        "x": 232,
+        "y": 633,
+        "place": "備後"
+      },
+      {
+        "tag": "kobayakawa",
+        "name": "小早川氏",
+        "x": 231,
+        "y": 646,
+        "place": "沿岸"
+      }
+    ],
+    "aki": [
+      {
+        "tag": "mori",
+        "name": "毛利氏",
+        "x": 208,
+        "y": 637,
+        "place": "吉田郡山"
+      },
+      {
+        "tag": "kikkawa",
+        "name": "吉川氏",
+        "x": 205,
+        "y": 621,
+        "place": "日山"
+      },
+      {
+        "tag": "kobayakawa",
+        "name": "小早川氏",
+        "x": 231,
+        "y": 650,
+        "place": "新高山"
+      }
+    ],
+    "suo": [
+      {
+        "tag": "mori",
+        "name": "毛利氏",
+        "x": 175,
+        "y": 654,
+        "place": "周防"
+      }
+    ],
+    "nagato": [
+      {
+        "tag": "mori",
+        "name": "毛利氏",
+        "x": 147,
+        "y": 640,
+        "place": "長門"
+      }
+    ],
+    "kii": [
+      {
+        "tag": "hatakeyama_kii",
+        "name": "紀伊河内畠山氏",
+        "x": 346,
+        "y": 662,
+        "place": "北部"
+      },
+      {
+        "tag": "negoro",
+        "name": "根来衆",
+        "x": 339,
+        "y": 657,
+        "place": "根来"
+      },
+      {
+        "tag": "saika",
+        "name": "雑賀衆",
+        "x": 326,
+        "y": 665,
+        "place": "雑賀"
+      },
+      {
+        "tag": "koya",
+        "name": "高野山",
+        "x": 359,
+        "y": 658,
+        "place": "高野山"
+      },
+      {
+        "tag": "yukwa",
+        "name": "湯河氏",
+        "x": 346,
+        "y": 679,
+        "place": "日高"
+      },
+      {
+        "tag": "horiuchi",
+        "name": "堀内氏",
+        "x": 381,
+        "y": 689,
+        "place": "熊野"
+      }
+    ],
+    "awaji": [
+      {
+        "tag": "ataka",
+        "name": "安宅氏",
+        "x": 316,
+        "y": 648,
+        "place": "由良"
+      }
+    ],
+    "awa-shikoku": [
+      {
+        "tag": "miyoshi_awa",
+        "name": "阿波三好家",
+        "x": 298,
+        "y": 667,
+        "place": "勝瑞"
+      },
+      {
+        "tag": "ichinomiya",
+        "name": "阿波一宮氏",
+        "x": 288,
+        "y": 678,
+        "place": "一宮"
+      }
+    ],
+    "sanuki": [
+      {
+        "tag": "sogo",
+        "name": "十河氏",
+        "x": 289,
+        "y": 652,
+        "place": "十河"
+      },
+      {
+        "tag": "kosai",
+        "name": "香西氏",
+        "x": 279,
+        "y": 651,
+        "place": "香西"
+      },
+      {
+        "tag": "kagawa",
+        "name": "香川氏",
+        "x": 260,
+        "y": 656,
+        "place": "天霧"
+      },
+      {
+        "tag": "yasutomi",
+        "name": "安富氏",
+        "x": 290,
+        "y": 660,
+        "place": "東讃"
+      }
+    ],
+    "iyo": [
+      {
+        "tag": "kono",
+        "name": "河野氏",
+        "x": 223,
+        "y": 675,
+        "place": "湯築"
+      },
+      {
+        "tag": "utsunomiya_iyo",
+        "name": "伊予宇都宮氏",
+        "x": 207,
+        "y": 707,
+        "place": "大洲"
+      },
+      {
+        "tag": "saionji",
+        "name": "西園寺氏",
+        "x": 209,
+        "y": 730,
+        "place": "宇和"
+      },
+      {
+        "tag": "murakami_noshima",
+        "name": "能島村上氏",
+        "x": 231,
+        "y": 652,
+        "place": "能島"
+      },
+      {
+        "tag": "murakami_kurushima",
+        "name": "来島村上氏",
+        "x": 230,
+        "y": 658,
+        "place": "来島"
+      }
+    ],
+    "tosa": [
+      {
+        "tag": "ichijo",
+        "name": "土佐一条氏",
+        "x": 219,
+        "y": 717,
+        "place": "中村"
+      },
+      {
+        "tag": "tsuno",
+        "name": "津野氏",
+        "x": 239,
+        "y": 703,
+        "place": "半山"
+      },
+      {
+        "tag": "motoyama",
+        "name": "本山氏",
+        "x": 253,
+        "y": 686,
+        "place": "本山・朝倉"
+      },
+      {
+        "tag": "chosokabe",
+        "name": "長宗我部氏",
+        "x": 264,
+        "y": 692,
+        "place": "岡豊"
+      },
+      {
+        "tag": "kosokabe",
+        "name": "香宗我部氏",
+        "x": 273,
+        "y": 692,
+        "place": "香宗"
+      },
+      {
+        "tag": "aki_tosa",
+        "name": "安芸氏",
+        "x": 283,
+        "y": 707,
+        "place": "安芸"
+      },
+      {
+        "tag": "kira",
+        "name": "吉良氏",
+        "x": 252,
+        "y": 703,
+        "place": "吉良"
+      }
+    ],
+    "chikuzen": [
+      {
+        "tag": "otomo",
+        "name": "大友氏",
+        "x": 107,
+        "y": 672,
+        "place": "筑前中部"
+      },
+      {
+        "tag": "munakata",
+        "name": "宗像氏",
+        "x": 114,
+        "y": 649,
+        "place": "宗像"
+      },
+      {
+        "tag": "akizuki",
+        "name": "秋月氏",
+        "x": 120,
+        "y": 687,
+        "place": "古処山"
+      }
+    ],
+    "chikugo": [
+      {
+        "tag": "otomo",
+        "name": "大友氏",
+        "x": 123,
+        "y": 696,
+        "place": "北部"
+      },
+      {
+        "tag": "kamachi",
+        "name": "蒲池氏",
+        "x": 107,
+        "y": 711,
+        "place": "柳川"
+      },
+      {
+        "tag": "kusano",
+        "name": "草野氏",
+        "x": 119,
+        "y": 704,
+        "place": "草野"
+      }
+    ],
+    "buzen": [
+      {
+        "tag": "otomo",
+        "name": "大友氏",
+        "x": 142,
+        "y": 690,
+        "place": "豊前"
+      },
+      {
+        "tag": "mori",
+        "name": "毛利氏",
+        "x": 133,
+        "y": 662,
+        "place": "門司係争圏"
+      }
+    ],
+    "bungo": [
+      {
+        "tag": "otomo",
+        "name": "大友氏",
+        "x": 150,
+        "y": 704,
+        "place": "府内"
+      }
+    ],
+    "hizen": [
+      {
+        "tag": "ryuzoji",
+        "name": "龍造寺氏",
+        "x": 101,
+        "y": 687,
+        "place": "佐賀"
+      },
+      {
+        "tag": "matsura",
+        "name": "松浦氏",
+        "x": 65,
+        "y": 693,
+        "place": "平戸"
+      },
+      {
+        "tag": "arima",
+        "name": "肥前有馬氏",
+        "x": 83,
+        "y": 727,
+        "place": "日野江"
+      },
+      {
+        "tag": "omura",
+        "name": "大村氏",
+        "x": 76,
+        "y": 708,
+        "place": "大村"
+      },
+      {
+        "tag": "goto",
+        "name": "五島宇久氏",
+        "x": 34,
+        "y": 721,
+        "place": "五島"
+      },
+      {
+        "tag": "chiba_hizen",
+        "name": "肥前千葉氏",
+        "x": 90,
+        "y": 691,
+        "place": "小城"
+      }
+    ],
+    "higo": [
+      {
+        "tag": "otomo",
+        "name": "大友氏",
+        "x": 100,
+        "y": 719,
+        "place": "北部"
+      },
+      {
+        "tag": "aso",
+        "name": "阿蘇氏",
+        "x": 136,
+        "y": 733,
+        "place": "阿蘇"
+      },
+      {
+        "tag": "sagara",
+        "name": "相良氏",
+        "x": 116,
+        "y": 759,
+        "place": "人吉・球磨"
+      },
+      {
+        "tag": "kumabe",
+        "name": "隈部氏",
+        "x": 115,
+        "y": 718,
+        "place": "菊池周辺"
+      }
+    ],
+    "hyuga": [
+      {
+        "tag": "ito",
+        "name": "日向伊東氏",
+        "x": 153,
+        "y": 765,
+        "place": "都於郡"
+      },
+      {
+        "tag": "tsuchimochi",
+        "name": "土持氏",
+        "x": 167,
+        "y": 736,
+        "place": "延岡"
+      },
+      {
+        "tag": "hongo",
+        "name": "北郷氏",
+        "x": 140,
+        "y": 795,
+        "place": "都城"
+      },
+      {
+        "tag": "shimazu",
+        "name": "島津宗家",
+        "x": 149,
+        "y": 805,
+        "place": "南部"
+      }
+    ],
+    "osumi": [
+      {
+        "tag": "shimazu",
+        "name": "島津宗家",
+        "x": 139,
+        "y": 784,
+        "place": "北部"
+      },
+      {
+        "tag": "kimotsuki",
+        "name": "肝付氏",
+        "x": 163,
+        "y": 815,
+        "place": "高山"
+      },
+      {
+        "tag": "ijichi",
+        "name": "伊地知氏",
+        "x": 144,
+        "y": 805,
+        "place": "西部"
+      },
+      {
+        "tag": "tanegashima",
+        "name": "種子島氏",
+        "x": 173,
+        "y": 838,
+        "place": "種子島"
+      }
+    ],
+    "satsuma": [
+      {
+        "tag": "shimazu",
+        "name": "島津宗家",
+        "x": 120,
+        "y": 805,
+        "place": "鹿児島"
+      },
+      {
+        "tag": "shimazu_sasshu",
+        "name": "薩州島津家",
+        "x": 109,
+        "y": 764,
+        "place": "出水"
+      },
+      {
+        "tag": "hishikari",
+        "name": "菱刈氏",
+        "x": 139,
+        "y": 766,
+        "place": "菱刈"
+      },
+      {
+        "tag": "shibuya",
+        "name": "渋谷氏諸家",
+        "x": 111,
+        "y": 778,
+        "place": "北薩"
+      }
+    ],
+    "iki": [
+      {
+        "tag": "hata",
+        "name": "波多氏",
+        "x": 76,
+        "y": 669,
+        "place": "壱岐"
+      }
+    ],
+    "tsushima": [
+      {
+        "tag": "so",
+        "name": "宗氏",
+        "x": 59,
+        "y": 636,
+        "place": "対馬"
+      }
+    ]
+  },
+  "modReferences": [
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=2826603870",
+    "https://hoi4-modding.fandom.com/wiki/History/states",
+    "https://hoi4.paradoxwikis.com/Country_creation"
+  ],
+  "modNote": "Second Sengokuは20世紀架空史。ゲーム構造のみ参考とし16世紀の史実出典には使用しない。MODデータ・画像・コードはコピーしない。"
+}
