@@ -1,0 +1,20 @@
+name: Export Sengoku offline HTML
+on:
+  push:
+    branches: [sengoku-html-export-20261214]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export standalone game
+        run: |
+          mkdir -p export
+          cp sengoku/play-offline.html export/sengoku-v1.2.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sengoku-html-v1.2
+          path: export/sengoku-v1.2.html
+          retention-days: 7
