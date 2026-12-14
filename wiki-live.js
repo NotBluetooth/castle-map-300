@@ -8,7 +8,22 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.te
 const clean=(str)=>{const raw=String(str||'').replace(/<br\s*\/?\s*>/gi,' ').replace(/<[^>]*>/g,' ');const t=document.createElement('textarea');t.innerHTML=raw.replace(/</g,'&lt;');return t.value.replace(/\s+/g,' ').trim();};
 const normalized=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・’'\-]/g,'');
 function secure(url,hosts){try{const u=new URL(url);return u.protocol==='https:'&&hosts.includes(u.hostname)&&!u.username&&!u.password&&!u.port?u.href:null;}catch{return null;}}
-function link(label,url,hosts=[...Object.values(WP).map(u=>new URL(u).hostname),'commons.wikimedia.org','creativecommons.org','www.wikidata.org']){const href=secure(url,hosts);if(!href)return null;const a=el('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
+
+// External images arrive only through verified publisher packs. Never request them directly from a visitor's device.
+const EXTERNAL_PHOTO_PAGES=['jpsearch.go.jp','www.metmuseum.org','metmuseum.org','www.europeana.eu','www.flickr.com','flickr.com'];
+function externalPhotoSource(f){
+ const pairs={ndl:[['dl.ndl.go.jp','www.dl.ndl.go.jp'],['jpsearch.go.jp']],met:[['images.metmuseum.org'],['www.metmuseum.org','metmuseum.org']],europeana:[['gallica.bnf.fr','dams.llgc.org.uk','iiif.wellcomecollection.org'],['www.europeana.eu']],flickr:[['live.staticflickr.com'],['www.flickr.com','flickr.com']]};
+ if(!Object.prototype.hasOwnProperty.call(pairs,f.source))return false;
+ const [imageHosts,pageHosts]=pairs[f.source],src=secure(f.src,imageHosts),page=secure(f.page,pageHosts);
+ if(!src||!page)return false;
+ const s=new URL(src),p=new URL(page);
+ if(f.source==='ndl'){const m=p.pathname.match(/^\/item\/dignl-(\d+)$/);return !!m&&s.pathname.startsWith('/api/iiif/'+m[1]+'/')&&/\/R\d+\/full\/[^/]+\/0\/(?:default|native)\.jpe?g$/i.test(s.pathname)&&/^(CC0 1\.0|PDM 1\.0)$/.test(f.license);}
+ if(f.source==='met')return /^\/CRDImages\//.test(s.pathname)&&/^\/art\/collection\/search\/\d+\/?$/.test(p.pathname)&&f.license==='CC0 1.0';
+ if(f.source==='europeana')return /^\/iiif\//.test(s.pathname)&&/\/full\/[^/]+\/0\/(?:default|native)\.jpe?g$/i.test(s.pathname)&&/^\/item\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(p.pathname);
+ const id=p.pathname.match(/^\/photos\/[^/]+\/(\d+)\/?$/)?.[1];return !!id&&new RegExp('^/\\d+/'+id+'_[a-f0-9]+_z\\.jpg$','i').test(s.pathname);
+}
+
+function link(label,url,hosts=[...Object.values(WP).map(u=>new URL(u).hostname),'commons.wikimedia.org','creativecommons.org','www.wikidata.org',...EXTERNAL_PHOTO_PAGES]){const href=secure(url,hosts);if(!href)return null;const a=el('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
 function addLink(root,label,url,hosts){const a=link(label,url,hosts);if(a)root.append(a);return a;}
 function btn(text,fn){const b=el('button',text,'wiki-btn');b.type='button';b.onclick=fn;return b;}
 function note(root,text){root.append(el('p',text,'guide-note'));}
@@ -103,6 +118,7 @@ const batch=s.queue.splice(0,Math.min(12,72-s.shown.size,Math.max(4,count-added)
 for(const f of files){if(s.shown.has(f.page))continue;s.shown.set(f.page,f);added++;}rounds++;}return [...s.shown.values()];}
 // Keep the exact licensed file identity when retrying at standard Wikimedia sizes.
 function photoURLs(f){
+ if(f.source)return []; // Alternative-provider originals are opened through their attribution links.
  const widths=[20,40,60,120,250,330,500,960,1280,1920,3840],out=[];
  const push=raw=>{const u=secure(raw,['upload.wikimedia.org']);if(!u)return;const parsed=new URL(u);if(!parsed.pathname.startsWith('/wikipedia/commons/'))return;const m=parsed.pathname.match(/^(\/wikipedia\/commons\/thumb\/.+\/)(\d+)px-(.+)$/);if(m){const w=Number(m[2]),standard=widths.find(x=>x>=w)||3840;const make=n=>{const v=new URL(u);v.pathname=m[1]+n+'px-'+m[3];return v.href;};out.push(u);out.push(make(standard));for(const n of [500,330,250])if(n<standard)out.push(make(n));}else out.push(u);};
  push(f.remoteSrc||f.src);push(f.original);return [...new Set(out)];
@@ -200,10 +216,12 @@ function imageDataSignature(value){
 }
 function validSavedPhoto(c,x){
  const f=x?.f;if(x?.id!==photoIdentity(c)||!Number.isFinite(x.at)||x.at>Date.now()+60000||!f||typeof f.title!=='string'||!f.title||typeof f.license!=='string'||typeof f.data!=='string'||f.data.length>Math.ceil((mapLike(f)||historicalKind(f)?MAX_MAP_IMAGE:MAX_IMAGE)/3)*4+100||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f.data))return false;
- if(!imageDataSignature(f.data)||!secure(f.src,['upload.wikimedia.org'])||!new URL(f.src).pathname.startsWith('/wikipedia/commons/')||!secure(f.page,['commons.wikimedia.org']))return false;
+ if(!imageDataSignature(f.data))return false;
+ if(f.source){if(!externalPhotoSource(f))return false;}else if(!secure(f.src,['upload.wikimedia.org'])||!new URL(f.src).pathname.startsWith('/wikipedia/commons/')||!secure(f.page,['commons.wikimedia.org']))return false;
  const cc=/^CC BY(?:-SA)? \d\.\d(?: [A-Z]{2,})?$/i.test(f.license),pd=/^(?:CC0|CC0 1\.0|Public domain|PDM(?: 1\.0)?)$/i.test(f.license);
  if(!cc&&!pd)return false;
  if(cc&&(!f.author||!matchesCCLicense(f.license,f.licenseUrl)))return false;
+ if(f.source&&pd){const u=secure(f.licenseUrl,['creativecommons.org','www.creativecommons.org']);if(!u||new URL(u).pathname.replace(/\/+$/,'')!==(f.license==='CC0 1.0'?'/publicdomain/zero/1.0':'/publicdomain/mark/1.0'))return false;}
  return true;
 }
 async function readSavedPhoto(c,store){try{const cache=store||await caches.open(archiveName),r=await cache.match(imageKey(c));if(!r)return null;const x=await r.json();return validSavedPhoto(c,x)?x:null}catch{return null}}
