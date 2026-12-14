@@ -22,7 +22,8 @@ try{
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    if(u.hostname==='gpt-oss-120b.endpoints.kepler.ai.cloud.ovh.net'){
     const b=req.postDataJSON();assert.equal(b.model,'gpt-oss-120b');
-    const user=JSON.parse(b.messages[1].content),c=user.catalog.find(x=>x.name==='小田原城');assert.ok(c,'local castle data');
+    const user=JSON.parse(b.messages[1].content),c=user.catalog.find(x=>x.name==='小田原城');if(mode==='no-context'){assert.equal(user.catalogueAvailable,false);return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({model:'gpt-oss-120b',choices:[{message:{content:JSON.stringify({answer:'訪問状況は未確認です [1]',plan:null})}}]})});}assert.ok(c,'local castle data');
+    if(mode==='provider-error')return route.fulfill({status:429,headers,body:'rate limited'});
     if(mode==='slow'){await new Promise(r=>setTimeout(r,1800));return route.abort().catch(()=>{});}
     if(mode==='broken')return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({model:'gpt-oss-120b',choices:[{finish_reason:'length',message:{content:'{"answer":"小田原城の回答を復元しました [1]","plan":{"days":['}}]})});
     await new Promise(r=>setTimeout(r,300));
@@ -70,13 +71,25 @@ try{
    await page.locator('[data-ai-tab="plan"]').click();await page.getByText('小田原城日帰りテスト').waitFor();await page.locator('[data-ai-tab="chat"]').click();
    mode='slow';await page.locator('#ai-trip-input').fill('小田原城の追加情報');await page.locator('#ai-trip-send').click();
    await page.locator('#ai-trip-progress-label').getByText('AIの回答を待っています').waitFor({timeout:10000});
+   await page.getByText('今回取得した情報 1件').waitFor({timeout:10000});
    await page.locator('[data-ai-tab="plan"]').click();await page.locator('#ai-trip-stop').click();await page.locator('#ai-trip-progress').waitFor({state:'hidden'});
    await page.locator('[data-ai-tab="chat"]').click();assert.equal(await page.locator('#ai-trip-input').inputValue(),'小田原城の追加情報');assert.equal(await page.locator('#ai-trip-send').isEnabled(),true);
-   await page.evaluate(()=>{const original=window.setTimeout;window.setTimeout=(fn,ms,...args)=>original(fn,ms===180000?700:ms,...args);});
+   await page.evaluate(()=>{const original=window.setTimeout;window.__aiTestOriginalTimeout=original;window.setTimeout=(fn,ms,...args)=>original(fn,ms===180000?700:ms,...args);});
    await page.locator('#ai-trip-send').click();
    await page.getByText('AIの応答が時間内に届きませんでした。もう一度送信できます。').waitFor({timeout:10000});
    await page.locator('#ai-trip-progress').waitFor({state:'hidden'});assert.equal(await page.locator('#ai-trip-send').isEnabled(),true);
+   await page.evaluate(()=>{window.setTimeout=window.__aiTestOriginalTimeout;delete window.__aiTestOriginalTimeout;});
    console.log('AI recovery, persistent progress, cancellation and timeout PASS');
+   mode='provider-error';await page.locator('#ai-trip-input').fill('小田原城の最新情報');await page.locator('#ai-trip-send').click();
+   await page.locator('#ai-trip-research').getByText(/OVHcloud.*429/).waitFor({timeout:15000});
+   await page.getByText('今回取得した情報 1件').waitFor();assert.equal(await page.locator('#ai-trip-send').isEnabled(),true);
+   mode='normal';const beforeRetry=await page.locator('.ai-assistant').count();await page.getByRole('button',{name:'もう一度送信',exact:true}).click();
+   await page.waitForFunction(n=>document.querySelectorAll('.ai-assistant').length>n,beforeRetry,{timeout:15000});await page.locator('#ai-trip-progress').waitFor({state:'hidden'});assert.equal(await page.locator('#ai-trip-research').isVisible(),false);
+   mode='no-context';await page.evaluate(()=>{window.CASTLE_AI_CONTEXT=()=>{throw Error('synthetic catalogue failure');};});
+   await page.locator('#ai-trip-input').fill('小田原城の訪問状況');await page.locator('#ai-trip-send').click();
+   await page.getByText('訪問状況は未確認です [1]',{exact:true}).waitFor({timeout:15000});
+   assert.equal(await page.locator('#ai-trip-send').isEnabled(),true);
+   console.log('Provider 429, retry and catalogue failure recovery PASS');
   }
   assert.equal(errors.filter(x=>/CASTLE_AI|ai-trip|Cannot read properties of null|undefined is not an object/.test(x)).length,0,errors.join('\n'));
   console.log('Browser AI integration PASS',viewport,errors.length?'other page errors: '+errors.join('; '):'no JS errors');
