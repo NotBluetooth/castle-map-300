@@ -1,7 +1,7 @@
 name: Validate compact UI preview
 on:
   pull_request:
-    paths: ['index.html','app.js','universal-ui.css','wiki-live.js','startup-update.js','recover.html','update.html','sw.js','version.json','compact-ui-regression.cjs','.github/workflows/validate-compact-ui.yml']
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,10 @@ jobs:
           node --check wiki-live.js
           node --check startup-update.js
           node --check sw.js
+          node --check terrain.js
+          node --check offline-detail.js
+          node --check recover.js
+          node --check update.js
           node offline-download-regression.cjs
   layout:
     runs-on: ubuntu-latest
@@ -39,3 +43,25 @@ jobs:
             map) node map-ui-regression.cjs ;;
             ratio) CASTLE_RATIO_ONLY=1 node map-ui-regression.cjs ;;
           esac
+
+  regressions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [bulk-download-regression.cjs, media-bgm-regression.cjs, site-integrity-regression.cjs, regression.cjs, travel-prep-regression.cjs, performance-regression.cjs, map-cartography-regression.cjs, prefecture-regression.cjs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node "${{ matrix.script }}"
+  publishers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node photo-pack-builder.cjs --selftest
+      - run: node tools/creator-video-manager.cjs selftest
