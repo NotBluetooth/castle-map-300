@@ -51,7 +51,7 @@ function activeClosure(m,day){return !!m.closureOngoing||notices(m,day).some(t=>
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function isVisited(m){return window.CASTLE_PREMIUM?.facilityVisited?.(m)===true;}
 function paintVisit(b,m,short=false){const marked=isVisited(m);b.textContent=marked?(short?'訪問済 ✓':'訪問済み ✓（解除）'):(short?'訪問':'訪問済みにする');b.setAttribute('aria-pressed',String(marked));b.dataset.recorded=String(marked);}
-function toggleVisit(m){if(!window.CASTLE_PREMIUM?.toggleFacility?.(m))return false;if($('museum-detail')?.open&&detailKey?.id===m.id)paintVisit($('museum-visit'),m);if($('museum-list')?.open)render();bridge?.redraw();return true;}
+function toggleVisit(m,undo=false){if(!window.CASTLE_PREMIUM?.toggleFacility?.(m,undo))return false;if($('museum-detail')?.open&&detailKey?.id===m.id)paintVisit($('museum-visit'),m);if($('museum-list')?.open)render();bridge?.redraw();if(!undo){const marked=isVisited(m);window.CASTLE_VISUAL?.visitUndo(m.name,marked,()=>isVisited(m),()=>toggleVisit(m,true));}return true;}
 function detail(m){
  detailKey={id:m.id,name:m.name,area:m.area,official:m.official};
  const guide=window.CASTLE_GUIDE,d=$('museum-detail'),root=$('museum-detail-body'),errors=[];$('museum-detail-name').textContent=m.name;paintVisit($('museum-visit'),m);$('museum-visit').onclick=()=>toggleVisit(m);root.replaceChildren();if(!d.open)d.showModal();d.scrollTop=0;guide.detailTask(errors,'読み上げ停止',()=>guide.stopStorySpeech());
