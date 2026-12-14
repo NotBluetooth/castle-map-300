@@ -72,3 +72,10 @@ test('a malformed model itinerary returns a usable conversation without a second
  }finally{globalThis.fetch=old;}
  function urlFixture(){return 'https://odawaracastle.com/info/';}
 });
+
+test('repairs common JSON punctuation and unescaped line breaks without filling missing fields',()=>{
+ const r=parseResponse('{"answer":"説明\n次の行","plan":null,}');
+ assert.equal(r.answer,'説明\n次の行');assert.equal(r.plan,null);
+ const partial=parseResponse('{"answer":"公式案内を確認しました。営業情報については施設の公式サイトをご確認ください','length');
+ assert.ok(partial.answer.includes('公式案内'));assert.ok(partial.warning);assert.equal(partial.plan,null);
+});
