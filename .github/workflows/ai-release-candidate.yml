@@ -5,13 +5,14 @@ on:
       - feature/ai-trip-release-v109
       - fix/ai-consent-persistent-v111
       - feature/ai-recovery-ui-v114
+      - feature/ai-live-research-v115
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,3 +34,4 @@ jobs:
       - run: node ai-worker/verify-release.mjs
       - run: npm install --no-save --no-package-lock playwright-core@1.57.0
       - run: node ai-worker/browser.test.mjs
+      - run: node ai-worker/anonymous-smoke.mjs
