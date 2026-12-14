@@ -5,13 +5,15 @@ on:
       - feature/ai-trip-release-v109
       - fix/ai-consent-persistent-v111
       - feature/ai-recovery-ui-v114
+      - feature/ai-live-research-v115
+      - feature/ai-live-research-v116
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
         with:
