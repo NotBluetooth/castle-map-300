@@ -30,7 +30,7 @@ function pointTile(region,z,lon,y){
  const n=2**z,d=span(z);return {region,z,x:clamp(Math.floor((lon+180)/d),0,n-1),y:clamp(Math.floor((180-y)/d),0,n-1)};
 }
 function rect(t){const d=span(t.z);return [-180+t.x*d,180-(t.y+1)*d,-180+(t.x+1)*d,180-t.y*d];}
-function viewRect(v){return [v.center[0]-v.width/(2*v.scale),v.center[1]-v.height/(2*v.scale),v.center[0]+v.width/(2*v.scale),v.center[1]+v.height/(2*v.scale)];}
+function viewRect(v,padding={x:0,y:0}){const w=(v.width/2+padding.x)/v.scale,h=(v.height/2+padding.y)/v.scale;return [v.center[0]-w,v.center[1]-h,v.center[0]+w,v.center[1]+h];}
 function intersects(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
 function layout(v){
  if(!v||!['jp','eu'].includes(v.region)||!Number.isFinite(v.scale)||v.scale<=0||!v.center?.every(Number.isFinite)||v.width<=0||v.height<=0)return [];
@@ -376,7 +376,7 @@ function draw(v){
  if(surface&&before&&surface!==before&&surface.nextElementSibling!==before)atlas.insertBefore(surface,before);
  layer.setAttribute('opacity',live?'.68':'1');
  const land=$('land'),shape=land?.querySelector('path');if(shape&&mask){mask.setAttribute('d',shape.getAttribute('d')||'');mask.setAttribute('transform',land.getAttribute('transform')||'');}
- const box=viewRect(v),base=window.CASTLE_TERRAIN_OVERVIEW?.[v.region];
+ const coreBox=viewRect(v),box=viewRect(v,v.padding),base=window.CASTLE_TERRAIN_OVERVIEW?.[v.region];
  const br=base?[base.bounds[0],merc(base.bounds[1]),base.bounds[2],merc(base.bounds[3])]:null;
  // Keep the coarse relief as a fallback even when zoomed or a detailed map is present.
  const showBase=!!(mode!=='slope'&&base&&intersects(br,box));
@@ -385,9 +385,11 @@ function draw(v){
  // Preserve the complete coarse layer before filling the remaining budget
  // with nearby detail. The previous tail selection favoured distant tiles.
  const distanceToCenter=t=>{const r=rect(t);return Math.hypot((r[0]+r[2])/2-v.center[0],(r[1]+r[3])/2-v.center[1]);};
- const coarse=nearby.filter(t=>t.z<=8),fine=nearby.filter(t=>t.z>8);
+ const core=nearby.filter(t=>intersects(rect(t),coreBox)),coarse=core.filter(t=>t.z<=8),fine=core.filter(t=>t.z>8);
  const detailOpacity=terrainDetailOpacity(v,showBase,mode);
- const visible=detailOpacity===0?[]:nearby.length<=32?nearby:[...coarse.slice(0,32),...fine.sort((a,b)=>b.z-a.z||distanceToCenter(a)-distanceToCenter(b)).slice(0,Math.max(0,32-coarse.length))].sort((a,b)=>a.z-b.z||distanceToCenter(a)-distanceToCenter(b));
+ const primary=detailOpacity===0?[]:core.length<=32?core:[...coarse.slice(0,32),...fine.sort((a,b)=>b.z-a.z||distanceToCenter(a)-distanceToCenter(b)).slice(0,Math.max(0,32-coarse.length))];
+ const extra=detailOpacity===0?[]:nearby.filter(t=>!intersects(rect(t),coreBox)).sort((a,b)=>a.z-b.z||distanceToCenter(a)-distanceToCenter(b)).slice(0,Math.min(16,48-primary.length));
+ const visible=[...primary,...extra].sort((a,b)=>a.z-b.z||distanceToCenter(a)-distanceToCenter(b));
  const displayedKeys=new Set(visible.map(key));
  const edge=t=>{let mask=0;if(!showBase||mode==='slope')return mask;for(const [dx,dy,bit] of [[-1,0,1],[1,0,2],[0,-1,4],[0,1,8]])if(!displayedKeys.has(key({...t,x:t.x+dx,y:t.y+dy})))mask|=bit;return mask;};
  const sig=revision+'|'+v.region+'|'+mode+'|'+showBase+'|'+visible.map(t=>t.id+':'+visibleStep(t,v)+':'+edge(t)).join(',');
