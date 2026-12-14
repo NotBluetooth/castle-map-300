@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const h=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('universal-ui.css','utf8');
+const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length,'duplicate IDs');
+for(const id of ['offline-photo-go','offline-photo-stop','update-check','update-apply','bulk-failures','bulk-failure-list','offline-photo-progress','prep-phase-progress','bulk-plan-rows','save-center-custom','save-center-status','save-center-backup','full-backup','full-restore','experience-dialog','travel-prep-missing'])assert(ids.includes(id),'missing '+id);
+assert(h.includes('id="update-check" class="update-route" href="./recover.html?start=1"'));
+assert(h.includes('<details class="prep-advanced prep-running-detail"><summary>項目別の進捗</summary>'));
+assert(h.includes('古写真・絵葉書・版画'));assert(h.includes('配信済みの保存率と未配信数は別表示。'));assert(h.includes('情報量は同じ。補足の開き方だけ変わります。'));
+assert(h.includes('戦国期の参考モデル'));assert(h.includes('一次史料による全件照合は未完了。'));assert(css.includes('#mode-hub .mode-group:not(.mode-learn) .mode-copy small'));
+console.log('PASS: compact UI, native update route, error/status details, historical text and essential controls');

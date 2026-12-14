@@ -518,3 +518,32 @@ html,body{width:100%;min-width:0;margin:0}
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen[open]{display:block;overflow:auto}
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{height:auto;overflow:visible}
 }
+
+/* Compact operation UI. Historical text, warnings, and source credits remain readable. */
+#mode-hub .mode-group:not(.mode-learn) .mode-copy small{display:none}
+#mode-hub .mode-group:not(.mode-learn) .mode-card{min-height:48px;padding:6px 10px;border-radius:10px;grid-template-columns:32px minmax(0,1fr) auto;gap:8px}
+#mode-hub .mode-group:not(.mode-learn) .mode-copy strong{font-size:15px}
+#travel-prep-dialog .save-map-choice{padding:6px 10px;margin:4px 0;border-radius:9px}
+#travel-prep-dialog .save-map-choice label{min-height:44px}
+#travel-prep-dialog .prep-running-detail{margin-top:8px}
+#travel-prep-dialog .prep-running-detail>summary{min-height:44px;padding:9px 12px}
+#travel-prep-dialog #bulk-plan-rows{margin-block:6px}
+#travel-prep-dialog .save-center-tip,#travel-prep-dialog #travel-prep-network{margin:4px 0;line-height:1.45}
+#travel-prep-dialog .prep-choice h3{margin-block:8px 4px}
+#options .universal-settings-body .detail-note{margin-block:6px;line-height:1.5}
+#options .universal-settings-group>summary{min-height:44px}
+
+/* Keep the main navigation above normal map overlays. */
+#app:not(.full-map)>#primary-nav{position:relative;z-index:60;isolation:isolate;flex-shrink:0}
+#app[data-primary-page]:not([data-primary-page=map])>#primary-nav{position:fixed;z-index:60}
+@media(max-width:300px){#app:not(.full-map)>#primary-nav button{flex-direction:column;gap:1px;font-size:10px;min-width:0}#app:not(.full-map)>#primary-nav{min-height:44px}}
+
+/* Full primary pages must not inherit modal scale/translate transitions. */
+:root dialog[data-primary-screen][open]{inset:0 0 var(--primary-screen-nav-height)!important;width:100%!important;max-width:none!important;margin:0!important;scale:1!important;translate:0 0!important;transform:none!important;opacity:1!important;animation:none!important;transition:none!important}
+:root.premium-custom-background #app :is(.searchbar,.controls button:not([aria-pressed=true]),#primary-nav){background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Primary pages are fixed to the actual viewport, independent of modal animations. */
+:root #journal[data-primary-screen][open],:root #list[data-primary-screen][open],:root #mode-hub[data-primary-screen][open]{width:100vw!important;inline-size:100vw!important;max-inline-size:100vw!important;min-inline-size:0!important;left:0!important;right:0!important;box-sizing:border-box!important;scale:1!important;translate:none!important;transform:none!important;transition:none!important;animation:none!important}
+#app .controls button>*{pointer-events:none}
+@media(max-width:480px) and (max-height:650px){#app:not(.full-map) .controls{grid-template-columns:repeat(4, minmax(0,40px));gap:3px;bottom:4px;right:5px}#app:not(.full-map) .controls button{width:40px;height:40px;min-height:40px}#app.full-map .controls{grid-template-columns:repeat(4,minmax(0,40px));right:5px}}
+@media(max-width:260px){#app:not(.full-map) .controls,#app.full-map .controls{grid-template-columns:repeat(3,minmax(0,40px));}}

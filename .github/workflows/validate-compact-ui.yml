@@ -1,0 +1,98 @@
+name: Validate compact UI preview
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/release-integrity.cjs
+      - run: node compact-ui-regression.cjs
+      - run: |
+          node --check app.js
+          node --check wiki-live.js
+          node --check startup-update.js
+          node --check sw.js
+          node --check terrain.js
+          node --check offline-detail.js
+          node --check recover.js
+          node --check update.js
+          node --check castle-data-engine.js
+          node --check castle-data-worker.js
+          node offline-download-regression.cjs
+          node data-engine-regression.cjs
+          node release-store-regression.cjs
+  layout:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [detail, map, ratio]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run independent browser checks
+        run: |
+          case "${{ matrix.suite }}" in
+            detail) node ui-regression.cjs ;;
+            map) node map-ui-regression.cjs ;;
+            ratio) CASTLE_RATIO_ONLY=1 node map-ui-regression.cjs ;;
+          esac
+
+  regressions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [bulk-download-regression.cjs, media-bgm-regression.cjs, site-integrity-regression.cjs, regression.cjs, travel-prep-regression.cjs, performance-regression.cjs, map-cartography-regression.cjs, prefecture-regression.cjs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node "${{ matrix.script }}"
+  publishers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node photo-pack-builder.cjs --selftest
+      - run: node tools/creator-video-manager.cjs selftest
+
+  cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps "${{ matrix.browser }}"
+      - run: node cross-browser-regression.cjs
+        env:
+          CASTLE_TEST_BROWSER: ${{ matrix.browser }}
+  release-gate:
+    if: always()
+    needs: [integrity, layout, regressions, publishers, cross-browser]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every preview check
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: node -e 'const r=JSON.parse(process.env.RESULTS);if(Object.values(r).some(j=>j.result!=="success"))process.exit(1);console.log("All release checks passed")'

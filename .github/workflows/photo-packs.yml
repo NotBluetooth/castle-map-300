@@ -51,6 +51,7 @@ jobs:
         run: |
           p="$RUNNER_TEMP/castle-photo-packs"
           if [ ! -f "$p/index.json" ]; then exit 0; fi
+          node photo-pack-builder.cjs "$p" --verify-only
           git -C "$p" add index.json builder-state.json
           if [ -d "$p/packs" ]; then git -C "$p" add packs; fi
           if git -C "$p" diff --cached --quiet; then exit 0; fi

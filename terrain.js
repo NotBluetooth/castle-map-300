@@ -175,14 +175,14 @@ let dbPromise=null,tiles=new Map(),ready=false,enabled=true,contour=true,mode='e
 try{const migrate='castle.terrain.default-on.v2';if(localStorage.getItem(migrate)!=='1'){localStorage.setItem('castle.terrain.enabled','1');localStorage.setItem(migrate,'1');}enabled=localStorage.getItem('castle.terrain.enabled')!=='0';contour=localStorage.getItem('castle.terrain.contour')!=='0';const m=localStorage.getItem('castle.terrain.mode');if(['elevation','shade','slope'].includes(m))mode=m;}catch{}
 function openDB(){
  if(dbPromise)return dbPromise;
- dbPromise=new Promise((resolve,reject)=>{
-  if(!window.indexedDB)return reject(Error('端末が保存に対応していません'));
-  const r=indexedDB.open(dbName(),1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('tiles'))r.result.createObjectStore('tiles',{keyPath:'id'});};
-  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();dbPromise=null;};resolve(d);};r.onerror=()=>reject(r.error||Error('保存領域にアクセスできません'));r.onblocked=()=>reject(Error('ほかの画面を閉じてください'));
+ dbPromise=new Promise((resolve,reject)=>{let expired=false,timer=null;const fail=e=>{if(expired)return;expired=true;clearTimeout(timer);reject(e)};timer=setTimeout(()=>fail(Error('保存領域の応答タイムアウト')),20000);
+  if(!window.indexedDB)return fail(Error('端末が保存に対応していません'));
+  const r=indexedDB.open(dbName(),1);r.onupgradeneeded=()=>{if(expired){r.transaction.abort();return;}if(!r.result.objectStoreNames.contains('tiles'))r.result.createObjectStore('tiles',{keyPath:'id'});};
+  r.onsuccess=()=>{const d=r.result;if(expired){d.close();return;}clearTimeout(timer);d.onversionchange=()=>{d.close();dbPromise=null;};resolve(d);};r.onerror=()=>fail(r.error||Error('保存領域にアクセスできません'));r.onblocked=()=>fail(Error('ほかの画面を閉じてください'));
  }).catch(e=>{dbPromise=null;throw e;});return dbPromise;
 }
 async function tx(mode,fn){
- const db=await openDB();return new Promise((resolve,reject)=>{const t=db.transaction('tiles',mode);let r;try{r=fn(t.objectStore('tiles'));}catch(e){t.abort();reject(e);return;}t.oncomplete=()=>resolve(r?.result);t.onabort=t.onerror=()=>reject(t.error||r?.error||Error('保存失敗'));});
+ const db=await openDB();return new Promise((resolve,reject)=>{const t=db.transaction('tiles',mode);let r,done=false;const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(timer);fn(v)};const timer=setTimeout(()=>{try{t.abort()}catch{}finish(reject,Error('標高保存の応答タイムアウト'))},25000);try{r=fn(t.objectStore('tiles'));}catch(e){try{t.abort()}catch{}finish(reject,e);return;}t.oncomplete=()=>finish(resolve,r?.result);t.onabort=t.onerror=()=>finish(reject,t.error||r?.error||Error('保存失敗'));});
 }
 const say=s=>{const n=$('terrain-status');if(n&&n.textContent!==s)n.textContent=s};
 function controls(){
@@ -226,7 +226,7 @@ async function save(batch=null){
   if(!prev&&tiles.size>=MAX){limited=true;return null;}
   const next=await retrieve(t,ac.signal);if(!next)return prev||null;const a=mergePrevious(next,prev);
   if(ac.signal.aborted)throw Error('中止');
-  await tx('readwrite',s=>s.put(a));tiles.set(id,a);saved++;revision++;images.clear();hooks?.redraw();return a;
+  const E=window.CASTLE_OFFLINE_DOWNLOAD,bytes=a.cm.byteLength+(a.codes?.byteLength||0)+1024,write=()=>tx('readwrite',s=>s.put(a));if(E)await E.withCapacity(bytes,ac.signal,write);else await write();tiles.set(id,a);saved++;revision++;images.clear();hooks?.redraw();return a;
  }
  try{
   for(let i=0;i<req.length;i++){
@@ -297,11 +297,11 @@ function terrainImage(t,step,style){
   for(const [lines,w,c] of [[minor,.55,'rgba(78,59,38,.55)'],[major,.95,'rgba(70,49,29,.8)']]){ctx.beginPath();ctx.lineWidth=w;ctx.strokeStyle=c;for(const p of lines){ctx.moveTo(p[0],p[1]);ctx.lineTo(p[2],p[3]);}ctx.stroke();}
   if(label){ctx.font='9px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=2.8;ctx.strokeStyle='#fffaf0';ctx.strokeText(label[2]+'m',label[0],label[1]);ctx.fillStyle='#63482c';ctx.fillText(label[2]+'m',label[0],label[1]);}
  }
- const url=canvas.toDataURL('image/png');images.set(k,url);while(images.size>30)images.delete(images.keys().next().value);return url;
+ const url=canvas.toDataURL('image/png');images.set(k,url);let bytes=0;for(const v of images.values())bytes+=v.length*2;while(images.size>30||bytes>16*1024*1024){const first=images.keys().next().value;if(first===k&&images.size===1)break;bytes-=images.get(first).length*2;images.delete(first);}return url;
 }
 
 function sample(available,lon,y){
- const list=[...available].sort((a,b)=>b.z-a.z);
+ const list=available; // tilesFor() supplies descending resolution order.
  for(const t of list){
   const r=rect(t);if(lon<r[0]||lon>=r[2]||y>r[3]||y<=r[1])continue;
   const x=clamp(Math.floor((lon-r[0])/span(t.z)*N),0,N-1),row=clamp(Math.floor((r[3]-y)/span(t.z)*N),0,N-1),h=t.cm[row*N+x];if(h===NA)continue;
@@ -337,6 +337,8 @@ function profile(v,selected,list){
   const text=svg('text',{x:150,y:73,'text-anchor':'middle','font-size':9,fill:'currentColor'});text.textContent=axis+'／中心：城の登録座標';chart.append(text);root.append(chart);
  }
 }
+let indexedRevision=-1,regionTiles=new Map();function tilesFor(region){if(indexedRevision!==revision){regionTiles=new Map();for(const t of tiles.values()){const a=regionTiles.get(t.region)||[];a.push(t);regionTiles.set(t.region,a);}for(const a of regionTiles.values())a.sort((a,b)=>b.z-a.z);indexedRevision=revision;}return regionTiles.get(region)||[];}
+const sourceNameCache=new WeakMap();function tileSourceNames(t){let a=sourceNameCache.get(t);if(!a){if(t.codes){const found=new Set(t.codes);a=SOURCE_KEYS.filter((_,i)=>found.has(i+1)).map(k=>SRC[k]);}else a=[SRC[t.source]];sourceNameCache.set(t,a);}return a;}
 function draw(v){
  view={...v,center:[...v.center]};if(!layer||!Number.isFinite(v.scale)||v.scale<=0)return;
  if($('options')?.open||$('travel-prep-dialog')?.open)controls();
@@ -347,12 +349,12 @@ function draw(v){
  const live=$('atlas').classList.contains('online-map-active')||$('atlas').classList.contains('eu-vector-active'),anchor=live?$('pref-fill'):$('offline-vector-layer');
  if(layer.nextElementSibling!==anchor)$('atlas').insertBefore(layer,anchor);
  layer.setAttribute('opacity',live?'.68':'1');
- const land=$('land'),shape=land?.querySelector('path');if(shape&&mask){mask.setAttribute('d',shape.getAttribute('d')||'');mask.setAttribute('transform',land.getAttribute('transform')||'');}
+ const land=$('land'),shape=land?.querySelector('path');if(shape&&mask){const d=shape.getAttribute('d')||'',tr=land.getAttribute('transform')||'';if(mask.getAttribute('d')!==d)mask.setAttribute('d',d);if(mask.getAttribute('transform')!==tr)mask.setAttribute('transform',tr);}
  const box=viewRect(v),base=window.CASTLE_TERRAIN_OVERVIEW?.[v.region];
  const br=base?[base.bounds[0],merc(base.bounds[1]),base.bounds[2],merc(base.bounds[3])]:null;
  // Keep the coarse relief as a fallback even when zoomed or a detailed map is present.
  const showBase=!!(mode!=='slope'&&base&&intersects(br,box));
- const all=[...tiles.values()].filter(t=>t.region===v.region&&intersects(rect(t),box)&&span(t.z)*v.scale>=3&&(mode!=='slope'||t.z>=12));
+ const all=tilesFor(v.region).filter(t=>intersects(rect(t),box)&&span(t.z)*v.scale>=3&&(mode!=='slope'||t.z>=12));
  const nearby=all.sort((a,b)=>a.z-b.z||Math.hypot((rect(a)[0]+rect(a)[2])/2-v.center[0],(rect(a)[1]+rect(a)[3])/2-v.center[1])-Math.hypot((rect(b)[0]+rect(b)[2])/2-v.center[0],(rect(b)[1]+rect(b)[3])/2-v.center[1]));
  const visible=nearby.length<=24?nearby:[...nearby.slice(0,8),...nearby.slice(-16)];
  const sig=revision+'|'+v.region+'|'+mode+'|'+showBase+'|'+visible.map(t=>t.id+':'+visibleStep(t,v)).join(',');
@@ -367,7 +369,7 @@ function draw(v){
  function position(n,r){if(!n)return;for(const [k,val] of Object.entries({x:v.width/2+(r[0]-v.center[0])*v.scale,y:v.height/2-(r[3]-v.center[1])*v.scale,width:(r[2]-r[0])*v.scale,height:(r[3]-r[1])*v.scale}))n.setAttribute(k,String(val));}
  if(showBase)position(nodes.get('overview'),br);
  for(const t of visible)position(nodes.get(t.id),rect(t));
- const displayed=visible.filter(t=>nodes.has(t.id)),available=[...tiles.values()].filter(t=>t.region===v.region),s=landSample(available,v.center[0],v.center[1]),c=hooks?.selected?.(),cs=c&&(c.group===3?'eu':'jp')===v.region?landSample(available,c.lon,merc(c.lat)):null;
+ const displayed=visible.filter(t=>nodes.has(t.id)),available=tilesFor(v.region),s=landSample(available,v.center[0],v.center[1]),c=hooks?.selected?.(),cs=c&&(c.group===3?'eu':'jp')===v.region?landSample(available,c.lon,merc(c.lat)):null;
  const fmt=s=>Math.round(s.h).toLocaleString('ja-JP')+' m（'+s.source+'／元モデル '+s.mesh+'m級・画素間隔 約'+Math.max(1,Math.round(s.res)).toLocaleString('ja-JP')+'m）';
  let line=s?'中心標高 約 '+fmt(s):showBase?'概観画像のみ：中心標高は未収録':'中心標高：未収録・欠測';
  if(cs)line+=' ／ '+c.name+' 約 '+fmt(cs);
@@ -376,7 +378,7 @@ function draw(v){
  if($('terrain-readout').textContent!==line)$('terrain-readout').textContent=line;
  const compact=s?'中心標高 約 '+Math.round(s.h).toLocaleString('ja-JP')+'m':showBase?'概観のみ・標高未収録':'標高未収録';
  if($('terrain-compact-readout').textContent!==compact)$('terrain-compact-readout').textContent=compact;
- const kinds=[...new Set(displayed.flatMap(t=>t.codes?SOURCE_KEYS.filter((_,i)=>t.codes.includes(i+1)).map(k=>SRC[k]):[SRC[t.source]]))],steps=[...new Set(displayed.map(t=>visibleStep(t,v)).filter(Boolean))].sort((a,b)=>a-b);
+ const kinds=[...new Set(displayed.flatMap(tileSourceNames))],steps=[...new Set(displayed.map(t=>visibleStep(t,v)).filter(Boolean))].sort((a,b)=>a-b);
  let label=displayed.length?'数値地形：'+kinds.join(' / ')+'。'+(steps.length?'等高線 '+steps.join(' / ')+'m。':'')+(kinds.includes('DEMGM')?'DEMGMは500m級の概観用。':''):'数値標高地形は未保存。';
  if(showBase)label+=' NOAA/NCEI ETOPO1の縮小概観画像を併用（数値標高ではない）。';
  if(mode==='slope')label+=' 傾斜の計算ができない領域は無色。';

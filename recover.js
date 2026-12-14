@@ -14,8 +14,8 @@
   }finally{clearTimeout(t);}
  }
  const verified=async(r,a)=>{if(!r||!r.ok||r.status!==200||r.type==='opaque')return false;const b=await r.clone().arrayBuffer();if(b.byteLength!==a.bytes)return false;return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('')===a.sha256;};
- const CACHE_TIMEOUT=20000;
- async function cached(c,u,a){try{const r=await timeout(c.match(u),CACHE_TIMEOUT,'保存ファイルの読み込み');return await timeout(verified(r,a),CACHE_TIMEOUT,'保存ファイルの検証')?r:null;}catch{return null;}}
+ const CACHE_TIMEOUT=20000,RELEASE=window.CASTLE_RELEASE_STORE,contentStore=RELEASE?.makeStore(base.href);
+ async function cached(c,u,a){try{if(contentStore)return await timeout(contentStore.read(c,u,a),CACHE_TIMEOUT,'保存ファイルの検証');const r=await timeout(c.match(u),CACHE_TIMEOUT,'保存ファイルの読み込み');return await timeout(verified(r,a),CACHE_TIMEOUT,'保存ファイルの検証')?r:null;}catch{return null;}}
  async function networkAsset(n,a){
   const u=new URL(n,base);u.searchParams.set('recoveryAsset',String(Date.now()));
   const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),40000);
@@ -25,11 +25,15 @@
    if(!await timeout(verified(copy,a),CACHE_TIMEOUT,'ファイル検証'))throw Error('公開ファイルの照合不一致');return copy;
   }finally{clearTimeout(t);}
  }
+ async function useCurrent(version){const worker=navigator.serviceWorker?.controller;if(!worker)return false;const ch=new MessageChannel();try{return await timeout(new Promise(resolve=>{ch.port1.onmessage=e=>resolve(e.data?.ok===true&&e.data.version===version);worker.postMessage({type:'CASTLE_USE_CURRENT',version},[ch.port2]);}),30000,'新版の再検証');}catch{return false}finally{ch.port1.close()}}
+ async function rangeAsset(n,start,end){const u=new URL(n,base);u.searchParams.set('recoveryAsset','range');const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),15000);try{const r=await fetch(u,{cache:'no-store',credentials:'same-origin',redirect:'error',headers:{Range:'bytes='+start+'-'+end},signal:ctrl.signal});const b=await r.arrayBuffer();return new Response(b,{status:r.status,headers:r.headers});}finally{clearTimeout(t)}}
  async function stage(j,raw){
   const name=prefix+'v'+j.version,c=await timeout(caches.open(name),CACHE_TIMEOUT,'新版の保存領域を開く');
   const oldNames=(await timeout(caches.keys(),CACHE_TIMEOUT,'保存領域の確認')).filter(k=>k!==name&&k.startsWith(prefix+'v')&&valid(k.slice((prefix+'v').length))).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true})).slice(0,2);
-  const previous=await Promise.all(oldNames.map(k=>timeout(caches.open(k),CACHE_TIMEOUT,'旧版を開く')));
-  const assets=Object.entries(j.assets),total=j.files.length;let cursor=0,completed=0,failed=null;
+  const previous=await Promise.all(oldNames.map(async k=>{const cache=await timeout(caches.open(k),CACHE_TIMEOUT,'旧版を開く');let assets=null;try{assets=(await (await cache.match(new URL('version.json',base).href)).json()).assets;}catch{}return {cache,assets};}));
+  const dedup=j.storage==='cas-v1'&&!!contentStore;
+  const put=(key,r,a)=>dedup?contentStore.write(c,key,r,a,true):c.put(key,r.clone());
+  const assets=Object.entries(j.assets),total=j.files.length;let cursor=0,completed=0,failed=null;let missingBytes=0;for(const [n,a] of assets){if(!await cached(c,new URL(n,base).href,a)&&!(dedup&&await timeout(contentStore.byHash(a),CACHE_TIMEOUT,'共有データ確認').catch(()=>null)))missingBytes+=a.bytes;}try{const e=await timeout(Promise.resolve(navigator.storage?.estimate?.()),5000,'容量確認');if(e&&Number.isFinite(e.quota)&&Number.isFinite(e.usage)&&missingBytes>Math.max(0,e.quota-e.usage))throw Error('空き容量不足：旧版は保持');}catch(e){if(/空き容量不足/.test(String(e?.message)))throw e;}
   $('progress').value=0;
   const show=()=>{ $('progress').value=completed;say('Ver.'+j.version+'：'+completed+' / '+total+' ファイルを検証済み。アプリ本体を保存中…'); };
   show();
@@ -37,12 +41,14 @@
    const [n,a]=assets[cursor++],u=new URL(n,base).href;
    try{
     let r=await cached(c,u,a);
-    if(!r){for(const old of previous){r=await cached(old,u,a);if(r)break;}
+    if(!r){if(dedup)r=await contentStore.byHash(a).catch(()=>null);let candidate=null;
+     if(!r)for(const old of previous){r=await cached(old.cache,u,a);if(r)break;const hint=old.assets?.[n];if(!candidate&&a.chunks&&hint)candidate=await cached(old.cache,u,hint);}
+     if(!r&&candidate&&RELEASE)try{const d=await timeout(RELEASE.delta(candidate,a,(s,e)=>rangeAsset(n,s,e)),90000,'差分取得');if(d)r=d.response;}catch{}
      if(!r)r=await timeout(networkAsset(n,a),65000,n+' の取得');
-     await timeout(c.put(u,r.clone()),CACHE_TIMEOUT,n+' の保存');
+     await timeout(put(u,r,a),CACHE_TIMEOUT,n+' の保存');
     }
     completed++;
-    if(n==='index.html'){await timeout(c.put(base.href,r.clone()),CACHE_TIMEOUT,'起動ページの保存');completed++;}
+    if(n==='index.html'){await timeout(put(base.href,r,a),CACHE_TIMEOUT,'起動ページの保存');completed++;}
     if(!failed)show();
    }catch(e){if(!failed)failed=Error(n+'：'+String(e?.message||e));}
   }}
@@ -53,7 +59,8 @@
   $('progress').value=total;
  }
  let running=false;
- async function check(){
+ async function check(){if(running)return;const locks=navigator.locks;if(!locks?.request)return checkLocked();return locks.request('castle-update:'+base.href,{mode:'exclusive',ifAvailable:true},lock=>lock?checkLocked():say('別画面で更新中。終了後に再試行してください。'));}
+ async function checkLocked(){
   if(running)return;running=true;$('recover').disabled=true;$('open').hidden=true;
   let policy=null,j=null,attempt=null,approved=false,reg=null;
   try{
@@ -64,13 +71,14 @@
    $('latest').textContent='公開版：Ver.'+j.version;$('progress').max=j.files.length;
    let active=await workerVersion();$('current').textContent='稼働版：'+(active?'Ver.'+active:'未確認');
    await stage(j,release.raw);
+   if(active!==j.version&&await useCurrent(j.version))active=await workerVersion();
    policy=await timeout(caches.open(policyName),CACHE_TIMEOUT,'更新設定を開く');
    if(active!==j.version){
     say('全ファイルの検証完了。公開版の再確認中…');
     const now=await timeout(latest(),20000,'公開版の再確認');
     if(now.j.version!==j.version||now.raw.length!==release.raw.length||!now.raw.every((v,i)=>v===release.raw[i]))throw Error('復旧中に公開版が変更されました。再試行してください');
-    attempt=String(Date.now())+'-'+Math.random().toString(36).slice(2);
-    await timeout(policy.put(approval,new Response(JSON.stringify({version:j.version,until:Date.now()+600000,mode:'app-only',attempt}))),CACHE_TIMEOUT,'更新を承認');approved=true;
+    attempt=String(Date.now())+'-'+Math.random().toString(36).slice(2);const prior=await timeout(policy.match(approval),5000,'既存承認の確認'),previous=prior&&await timeout(prior.json(),5000,'既存承認の確認');if(previous?.until>Date.now()&&previous?.attempt!==attempt)throw Error('別の更新が進行中。再試行してください');
+    await timeout(policy.put(approval,new Response(JSON.stringify({version:j.version,until:Date.now()+600000,mode:new URLSearchParams(location.search).get('mode')==='full'?'full':'app-only',attempt}))),CACHE_TIMEOUT,'更新を承認');approved=true;
     say('全ファイルの検証完了。更新プログラムを起動中…');
     reg=await timeout(navigator.serviceWorker.getRegistration(base.href),20000,'既存の更新プログラムの確認');
     if(!reg)reg=await timeout(navigator.serviceWorker.register(new URL('sw.js',base),{scope:base.href,updateViaCache:'none'}),30000,'更新プログラムの登録');
@@ -95,13 +103,12 @@
     }
     if(active!==j.version)throw Error('稼働版の切り替えを確認できませんでした。保存済みファイルは次回も利用できます');
    }
-   try{await timeout(policy.delete(infoMarker),5000,'追加取得の停止');}catch{}
+   try{if(new URLSearchParams(location.search).get('mode')==='full')await timeout(policy.put(infoMarker,new Response(JSON.stringify({version:j.version,until:Date.now()+600000}))),5000,'追加取得の準備');else await timeout(policy.delete(infoMarker),5000,'追加取得の停止');}catch{}
    try{sessionStorage.removeItem('castle-unified-sync-return');}catch{}
    $('progress').value=$('progress').max;say('Ver.'+j.version+' の保存・稼働確認が完了しました。記録はそのままです。');$('open').hidden=false;$('recover').textContent='再確認';
   }catch(e){say('更新できません：'+String(e?.message||e).slice(0,260)+'。訪問記録・地図は削除していません。');$('recover').textContent='再試行';}
   finally{
-   running=false;$('recover').disabled=false;
-   if(approved&&policy)try{const r=await timeout(policy.match(approval),3000,'承認の確認'),x=r&&await timeout(r.json(),3000,'承認の確認');if(x?.attempt===attempt)await timeout(policy.delete(approval),3000,'承認の終了');}catch{}
+   if(approved&&policy)try{const r=await timeout(policy.match(approval),3000,'承認の確認'),x=r&&await timeout(r.json(),3000,'承認の確認');if(x?.attempt===attempt)await timeout(policy.delete(approval),3000,'承認の終了');}catch{}running=false;$('recover').disabled=false;
   }
  }
  $('recover').addEventListener('click',check);

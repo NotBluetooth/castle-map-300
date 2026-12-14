@@ -58,19 +58,19 @@ function compile(data){
 let dbPromise=null,packs=[],ready=false,unavailable=false,view=null,hooks=null,layer=null,credit=null,panel=null,button=null,request=null,lastRequest=0,signature='',revision=0;
 function openDB(){
  if(dbPromise)return dbPromise;
- dbPromise=new Promise((resolve,reject)=>{
-  if(!window.indexedDB)return reject(Error('端末が地図保存に対応していません。'));
-  const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('packs'))r.result.createObjectStore('packs',{keyPath:'id'});};
-  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();dbPromise=null;};resolve(d);};
-  r.onerror=()=>reject(r.error||Error('保存領域を開けません。'));r.onblocked=()=>reject(Error('別画面の地図保存処理を閉じてください。'));
+ dbPromise=new Promise((resolve,reject)=>{let expired=false,timer=null;const fail=e=>{if(expired)return;expired=true;clearTimeout(timer);reject(e)};timer=setTimeout(()=>fail(Error('保存領域の応答タイムアウト')),20000);
+  if(!window.indexedDB)return fail(Error('端末が地図保存に対応していません。'));
+  const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(expired){r.transaction.abort();return;}if(!r.result.objectStoreNames.contains('packs'))r.result.createObjectStore('packs',{keyPath:'id'});};
+  r.onsuccess=()=>{const d=r.result;if(expired){d.close();return;}clearTimeout(timer);d.onversionchange=()=>{d.close();dbPromise=null;};resolve(d);};
+  r.onerror=()=>fail(r.error||Error('保存領域を開けません。'));r.onblocked=()=>fail(Error('別画面の地図保存処理を閉じてください。'));
  }).catch(e=>{dbPromise=null;throw e;});
  return dbPromise;
 }
 async function transaction(mode,operation){
  const d=await openDB();
- return new Promise((resolve,reject)=>{const tx=d.transaction('packs',mode);let r;
-  try{r=operation(tx.objectStore('packs'));}catch(e){tx.abort();reject(e);return;}
-  tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error||r.error||Error('地図保存に失敗しました。'));tx.onabort=()=>reject(tx.error||Error('地図保存が中止されました。'));
+ return new Promise((resolve,reject)=>{const tx=d.transaction('packs',mode);let r,done=false;const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(timer);fn(v)};const timer=setTimeout(()=>{try{tx.abort()}catch{}finish(reject,Error('周辺地図保存の応答タイムアウト'))},25000);
+  try{r=operation(tx.objectStore('packs'));}catch(e){try{tx.abort()}catch{}finish(reject,e);return;}
+  tx.oncomplete=()=>finish(resolve,r?.result);tx.onerror=()=>finish(reject,tx.error||r?.error||Error('地図保存に失敗しました。'));tx.onabort=()=>finish(reject,tx.error||Error('地図保存が中止されました。'));
  });
 }
 const say=t=>{if($('offline-detail-status'))$('offline-detail-status').textContent=t;};
@@ -138,7 +138,7 @@ async function save(batch=null){
   const r=await fetch(END,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query(b)),credentials:'omit',signal:ac.signal});
   const raw=await limitedJSON(r);if(ac.signal.aborted)throw Error('取得を中止しました。');
   const compiled=compile(raw),p={id,b,km,region:t.region,name:t.name==='地図中心'?'地図中心 '+t.lat.toFixed(3)+', '+t.lon.toFixed(3):t.name,savedAt:Date.now(),...compiled};
-  await transaction('readwrite',s=>s.put(p));packs=[p,...packs.filter(x=>x.id!==id)];revision++;renderList();hooks?.redraw();
+  await (window.CASTLE_OFFLINE_DOWNLOAD?window.CASTLE_OFFLINE_DOWNLOAD.withCapacity(new Blob([JSON.stringify(p)]).size,request?.signal,()=>transaction('readwrite',s=>s.put(p))):transaction('readwrite',s=>s.put(p)));packs=[p,...packs.filter(x=>x.id!==id)];revision++;renderList();hooks?.redraw();
   say('保存完了：'+p.ways.toLocaleString()+'地物。機内モードでも表示できます。OSMデータの収録時点：'+(p.sourceDate||'不明'));return result(true,'周辺地図：保存完了');
  }catch(e){say(ac.signal.aborted?'取得を中止しました。保存済み地図は維持されます。':(e.message||'地図を取得できませんでした。')+' 保存済み地図は維持されます。');return result(false,'周辺地図：未取得・中断');}
  finally{batch?.signal?.removeEventListener('abort',externalCancel);clearTimeout(timeout);request=null;updateControls();}

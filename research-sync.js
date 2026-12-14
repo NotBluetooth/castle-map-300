@@ -51,7 +51,7 @@ function start({baseline,onApply,onWatch,onStatus,onAllowed}){
  try{const m=read('mode');if(['auto','wifi','manual'].includes(m))mode=m;const raw=read('feed');if(raw&&raw.length<=MAX){const f=parse(raw,validFeed);if(f.revision>feed.revision)feed=f;else if(obsoleteFeed(raw,baseline)&&read('feed')===raw){try{localStorage.removeItem(prefix+'feed')}catch{}}}const w=read('watch');if(w&&w.length<=MAX)watch=parse(w,validWatch);const t=Number(read('lastOK'));if(Number.isFinite(t)&&t<=Date.now()&&t>=0)lastOK=t;}catch{}
  const report=()=>onStatus({revision:feed.revision,publishedAt:feed.publishedAt,mode,status,lastOK,busy,supported,network:policy(mode,navigator.onLine,conn),watchAt:watch?.checkedAt||null});
  if(feed!==baseline)onApply(feed.castles);if(watch)onWatch(watch);report();
- async function fetchFile(name,max,signal){const controller=new AbortController(),abort=()=>controller.abort(),t=setTimeout(abort,25000);if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});try{return await readBytes(await fetch(new URL(name,location.href),{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal}),max)}finally{clearTimeout(t);signal?.removeEventListener('abort',abort);}}
+ async function fetchFile(name,max,signal){const controller=new AbortController(),abort=()=>controller.abort(),t=setTimeout(abort,25000);if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});try{return await readBytes(await fetch(new URL(name,location.href),{cache:'no-cache',credentials:'omit',redirect:'error',signal:controller.signal}),max)}finally{clearTimeout(t);signal?.removeEventListener('abort',abort);}}
  async function check({manual=false,reconnect=false,skipPhotos=false,signal}={}){
   if(signal?.aborted)return {ok:false,status:'中止'};
   if(busy)return {ok:false,status:'別の情報更新が実行中です。'};
@@ -73,7 +73,7 @@ function start({baseline,onApply,onWatch,onStatus,onAllowed}){
     // Commit to a dedicated storage key before making the data visible. Never touch visit records.
     if(signal?.aborted)throw Error('中止');try{write('feed',raw)}catch{storageError=true;}feed=candidate;onApply(candidate.castles);changed=true;
    }
-   try{const watched=await watchTask;if(watched.error)throw watched.error;const raw=decode(watched.v),w=parse(raw,validWatch);if(signal?.aborted)throw Error('中止');if(!watch?.checkedAt||w.checkedAt&&w.checkedAt>=watch.checkedAt){try{write('watch',raw)}catch{storageError=true;}watch=w;onWatch(w);}else watchError=true;}catch{watchError=true;}
+   try{const watched=await watchTask;if(watched.error)throw watched.error;const raw=decode(watched.v),w=parse(raw,validWatch);if(signal?.aborted)throw Error('中止');if(!watch?.checkedAt||w.checkedAt&&w.checkedAt>watch.checkedAt){try{write('watch',raw)}catch{storageError=true;}watch=w;onWatch(w);}else if(!w.checkedAt||w.checkedAt<watch.checkedAt)watchError=true;}catch{watchError=true;}
    if(!watchError&&!signal?.aborted){lastOK=Date.now();try{write('lastOK',String(lastOK))}catch{}}
    status=(changed?(storageError?'確認済みの新しい情報をオンラインで表示中。':'確認済みの新しい情報を保存しました。'):'公開済み情報は最新です。')+(watchError?' 公式ページの監視結果は取得できませんでした。':'')+(storageError?' 端末への保存は未確認です。':'');
    return {ok:!watchError&&!signal?.aborted,status:signal?.aborted?'中止：取得済み情報は保持。':status,date:feed.publishedAt,watchAt:watch?.checkedAt||null};

@@ -146,7 +146,7 @@ function facilityBeginner(m){
  if(open||learning)return out('unknown','公開時間または学べる内容の一方は収録されていますが、初心者にとって楽しみやすいかを判断するには情報が足りません。','個別調査不足',details);
  return out('unknown','公開・解説・見学条件の個別資料が不足しています。実際の難易度は判断できません。','個別調査不足',details);
 }
-const beginnerCache=new WeakMap();
+let beginnerCache=new WeakMap();
 function beginner(c){
  if(!c||typeof c!=='object')return beginnerResult('unknown','対象の資料がありません。','','','個別調査不足');
  const today=day(),cached=beginnerCache.get(c);if(cached?.day===today)return cached.result;
@@ -813,7 +813,7 @@ function matchesAccess(c,value){const r=access(c);if(value==='walk')return r.kin
 
  // Offline full-text index. Build only on first search, keep name results ahead of body matches.
  const searchRecords=new Map();
- function resetSearch(){searchRecords.clear();}
+ function resetSearch(){searchRecords.clear();beginnerCache=new WeakMap();}
  function searchNorm(x){return String(x??'').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));}
  function searchRecord(c){
   const id=String(c.id);if(searchRecords.has(id))return searchRecords.get(id);
