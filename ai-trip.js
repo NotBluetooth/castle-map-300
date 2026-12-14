@@ -1,0 +1,81 @@
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id),root=$('ai-trip-dialog'),ns='http://www.w3.org/2000/svg';
+if(!root)return;
+const STORE='castle.ai.trip.v1',MAX_MESSAGES=36,MAX_TRIPS=20;
+const fresh=()=>({version:1,conditions:'',threads:[{id:'initial',title:'新しい相談',messages:[],plan:null,sources:[],checkedAt:''}],active:'initial'});
+let state=fresh(),storageError=false;
+try{const raw=localStorage.getItem(STORE);if(raw){const v=JSON.parse(raw);if(v.version!==1||!Array.isArray(v.threads)||!v.threads.length||!v.threads.some(t=>t.id===v.active))throw Error('invalid');state=v;}}catch{storageError=true;}
+let tab='chat',controller=null,requestId=0,dayFilter='all',lastContext=null;
+const thread=()=>state.threads.find(t=>t.id===state.active);
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
+const btn=(text,fn,cls)=>{const b=node('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;};
+function save(){if(storageError){status('端末内の保存データを保護しています。書き込みできません。');return false;}try{localStorage.setItem(STORE,JSON.stringify(state));return true;}catch{status('保存容量が不足しています。現在の画面の内容は残っています。');return false;}}
+function status(s){$('ai-trip-status').textContent=s;}
+function url(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+function link(title,href){const u=url(href);if(!u)return node('span',title);const a=node('a',title);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a;}
+const endpoint=()=>{const s=document.querySelector('meta[name="castle-ai-endpoint"]')?.content.trim();try{const u=new URL(s);return u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password?u.origin+'/chat':'';}catch{return '';}};
+const labels={walk:'徒歩',transit:'公共交通',bus:'バス',rail:'電車',car:'車',ferry:'船',other:'移動'};
+function switchTab(t){tab=t;for(const b of root.querySelectorAll('[data-ai-tab]'))b.setAttribute('aria-selected',String(b.dataset.aiTab===t));for(const p of root.querySelectorAll('[data-ai-panel]'))p.hidden=p.dataset.aiPanel!==t;if(t==='plan')renderPlan();if(t==='map')renderMap();if(t==='history')renderHistory();if(t==='conditions')$('ai-trip-conditions').value=state.conditions||'';}
+function renderChat(scroll=true){
+ const p=$('ai-trip-messages');p.replaceChildren();const t=thread();
+ if(!t.messages.length){const w=node('div',null,'ai-welcome');w.append(node('h3','次は、どの城へ？'),node('p','行きたい場所を伝えるだけ。日程・交通・観光をまとめて調べます。'));for(const [s,q] of [['未訪問の城を巡りたい','未訪問の城を優先して旅行を計画して'],['途中で城に寄りたい','途中で城に寄る旅行を相談したい'],['旅行計画を相談','旅行の計画を一緒に考えて']])w.append(btn(s,()=>{$('ai-trip-input').value=q;$('ai-trip-input').focus();},'ai-suggestion'));p.append(w);}
+ for(const m of t.messages){const box=node('article',null,'ai-message ai-'+m.role);box.append(node('span',m.role==='user'?'あなた':'城巡りAI','ai-msg-label'),node('div',m.text,'ai-msg-body'));p.append(box);}
+ if(t.plan){const r=node('div',null,'ai-inline-actions');r.append(btn('日程を見る',()=>switchTab('plan')),btn('地図を見る',()=>switchTab('map')));p.append(r);}
+ if(t.sources?.length){const d=node('details',null,'ai-sources');d.append(node('summary','確認したサイト '+t.sources.length+'件'));for(const s of t.sources){d.append(link(s.title||s.url,s.url),node('small',s.checkedAt?'取得 '+formatTime(s.checkedAt):'取得日時不明'));}p.append(d);}
+ if(scroll)p.scrollTop=p.scrollHeight;
+ $('ai-trip-thread-title').textContent=t.title||'新しい相談';
+ $('ai-trip-send').disabled=!!controller;$('ai-trip-stop').hidden=!controller;
+ $('ai-trip-config-note').hidden=!!endpoint();
+}
+function formatTime(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'不明';}
+function renderHistory(){const p=$('ai-trip-history');p.replaceChildren();for(const t of state.threads){const row=node('div',null,'ai-history-row');const b=btn(t.title||'新しい相談',()=>{cancel();state.active=t.id;dayFilter='all';save();renderChat();switchTab('chat');});if(t.id===state.active)b.setAttribute('aria-current','true');row.append(b,btn('削除',()=>{if(!confirm('この会話と旅行計画を削除しますか？'))return;cancel();state.threads=state.threads.filter(x=>x.id!==t.id);if(!state.threads.length)state.threads=fresh().threads;if(state.active===t.id)state.active=state.threads[0].id;save();renderHistory();renderChat(false);},'ai-quiet'));p.append(row);}}
+function newThread(){cancel();if(state.threads.length>=MAX_TRIPS){status('会話は20件まで保存できます。不要な会話を履歴から削除してください。');return;}const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);state.threads.unshift({id,title:'新しい相談',messages:[],plan:null,sources:[],checkedAt:''});state.active=id;dayFilter='all';save();switchTab('chat');renderChat();}
+function renderPlan(){const p=$('ai-trip-plan');p.replaceChildren();const t=thread(),plan=t.plan;if(!plan){p.append(node('p','会話から旅行計画を作成してください。','ai-empty'));return;}
+ p.append(node('h3',plan.title||'旅行計画'),node('p',plan.summary||''),node('small','検索・閲覧：'+formatTime(t.checkedAt)+' ／ 情報の有効日は個別に確認してください。'));
+ p.append(node('p','未確認の時刻・料金・経路は確定情報ではありません。','ai-warning'));
+ if(Array.isArray(plan.checks)){const d=node('details',null,'ai-checks');d.append(node('summary','旅行前の確認事項'));for(const c of plan.checks)d.append(node('p',c.label+'：'+c.detail));p.append(d);}
+ for(const day of plan.days||[]){const card=node('section',null,'ai-day');card.append(node('h4',day.label||day.date||'日程'));for(const item of day.items||[]){const row=node('div',null,'ai-item');row.append(node('span',item.time||'未確認','ai-time'));const body=node('div');body.append(node('strong',item.title),node('p',item.detail||''));if(item.sourceIds?.length){const links=node('div',null,'ai-inline-actions');for(const i of item.sourceIds){const s=t.sources?.[i-1];if(s)links.append(link('出典 '+i,s.url));}body.append(links);}row.append(body);card.append(row);}p.append(card);}
+ const actions=node('div',null,'ai-inline-actions');actions.append(btn('地図を見る',()=>switchTab('map')),btn('最新情報を再確認',()=>{switchTab('chat');send('現在の旅行計画について、旅行予定日に有効な最新情報を再検索して再確認して。変更が必要な箇所だけ修正して。');}),btn('計画を書き出す',()=>exportPlan()));p.append(actions);}
+function exportPlan(){const t=thread();if(!t.plan)return;const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({plan:t.plan,sources:t.sources,checkedAt:t.checkedAt},null,2)],{type:'application/json'}));a.href=u;a.download='castle-ai-trip.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+const svg=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs||{}))n.setAttribute(k,String(v));return n;};
+function validCoord(p){return p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=85&&Math.abs(p.lon)<=180;}
+function renderMap(){const p=$('ai-trip-map'),sel=$('ai-trip-map-day');p.replaceChildren();const plan=thread().plan,days=plan?.days||[];sel.replaceChildren(new Option('全日程','all'),...days.map((d,i)=>new Option(d.label||d.date||('第'+(i+1)+'日'),String(i))));if(dayFilter!=='all'&&!days[Number(dayFilter)])dayFilter='all';sel.value=dayFilter;
+ const selected=dayFilter==='all'?days:[days[Number(dayFilter)]].filter(Boolean),items=selected.flatMap(d=>d.items||[]),points=items.filter(x=>validCoord(x.point));
+ if(!points.length){p.append(node('p','位置が確認できた地点がまだありません。','ai-empty'));return;}
+ const map=svg('svg',{viewBox:'0 0 700 420',role:'img','aria-label':'旅行のルートイメージ'});const W=700,H=420,M=46;const merc=(lon,lat)=>[(lon+180)/360,(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2];
+ const coords=points.map(x=>merc(x.point.lon,x.point.lat)),routePoints=points.flatMap(x=>Array.isArray(x.route?.geometry)?x.route.geometry.filter(c=>Array.isArray(c)&&c.length===2&&validCoord({lon:c[0],lat:c[1]})).map(c=>merc(c[0],c[1])):[]),all=coords.concat(routePoints);
+ let minX=Math.min(...all.map(c=>c[0])),maxX=Math.max(...all.map(c=>c[0])),minY=Math.min(...all.map(c=>c[1])),maxY=Math.max(...all.map(c=>c[1]));const spanX=Math.max(maxX-minX,.0008),spanY=Math.max(maxY-minY,.0008),scale=Math.min((W-M*2)/spanX,(H-M*2)/spanY),cx=(minX+maxX)/2,cy=(minY+maxY)/2,xy=c=>[W/2+(c[0]-cx)*scale,H/2+(c[1]-cy)*scale];
+ map.append(svg('rect',{width:W,height:H,fill:'#eef3ed'}));
+ // GSI standard map: fetch only visible tiles, cap count; schematic line remains visible offline.
+ const z=Math.max(2,Math.min(17,Math.floor(Math.log2(scale/256)))),n=2**z,px=scale/n,x0=Math.max(0,Math.floor((cx-W/2/scale)*n)),x1=Math.min(n-1,Math.floor((cx+W/2/scale)*n)),y0=Math.max(0,Math.floor((cy-H/2/scale)*n)),y1=Math.min(n-1,Math.floor((cy+H/2/scale)*n));
+ if((x1-x0+1)*(y1-y0+1)<=35){for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const pos=xy([x/n,y/n]);map.append(svg('image',{x:pos[0],y:pos[1],width:px+.5,height:px+.5,href:'https://cyberjapandata.gsi.go.jp/xyz/std/'+z+'/'+x+'/'+y+'.png'}));}}
+ let prev=null;const colors={walk:'#198052',rail:'#2765b4',transit:'#2765b4',bus:'#b46816',car:'#6753a1',ferry:'#1685a1',other:'#626a73'};
+ for(const [i,x] of points.entries()){const here=xy(coords[i]);if(prev){const r=x.route,geo=Array.isArray(r?.geometry)&&r.geometry.length>1?r.geometry.filter(c=>Array.isArray(c)&&c.length===2&&validCoord({lon:c[0],lat:c[1]})):[];const actual=geo.length>1&&r.verified===true;const path=actual?geo.map(c=>xy(merc(c[0],c[1])).join(',')).join(' '):[prev,here].map(c=>c.join(',')).join(' ');map.append(svg('polyline',{points:path,fill:'none',stroke:colors[x.mode]||colors.other,'stroke-width':actual?4:2.8,'stroke-linecap':'round','stroke-linejoin':'round',...(actual?{}:{'stroke-dasharray':'8 6'})}));}prev=here;}
+ points.forEach((x,i)=>{const [a,b]=xy(coords[i]);map.append(svg('circle',{cx:a,cy:b,r:12,fill:'#175c50',stroke:'white','stroke-width':2}));const t=svg('text',{x:a,y:b+4,'text-anchor':'middle','font-size':12,fill:'white','font-weight':700});t.textContent=i+1;map.append(t);});
+ p.append(map,node('small','地図：国土地理院　実線＝取得した経路　破線＝位置関係のみ（道順ではありません）','ai-map-note'));p.append(link('地理院地図の出典','https://maps.gsi.go.jp/development/ichiran.html'));
+ points.forEach((x,i)=>{const row=node('div',null,'ai-map-stop');row.append(node('strong',(i+1)+'  '+x.title),node('small',i?labels[x.mode]||'移動':'出発・訪問'));if(i){const from=points[i-1].point,to=x.point,mode=x.mode==='walk'?'w':x.mode==='car'?'d':'r';const href='https://maps.apple.com/?saddr='+encodeURIComponent(from.lat+','+from.lon)+'&daddr='+encodeURIComponent(to.lat+','+to.lon)+'&dirflg='+mode;row.append(link('Appleマップで道順',href));if(x.route?.verified)row.append(node('small',Math.round(x.route.minutes)+'分・約'+(x.route.metres/1000).toFixed(1)+'km'));else row.append(node('small','経路未確認'));}p.append(row);});}
+function cancel(){if(controller){controller.abort();controller=null;requestId++;}renderChat(false);status('');}
+async function send(explicit){
+ if(controller)return;const field=$('ai-trip-input'),text=(explicit||field.value).trim();if(!text)return;if(text.length>1800){status('1回の入力は1,800文字までです。');return;}
+ const endpointUrl=endpoint();if(!endpointUrl){status('AIサービスは未設定です。保存済みの日程・前提条件は閲覧できます。');return;}
+ if(!navigator.onLine){status('オフラインです。保存済みの会話・日程は閲覧できます。');return;}
+ const t=thread(),rid=++requestId,ac=new AbortController();controller=ac;
+ const ctx=window.CASTLE_AI_CONTEXT?.(text+' '+(state.conditions||'')+' '+(t.messages.slice(-4).map(m=>m.text).join(' ')))||{};
+ lastContext=ctx;const payload={message:text,conditions:String(state.conditions||'').slice(0,4000),history:t.messages.slice(-12).map(m=>({role:m.role,text:m.text.slice(0,3500)})),plan:t.plan,catalog:ctx.catalog||[],visited:ctx.visited||[],date:new Date().toISOString()};
+ t.messages.push({role:'user',text});t.messages=t.messages.slice(-MAX_MESSAGES);if(t.title==='新しい相談')t.title=text.slice(0,35);if(!explicit)field.value='';save();renderChat();status('検索と公式サイトの確認中…');
+ const timeout=setTimeout(()=>ac.abort(),110000);
+ try{const response=await fetch(endpointUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ac.signal,cache:'no-store',credentials:'omit'});const j=await response.json().catch(()=>null);if(!response.ok||!j||typeof j.answer!=='string')throw Error(j?.error||'AIサーバーに接続できませんでした。');if(rid!==requestId)return;
+ t.messages.push({role:'assistant',text:j.answer.slice(0,14000)});t.messages=t.messages.slice(-MAX_MESSAGES);if(j.plan&&Array.isArray(j.plan.days)){t.plan=j.plan;dayFilter='all';}if(Array.isArray(j.sources)&&j.plan)t.sources=j.sources;else if(Array.isArray(j.sources)&&!t.plan)t.sources=j.sources;if(j.checkedAt&&(j.plan||!t.plan))t.checkedAt=j.checkedAt;save();status('検索・サイト閲覧済み。未確認の情報は日程の確認事項へ。');}
+ catch(e){if(rid!==requestId)return;status(ac.signal.aborted?'通信を中止しました。もう一度送信できます。':String(e.message||'通信に失敗しました。'));field.value=text;}
+ finally{clearTimeout(timeout);if(rid===requestId){controller=null;renderChat();if(tab==='plan')renderPlan();if(tab==='map')renderMap();}}}
+for(const b of root.querySelectorAll('[data-ai-tab]'))b.addEventListener('click',()=>switchTab(b.dataset.aiTab));
+$('ai-trip-launch').addEventListener('click',()=>{if(root.open)return;root.show();renderChat(false);switchTab(tab);});
+$('ai-trip-new').addEventListener('click',newThread);$('ai-trip-stop').addEventListener('click',cancel);$('ai-trip-form').addEventListener('submit',e=>{e.preventDefault();send();});
+$('ai-trip-save-conditions').addEventListener('click',()=>{state.conditions=$('ai-trip-conditions').value.slice(0,4000);if(save())status('前提条件を保存しました。');});
+$('ai-trip-map-day').addEventListener('change',e=>{dayFilter=e.target.value;renderMap();});
+$('ai-trip-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send();}});
+root.addEventListener('close',()=>{if(controller)cancel();});
+window.CASTLE_AI_TRIP={addPlace(c){if(!c?.name)return;$('primary-ai').click();switchTab('chat');const field=$('ai-trip-input');field.value+=(field.value?'、':'')+c.name;field.focus();}};
+renderChat(false);
+})();
