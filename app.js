@@ -5,7 +5,7 @@ const EXTRA_CATALOG=[...(window.CASTLE_PREMIUM_DATA||[]),...(window.CASTLE_DIREC
 const validExtra=c=>Number.isFinite(c.lat)&&Number.isFinite(c.lon);
 const EUROPE_LOCALITIES=["イニシュモア島","ウィンザー","ウォリック","エディンバラ","カーフィリー","カナーヴォン","コンウィ","ドーヴァー","ハーレック","ロンドン","ヨーク","フェラーラ","アンドリア","ナポリ","ヴェローナ","ローマ","イーモラ","ミラノ","サン・レーオ","アッシジ","ポルトヴェネレ","エルバ島ポルトフェッラーイオ","タリン","ハイデンライヒシュタイン","フォルヒテンシュタイン","ヴェルフェン","ザルツブルク","ラウンスドルフ","マーストリヒト","ナフプリオ周辺","ナフプリオ","ミキネス","ロドス島リンドス","ミストラ（スパルタ近郊）","ロドス島ロードス","パトモス島","ドゥブロヴニク","サンマリノ市","ヴェトー","ベリンツォーナ","マリエフレッド","グラナダ","コカ","シグエンサ","セゴビア","ベルモンテ（クエンカ県）","アビラ","コルドバ","トレド","スピシュスケー・ポドフラジエ","リュブリャナ","ベオグラード","プラハ","チェスキー・クルムロフ","ヘルシンゲル","ヒレレズ","アイゼナハ","コーブルク","ハイデルベルク","カウプ","ヴィーアシェム","ブラウバッハ","コッヘム","バート・ホンブルク","ニュルンベルク","ローテンブルク","イスタンブール","オスロ","ブダペスト","ヘルシンキ","アンジェ","アンボワーズ","ヴィトレ","レ・ザンドリ","シノン","タラスコン","マルセイユ沖イフ島","フジェール","モン・サン・ミシェル","エグ・モルト","カルカソンヌ","ヴィディン","ニャスヴィシュ","ディナン","ゲント","マルボルク","リスボン","シントラ","オビドス","バレッタ","リガ","ヴィリニュス","ファドゥーツ","フネドアラ","ブラン","ヴィアンデン","ルクセンブルク市","カザン","ヴェリーキー・ノヴゴロド","モスクワ"];
 const placeJP=c=>c.group===3?(EUROPE_LOCALITIES[c.id-201]||c.name):c.place;
-const VERSION='10.2.113';
+const VERSION='10.2.114';
 const mapInfoToggle=$('#map-info-toggle');
 mapInfoToggle.addEventListener('click',()=>{const expanded=$('#map-footer').classList.toggle('map-info-expanded');mapInfoToggle.setAttribute('aria-expanded',String(expanded));mapInfoToggle.textContent=expanded?'地図情報を閉じる':'地図情報';});
 const FEATURES={prefFill:'訪問済み都道府県を塗りつぶす',prefAuto:'城の訪問記録から都道府県を自動判定',accessInfo:'公式案内・交通評価を表示',accessColors:'アクセス評価でピンを色分け',cluster:'密集ピンをまとめる（全国表示は自動）',favoriteRings:'お気に入りを強調',rememberMap:'前回の地図位置を記憶',visitHistory:'再訪問・日付履歴',fieldInfo:'登城口・スタンプ・御城印情報',photos:'写真の縮小保存',historyMore:'歴史・文化財調査の案内',tripPlans:'旅行コース・予算・持ち物',extraStats:'訪問統計・カレンダー',record:'城巡り記録（御城印・スタンプ・メモ・予定）',nearby:'近くの名城（直線距離）',facilities:'関連資料館・博物館',materials:'歴史資料・発掘報告書',prep:'登城前の公式情報確認',journal:'達成率・記録一覧・訪問計画',largePins:'大きなピン',doubleZoom:'ダブルタップ・ダブルクリック拡大',countryBorders:'国境を表示',prefBorders:'都道府県境を表示',showScale:'縮尺を表示',visitColors:'訪問済みの色分け',directDetail:'城をタップして直接詳細を開く',hideFiltersFull:'全画面時は絞り込みボタンを省略',startFull:'起動時から全画面',hideSearchFull:'全画面時は検索欄も隠す',strongBorders:'境界線を濃くする',visitTicks:'訪問済みのチェックマーク',contrastMap:'海と陸の色をはっきりさせる',motionEffects:'アニメーション・御城印風の演出'};const PREF='shiro.archive.options.v4';let prefs={prefFill:true,prefAuto:true,accessInfo:true,accessColors:false,cluster:false,favoriteRings:true,rememberMap:true,visitHistory:true,fieldInfo:true,photos:false,historyMore:true,tripPlans:true,extraStats:true,record:true,nearby:true,facilities:true,materials:true,prep:true,journal:true,largePins:false,doubleZoom:true,countryBorders:true,prefBorders:true,showScale:true,visitColors:true,directDetail:false,hideFiltersFull:true,startFull:false,hideSearchFull:false,strongBorders:false,visitTicks:true,contrastMap:false,motionEffects:true};let filters={favorite:false,plan:false,noStamp:false,noGojoin:false,area:'',kind:'',access:''};let detailId=null;
@@ -837,18 +837,20 @@ function initModeHub($,clearGesture,dismissMapSearch,setMapTools){
 }
 initModeHub($,clearGesture,dismissMapSearch,setMapTools);
  // Read-only AI catalogue bridge. Send only matched public locations; never notes, photos or record dates.
- window.CASTLE_AI_CONTEXT=(query)=>{
+ window.CASTLE_AI_CONTEXT=(query,{focus='',priorIds=[]}={})=>{
    const norm=s=>String(s||'').normalize('NFKC').replace(/[\s　]/g,'').toLowerCase(),q=norm(query);
-   const areas=PREF_NAMES.filter(x=>q.includes(norm(x))||q.includes(norm(x.replace(/[県府]$/,'').replace(/東京都$/,'東京'))));
+   const areaQuery=q.replace(/東京都/g,'東京'),fq=norm(focus),prior=new Set(priorIds);
+   const areas=PREF_NAMES.filter(x=>areaQuery.includes(norm(x))||areaQuery.includes(norm(x.replace(/[県府]$/,'').replace(/東京都$/,'東京'))));
+   const regions={'関東':['東京都','神奈川県','埼玉県','千葉県','茨城県','栃木県','群馬県'],'関西':['大阪府','京都府','兵庫県','滋賀県','奈良県','和歌山県'],'近畿':['大阪府','京都府','兵庫県','滋賀県','奈良県','和歌山県'],'四国':['香川県','徳島県','愛媛県','高知県'],'東北':['青森県','岩手県','宮城県','秋田県','山形県','福島県'],'九州':['福岡県','佐賀県','長崎県','熊本県','大分県','宮崎県','鹿児島県'],'北陸':['富山県','石川県','福井県','新潟県'],'中国地方':['鳥取県','島根県','岡山県','広島県','山口県'],'東海':['静岡県','愛知県','岐阜県','三重県']};for(const [k,list] of Object.entries(regions))if(areaQuery.includes(k))for(const name of list)if(!areas.includes(name))areas.push(name);
    const has=x=>typeof x==='string'&&norm(x).length>=2&&q.includes(norm(x));
    const rows=[],seen=new Set();
    function add(c,kind,mark){
      if(!c?.name||c.id==null)return;const key=kind+':'+String(c.id);if(seen.has(key))return;seen.add(key);
      const name=c.name,area=c.area||'',nameHit=has(name)||has(name.replace(/[（(].*?[）)]/g,'')),regionHit=areas.includes(area),localHit=has(c.place);
-     if(!nameHit&&!regionHit&&!localHit)return;
+     const priorHit=prior.has(key),focusHit=fq.includes(norm(name))||fq.includes(norm(name.replace(/[（(].*?[）)]/g,'')));if(!nameHit&&!regionHit&&!localHit&&!priorHit)return;
      const official=kind==='castle'?RESEARCH[c.id]?.official:c.official||c.officialUrl;
      const position=Number.isFinite(c.lat)&&Number.isFinite(c.lon)?{lat:c.lat,lon:c.lon}:{};
-     rows.push({score:(nameHit?1000:0)+(localHit?100:0)+(regionHit?20:0)+(kind==='castle'?10:0)+(mark?0:2),id:key,name,area,visited:!!mark,official:typeof official==='string'?official:'',...position});
+     rows.push({score:(focusHit?2000:0)+(nameHit?1000:0)+(priorHit?700:0)+(localHit?100:0)+(regionHit?20:0)+(kind==='castle'?10:0)+(mark?0:2),id:key,name,area,visited:!!mark,official:typeof official==='string'?official:'',...position});
    }
    for(const c of C)add(c,'castle',!recordsBlocked&&visited(c));
    for(const c of EXTRA_CATALOG)add(c,'extra',!!window.CASTLE_PREMIUM?.isVisited(c));
