@@ -14,7 +14,7 @@ function save(){if(storageError){status('端末内の保存データを保護し
 function status(s){$('ai-trip-status').textContent=s;}
 function url(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function link(title,href){const u=url(href);if(!u)return node('span',title);const a=node('a',title);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a;}
-const endpoint=()=>{const s=document.querySelector('meta[name="castle-ai-endpoint"]')?.content.trim();try{const u=new URL(s);return u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password?u.origin+'/chat':'';}catch{return '';}};
+const available=()=>document.querySelector('meta[name="castle-ai-mode"]')?.content==='anonymous'&&typeof window.CASTLE_AI_ANON?.chat==='function';
 const labels={walk:'徒歩',transit:'公共交通',bus:'バス',rail:'電車',car:'車',ferry:'船',other:'移動'};
 function switchTab(t){tab=t;status('');for(const b of root.querySelectorAll('[data-ai-tab]'))b.setAttribute('aria-selected',String(b.dataset.aiTab===t));for(const p of root.querySelectorAll('[data-ai-panel]'))p.hidden=p.dataset.aiPanel!==t;if(t==='plan')renderPlan();if(t==='map')renderMap();if(t==='history')renderHistory();if(t==='conditions')$('ai-trip-conditions').value=state.conditions||'';}
 function renderChat(scroll=true){
@@ -25,8 +25,8 @@ function renderChat(scroll=true){
  if(t.sources?.length){const d=node('details',null,'ai-sources');d.append(node('summary','確認したサイト '+t.sources.length+'件'));for(const s of t.sources){d.append(link(s.title||s.url,s.url),node('small',s.checkedAt?'取得 '+formatTime(s.checkedAt):'取得日時不明'));}p.append(d);}
  if(scroll)p.scrollTop=p.scrollHeight;
  $('ai-trip-thread-title').textContent=t.title||'新しい相談';
- $('ai-trip-send').disabled=!!controller||!endpoint();$('ai-trip-stop').hidden=!controller;
- $('ai-trip-config-note').hidden=!!endpoint();
+ $('ai-trip-send').disabled=!!controller||!available();$('ai-trip-stop').hidden=!controller;
+ $('ai-trip-config-note').hidden=!!available();
 }
 function formatTime(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'不明';}
 function renderHistory(){const p=$('ai-trip-history');p.replaceChildren();for(const t of state.threads){const row=node('div',null,'ai-history-row');const b=btn(t.title||'新しい相談',()=>{cancel();state.active=t.id;dayFilter='all';save();renderChat();switchTab('chat');});if(t.id===state.active)b.setAttribute('aria-current','true');row.append(b,btn('削除',()=>{if(!confirm('この会話と旅行計画を削除しますか？'))return;cancel();state.threads=state.threads.filter(x=>x.id!==t.id);if(!state.threads.length)state.threads=fresh().threads;if(state.active===t.id)state.active=state.threads[0].id;save();renderHistory();renderChat(false);},'ai-quiet'));p.append(row);}}
@@ -58,15 +58,15 @@ function renderMap(){const p=$('ai-trip-map'),sel=$('ai-trip-map-day');p.replace
 function cancel(){if(controller){controller.abort();controller=null;requestId++;}renderChat(false);status('');}
 async function send(explicit){
  if(controller)return;const field=$('ai-trip-input'),text=(explicit||field.value).trim();if(!text)return;if(text.length>1800){status('1回の入力は1,800文字までです。');return;}
- const endpointUrl=endpoint();if(!endpointUrl){status('AIサービスは未設定です。保存済みの日程・前提条件は閲覧できます。');return;}if(!sessionStorage.getItem('castle.ai.consent.v1')){if(!confirm('相談内容・関連する前提条件・関連地点の訪問状況をAIサービスへ送信します。よろしいですか？'))return;try{sessionStorage.setItem('castle.ai.consent.v1','yes');}catch{}}
+ if(!available()){status('AIサービスは未設定です。保存済みの日程・前提条件は閲覧できます。');return;}let consent=false;try{consent=sessionStorage.getItem('castle.ai.consent.anonymous.v1')==='yes';}catch{}if(!consent){if(!confirm('相談内容・前提条件・関連地点の訪問状況をOVHcloudのGPT-OSS 120Bへ、調査用検索語をExaへ送信します。個人情報を含めずに続けますか？'))return;try{sessionStorage.setItem('castle.ai.consent.anonymous.v1','yes');}catch{}}
  if(!navigator.onLine){status('オフラインです。保存済みの会話・日程は閲覧できます。');return;}
  const t=thread(),rid=++requestId,ac=new AbortController();controller=ac;
  const ctx=window.CASTLE_AI_CONTEXT?.(text+' '+(state.conditions||'')+' '+(t.messages.slice(-4).map(m=>m.text).join(' ')))||{};
  lastContext=ctx;const payload={message:text,conditions:String(state.conditions||'').slice(0,4000),history:t.messages.slice(-12).map(m=>({role:m.role,text:m.text.slice(0,3500)})),plan:t.plan,catalog:ctx.catalog||[],visited:ctx.visited||[],date:new Date().toISOString()};
- t.messages.push({role:'user',text});t.messages=t.messages.slice(-MAX_MESSAGES);if(t.title==='新しい相談')t.title=text.slice(0,35);if(!explicit)field.value='';save();renderChat();status('検索と公式サイトの確認中…');
- const timeout=setTimeout(()=>ac.abort(),110000);
- try{const response=await fetch(endpointUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ac.signal,cache:'no-store',credentials:'omit'});const j=await response.json().catch(()=>null);if(!response.ok||!j||typeof j.answer!=='string')throw Error(j?.error||'AIサーバーに接続できませんでした。');if(rid!==requestId)return;
- t.messages.push({role:'assistant',text:j.answer.slice(0,14000)});t.messages=t.messages.slice(-MAX_MESSAGES);if(j.plan&&Array.isArray(j.plan.days)){t.plan=j.plan;dayFilter='all';}if(Array.isArray(j.sources)&&j.plan)t.sources=j.sources;else if(Array.isArray(j.sources)&&!t.plan)t.sources=j.sources;if(j.checkedAt&&(j.plan||!t.plan))t.checkedAt=j.checkedAt;save();status('検索・サイト閲覧済み。未確認の情報は日程の確認事項へ。');}
+ if(t.messages.at(-1)?.role!=='user'||t.messages.at(-1)?.text!==text)t.messages.push({role:'user',text});t.messages=t.messages.slice(-MAX_MESSAGES);if(t.title==='新しい相談')t.title=text.slice(0,35);if(!explicit)field.value='';save();renderChat();status('検索と公式サイトの確認中…');
+ const timeout=setTimeout(()=>ac.abort(),180000);
+ try{const j=await window.CASTLE_AI_ANON.chat(payload,{signal:ac.signal,onStatus:s=>{if(rid===requestId)status(s);}});if(!j||typeof j.answer!=='string')throw Error('AIに接続できませんでした。');if(rid!==requestId)return;
+ t.messages.push({role:'assistant',text:j.answer.slice(0,14000)});t.messages=t.messages.slice(-MAX_MESSAGES);if(j.plan&&Array.isArray(j.plan.days)){t.plan=j.plan;dayFilter='all';}if(Array.isArray(j.sources)&&j.plan)t.sources=j.sources;else if(Array.isArray(j.sources)&&!t.plan)t.sources=j.sources;if(j.checkedAt&&(j.plan||!t.plan))t.checkedAt=j.checkedAt;save();status('検索・Web本文 '+j.research.pages+'件取得。未確認情報は日程の確認事項へ。');}
  catch(e){if(rid!==requestId)return;status(ac.signal.aborted?'通信を中止しました。もう一度送信できます。':String(e.message||'通信に失敗しました。'));field.value=text;}
  finally{clearTimeout(timeout);if(rid===requestId){controller=null;renderChat();if(tab==='plan')renderPlan();if(tab==='map')renderMap();}}}
 for(const b of root.querySelectorAll('[data-ai-tab]'))b.addEventListener('click',()=>switchTab(b.dataset.aiTab));
