@@ -34,7 +34,7 @@ function hasAIConsent(){
  return true;
 }
 const labels={walk:'徒歩',transit:'公共交通',bus:'バス',rail:'電車',car:'車',ferry:'船',other:'移動'};
-function switchTab(t){tab=t;if(!controller&&tab!==t)status('');for(const b of root.querySelectorAll('[data-ai-tab]'))b.setAttribute('aria-selected',String(b.dataset.aiTab===t));for(const p of root.querySelectorAll('[data-ai-panel]'))p.hidden=p.dataset.aiPanel!==t;if(t==='plan')renderPlan();if(t==='map')renderMap();if(t==='history')renderHistory();if(t==='conditions')$('ai-trip-conditions').value=state.conditions||'';}
+function switchTab(t){tab=t;for(const b of root.querySelectorAll('[data-ai-tab]'))b.setAttribute(b.getAttribute('role')==='tab'?'aria-selected':'aria-pressed',String(b.dataset.aiTab===t));for(const p of root.querySelectorAll('[data-ai-panel]'))p.hidden=p.dataset.aiPanel!==t;if(t==='plan')renderPlan();if(t==='map')renderMap();if(t==='history')renderHistory();if(t==='conditions')$('ai-trip-conditions').value=state.conditions||'';}
 function richText(value,sources=[]){
  const body=node('div',null,'ai-msg-body');
  const inline=(parent,text)=>{const pattern=/(\*\*[^*\n]+\*\*|\[\d{1,3}\]|【\d{1,3}】)/g;let at=0;for(const m of text.matchAll(pattern)){parent.append(document.createTextNode(text.slice(at,m.index)));const token=m[0],n=Number(token.match(/\d+/)?.[0]);if(token.startsWith('**'))parent.append(node('strong',token.slice(2,-2)));else if(sources[n-1]){const a=link(token,sources[n-1].url);a.className='ai-citation';parent.append(a);}else parent.append(document.createTextNode(token));at=m.index+token.length;}parent.append(document.createTextNode(text.slice(at)));};
@@ -103,7 +103,7 @@ async function send(explicit){
  const priorIds=(t.plan?.days||[]).flatMap(d=>(d.items||[]).map(x=>x.catalogId)).filter(Boolean);
  const ctx=window.CASTLE_AI_CONTEXT?.(text+' '+(state.conditions||'')+' '+(t.messages.slice(-6).map(m=>m.text).join(' ')),{focus:text,priorIds})||{};
  lastContext=ctx;const payload={message:text,conditions:String(state.conditions||'').slice(0,4000),history:t.messages.slice(-12).map(m=>({role:m.role,text:m.text.slice(0,3500)})),plan:t.plan,catalog:ctx.catalog||[],visited:ctx.visited||[],date:new Date().toISOString()};
- if(t.messages.at(-1)?.role!=='user'||t.messages.at(-1)?.text!==text)t.messages.push({role:'user',text});t.messages=t.messages.slice(-MAX_MESSAGES);if(t.title==='新しい相談')t.title=text.slice(0,35);if(!explicit)field.value='';save();renderChat();
+ if(t.messages.at(-1)?.role!=='user'||t.messages.at(-1)?.text!==text)t.messages.push({role:'user',text});t.messages=t.messages.slice(-MAX_MESSAGES);if(t.title==='新しい相談')t.title=text.slice(0,35);if(!explicit){field.value='';field.style.height='auto';}save();renderChat();
  let timedOut=false;const timeout=setTimeout(()=>{timedOut=true;ac.abort();},180000);
  try{const j=await window.CASTLE_AI_ANON.chat(payload,{signal:ac.signal,onStatus:s=>{if(rid===requestId)progressStage(s);}});if(!j||typeof j.answer!=='string')throw Error('AIに接続できませんでした。');if(rid!==requestId)return;
  t.messages.push({role:'assistant',text:j.answer.slice(0,14000),sources:Array.isArray(j.sources)?j.sources:[],checkedAt:j.checkedAt||''});t.messages=t.messages.slice(-MAX_MESSAGES);if(j.plan&&Array.isArray(j.plan.days)){t.plan=j.plan;dayFilter='all';}if(Array.isArray(j.sources)&&j.plan)t.sources=j.sources;else if(Array.isArray(j.sources)&&!t.plan)t.sources=j.sources;if(j.checkedAt&&(j.plan||!t.plan))t.checkedAt=j.checkedAt;save();status(j.formatRecovered?'回答を表示しました。日程は変更していません。':'');}
@@ -114,6 +114,7 @@ $('ai-trip-launch').addEventListener('click',()=>{if(root.open)return;root.show(
 $('ai-trip-new').addEventListener('click',newThread);$('ai-trip-stop').addEventListener('click',()=>cancel(true));$('ai-trip-form').addEventListener('submit',e=>{e.preventDefault();send();});
 $('ai-trip-save-conditions').addEventListener('click',()=>{state.conditions=$('ai-trip-conditions').value.slice(0,4000);if(save())status('前提条件を保存しました。');});
 $('ai-trip-map-day').addEventListener('change',e=>{dayFilter=e.target.value;renderMap();});
+$('ai-trip-input').addEventListener('input',e=>{const f=e.target;f.style.height='auto';f.style.height=Math.min(f.scrollHeight,132)+'px';});
 $('ai-trip-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();send();}});
 root.addEventListener('close',()=>{if(controller)cancel();});
 window.CASTLE_AI_TRIP={addPlace(c){if(!c?.name)return;$('primary-ai').click();switchTab('chat');const field=$('ai-trip-input');field.value+=(field.value?'、':'')+c.name;field.focus();}};
