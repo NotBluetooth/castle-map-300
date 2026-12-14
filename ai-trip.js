@@ -16,7 +16,7 @@ function url(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.
 function link(title,href){const u=url(href);if(!u)return node('span',title);const a=node('a',title);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a;}
 const endpoint=()=>{const s=document.querySelector('meta[name="castle-ai-endpoint"]')?.content.trim();try{const u=new URL(s);return u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password?u.origin+'/chat':'';}catch{return '';}};
 const labels={walk:'徒歩',transit:'公共交通',bus:'バス',rail:'電車',car:'車',ferry:'船',other:'移動'};
-function switchTab(t){tab=t;for(const b of root.querySelectorAll('[data-ai-tab]'))b.setAttribute('aria-selected',String(b.dataset.aiTab===t));for(const p of root.querySelectorAll('[data-ai-panel]'))p.hidden=p.dataset.aiPanel!==t;if(t==='plan')renderPlan();if(t==='map')renderMap();if(t==='history')renderHistory();if(t==='conditions')$('ai-trip-conditions').value=state.conditions||'';}
+function switchTab(t){tab=t;status('');for(const b of root.querySelectorAll('[data-ai-tab]'))b.setAttribute('aria-selected',String(b.dataset.aiTab===t));for(const p of root.querySelectorAll('[data-ai-panel]'))p.hidden=p.dataset.aiPanel!==t;if(t==='plan')renderPlan();if(t==='map')renderMap();if(t==='history')renderHistory();if(t==='conditions')$('ai-trip-conditions').value=state.conditions||'';}
 function renderChat(scroll=true){
  const p=$('ai-trip-messages');p.replaceChildren();const t=thread();
  if(!t.messages.length){const w=node('div',null,'ai-welcome');w.append(node('h3','次は、どの城へ？'),node('p','行きたい場所を伝えるだけ。日程・交通・観光をまとめて調べます。'));for(const [s,q] of [['未訪問の城を巡りたい','未訪問の城を優先して旅行を計画して'],['途中で城に寄りたい','途中で城に寄る旅行を相談したい'],['旅行計画を相談','旅行の計画を一緒に考えて']])w.append(btn(s,()=>{$('ai-trip-input').value=q;$('ai-trip-input').focus();},'ai-suggestion'));p.append(w);}
@@ -25,7 +25,7 @@ function renderChat(scroll=true){
  if(t.sources?.length){const d=node('details',null,'ai-sources');d.append(node('summary','確認したサイト '+t.sources.length+'件'));for(const s of t.sources){d.append(link(s.title||s.url,s.url),node('small',s.checkedAt?'取得 '+formatTime(s.checkedAt):'取得日時不明'));}p.append(d);}
  if(scroll)p.scrollTop=p.scrollHeight;
  $('ai-trip-thread-title').textContent=t.title||'新しい相談';
- $('ai-trip-send').disabled=!!controller;$('ai-trip-stop').hidden=!controller;
+ $('ai-trip-send').disabled=!!controller||!endpoint();$('ai-trip-stop').hidden=!controller;
  $('ai-trip-config-note').hidden=!!endpoint();
 }
 function formatTime(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'不明';}
@@ -58,7 +58,7 @@ function renderMap(){const p=$('ai-trip-map'),sel=$('ai-trip-map-day');p.replace
 function cancel(){if(controller){controller.abort();controller=null;requestId++;}renderChat(false);status('');}
 async function send(explicit){
  if(controller)return;const field=$('ai-trip-input'),text=(explicit||field.value).trim();if(!text)return;if(text.length>1800){status('1回の入力は1,800文字までです。');return;}
- const endpointUrl=endpoint();if(!endpointUrl){status('AIサービスは未設定です。保存済みの日程・前提条件は閲覧できます。');return;}
+ const endpointUrl=endpoint();if(!endpointUrl){status('AIサービスは未設定です。保存済みの日程・前提条件は閲覧できます。');return;}if(!sessionStorage.getItem('castle.ai.consent.v1')){if(!confirm('相談内容・関連する前提条件・関連地点の訪問状況をAIサービスへ送信します。よろしいですか？'))return;try{sessionStorage.setItem('castle.ai.consent.v1','yes');}catch{}}
  if(!navigator.onLine){status('オフラインです。保存済みの会話・日程は閲覧できます。');return;}
  const t=thread(),rid=++requestId,ac=new AbortController();controller=ac;
  const ctx=window.CASTLE_AI_CONTEXT?.(text+' '+(state.conditions||'')+' '+(t.messages.slice(-4).map(m=>m.text).join(' ')))||{};
