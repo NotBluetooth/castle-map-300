@@ -36,7 +36,7 @@ function startProgress(rid){
 function renderResearch(){
  const p=$('ai-trip-research');p.replaceChildren();p.hidden=!freshSources.length&&!failedMessage;
  if(failedMessage){const warning=node('div',null,'ai-failure');warning.append(node('p',failedMessage));if(failedDraft)warning.append(btn('もう一度送信',()=>{const draft=failedDraft;failedDraft='';failedMessage='';switchTab('chat');send(draft);},'ai-retry'));p.append(warning);}
- if(freshSources.length){const details=sourceDetails(freshSources,freshSources[0].checkedAt);if(details){details.open=!!failedMessage;details.querySelector('summary').textContent='今回取得した情報 '+freshSources.length+'件';p.append(details);}}
+ if(freshSources.length){const details=sourceDetails(freshSources,freshSources[0].checkedAt);if(details){details.open=!!failedMessage;details.querySelector('summary').textContent='今回取得した情報 '+freshSources.length+'件';p.append(details);if(failedMessage)p.append(node('small','取得した資料は会話画面にも保存しました。','ai-excerpt-note'));}}
 }
 function clearResearch(){freshSources=[];failedMessage='';failedDraft='';renderResearch();}
 function stopProgress(){
@@ -82,7 +82,11 @@ function renderChat(scroll=true){
  let latest=-1;for(let i=t.messages.length-1;i>=0;i--)if(t.messages[i].role==='assistant'){latest=i;break;}
  for(const [i,m] of t.messages.entries()){
   const box=node('article',null,'ai-message ai-'+m.role);
-  if(m.role==='user')box.append(node('div',m.text,'ai-msg-body'));else{
+  if(m.role==='user')box.append(node('div',m.text,'ai-msg-body'));else if(m.role==='research'){
+   box.classList.add('ai-research-message');box.append(node('span','Web調査結果（AI未応答）','ai-msg-label'),node('p',m.text,'ai-answer-note'));
+   for(const source of (Array.isArray(m.sources)?m.sources:[]).slice(0,6)){const card=node('div',null,'ai-research-card');card.append(link(source.title||source.url,source.url),node('p',source.excerpt||'本文へのリンクをご確認ください。'));box.append(card);}
+   const d=sourceDetails(m.sources||[],m.checkedAt);if(d)box.append(d);
+  }else{
    const sources=Array.isArray(m.sources)?m.sources:(i===latest&&Array.isArray(t.sources)?t.sources:[]);
    box.append(node('span','城巡りAI','ai-msg-label'),richText(m.text,sources));if(m.warning)box.append(node('p',m.warning,'ai-answer-note'));
    if(i===latest&&t.plan){const r=node('div',null,'ai-inline-actions ai-plan-shortcuts');r.append(btn('日程を見る',()=>switchTab('plan')),btn('地図を見る',()=>switchTab('map')));box.append(r);}
@@ -141,16 +145,17 @@ async function send(explicit){
  if(!hasAIConsent())return;
  const t=thread(),rid=++requestId,ac=new AbortController();controller=ac;activeDraft=text;
  try{
-  clearResearch();startProgress(rid);$('ai-trip-send').disabled=true;
+  clearResearch();startProgress(rid);$('ai-trip-send').disabled=true;await new Promise(resolve=>setTimeout(resolve,0));if(rid!==requestId||ac.signal.aborted)return;
   // Protect every preflight operation. A catalogue/storage failure must not lock Send.
   let ctx={},catalogueAvailable=true;
   try{
    const priorIds=(t.plan?.days||[]).flatMap(d=>(d.items||[]).map(x=>x.catalogId)).filter(Boolean);
    if(typeof window.CASTLE_AI_CONTEXT!=='function')throw Error('catalogue unavailable');
-   ctx=window.CASTLE_AI_CONTEXT(text+' '+(state.conditions||'')+' '+t.messages.slice(-6).map(m=>m.text).join(' '),{focus:text,priorIds})||{};
+   ctx=window.CASTLE_AI_CONTEXT(text+' '+(state.conditions||'')+' '+t.messages.filter(m=>m.role!=='research').slice(-6).map(m=>m.text).join(' '),{focus:text,priorIds})||{};
    if(!Array.isArray(ctx.catalog))throw Error('catalogue unavailable');
   }catch(e){catalogueAvailable=false;ctx={catalog:[],visited:[]};console.warn('Castle AI catalogue unavailable',e);}
-  lastContext=ctx;const payload={message:text,conditions:String(state.conditions||'').slice(0,4000),history:t.messages.slice(-12).map(m=>({role:m.role,text:String(m.text||'').slice(0,3500)})),plan:t.plan,catalog:ctx.catalog||[],visited:ctx.visited||[],catalogueAvailable,date:new Date().toISOString()};
+  lastContext=ctx;const payload={message:text,conditions:String(state.conditions||'').slice(0,4000),history:t.messages.filter(m=>m.role==='user'||m.role==='assistant').slice(-12).map(m=>({role:m.role,text:String(m.text||'').slice(0,3500)})),plan:t.plan,catalog:ctx.catalog||[],visited:ctx.visited||[],catalogueAvailable,date:new Date().toISOString()};
+  if(t.messages[t.messages.length-1]?.role==='research'&&t.messages[t.messages.length-1]?.question===text)t.messages.pop();
   if(t.messages[t.messages.length-1]?.role!=='user'||t.messages[t.messages.length-1]?.text!==text)t.messages.push({role:'user',text});
   t.messages=t.messages.slice(-MAX_MESSAGES);if(t.title==='新しい相談')t.title=text.slice(0,35);
   if(!explicit||field.value.trim()===text)field.value='';resizeComposer();save();renderChat();
@@ -166,6 +171,11 @@ async function send(explicit){
  }catch(e){
   if(rid!==requestId)return;
   failedDraft=text;failedMessage=ac.signal.aborted?'通信を中止しました。':String(e?.message||'通信に失敗しました。');
+  if(!ac.signal.aborted&&freshSources.length&&t.messages[t.messages.length-1]?.role==='user'){
+   // Research-only results are saved separately, never treated as model answers or itineraries.
+   t.messages.push({role:'research',question:text,text:'AIに接続できなかったため、今回取得したWeb本文の抜粋を表示しています。営業日・適用日などは原文をご確認ください。日程は変更していません。',sources:freshSources.slice(0,9),checkedAt:freshSources[0]?.checkedAt||new Date().toISOString()});
+   t.messages=t.messages.slice(-MAX_MESSAGES);save();
+  }
   if(!field.value)field.value=text;resizeComposer();renderResearch();status('');
  }finally{
   if(rid===requestId){controller=null;activeDraft='';stopProgress();$('ai-trip-send').disabled=!available();
