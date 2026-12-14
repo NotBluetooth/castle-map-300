@@ -1,0 +1,30 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {resolve,dirname} from 'node:path';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const origin='https://notbluetooth.github.io';
+const raw=process.argv[2];
+if(!raw)throw Error('Usage: node ai-worker/prepare-release.mjs https://YOUR-WORKER.workers.dev');
+const u=new URL(raw);if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)throw Error('Only a deployed HTTPS workers.dev origin is allowed');
+const headers={Origin:origin,'Content-Type':'application/json'};
+const health=await fetch(u.origin+'/health',{headers,signal:AbortSignal.timeout(20000)});
+if(!health.ok||!(await health.json()).ready)throw Error('Worker is disabled or missing a binding. Release stopped.');
+// This intentionally makes real, potentially billable search and inference calls.
+const r=await fetch(u.origin+'/chat',{method:'POST',headers,body:JSON.stringify({message:'小田原駅から小田原城へ行く日帰り計画を作って。公式サイトを開いて確認し、未確認の情報は明記。',conditions:'公共交通・徒歩。',catalog:[{id:'castle:23',name:'小田原城',area:'神奈川県',lat:35.2509,lon:139.1539,official:'https://odawaracastle.com/'}]}),signal:AbortSignal.timeout(115000)});
+const j=await r.json();if(!r.ok||typeof j.answer!=='string'||!j.plan?.days?.length||!j.sources?.length||j.research?.successfulSearches<1||j.research?.pages<1)throw Error('Live AI / web search / page browsing check failed; release stopped: '+JSON.stringify({status:r.status,error:j.error}));
+if(!j.plan.days.some(d=>d.items?.some(i=>i.point&&Number.isFinite(i.point.lat)&&Number.isFinite(i.point.lon))))throw Error('Map catalogue linkage failed; release stopped.');
+const htmlPath=resolve(root,'index.html'),appPath=resolve(root,'app.js'),manifestPath=resolve(root,'version.json'),swPath=resolve(root,'sw.js');
+let html=await readFile(htmlPath,'utf8'),app=await readFile(appPath,'utf8'),sw=await readFile(swPath,'utf8');
+const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+const base=manifest.version;
+const version=base.split('.').map((x,i)=>i===2?String(Number(x)+1):x).join('.');
+html=html.replace(/name="castle-ai-endpoint" content="[^"]*"/,'name="castle-ai-endpoint" content="'+u.origin+'"').replace(/connect-src 'self'(?: https:\/\/[a-z0-9.-]+\.workers\.dev)?/,"connect-src 'self' "+u.origin).replaceAll(base,version);
+app=app.replaceAll(base,version);sw=sw.replaceAll(base,version);manifest.version=version;
+const hash=v=>createHash('sha256').update(v).digest('hex');
+const updates={'index.html':html,'app.js':app};
+for(const [path,content] of Object.entries(updates)){const b=Buffer.from(content);manifest.assets[path]={bytes:b.length,sha256:hash(b)}}
+const next=JSON.stringify(manifest,null,2)+'\n';
+sw=sw.replace(/const MANIFEST_SHA='[0-9a-f]+';/,"const MANIFEST_SHA='"+hash(next)+"';");
+for(const [p,c] of [[htmlPath,html],[appPath,app],[manifestPath,next],[swPath,sw]])await writeFile(p,c);
+console.log('Live smoke test passed. Candidate '+version+' generated. Test on iPhone/Mac/Windows before merging. No publishing performed.');
