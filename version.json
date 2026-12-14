@@ -1,5 +1,5 @@
 {
-  "version": "10.2.103",
+  "version": "10.2.104",
   "files": [
     "./",
     "./index.html",
@@ -71,8 +71,8 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 86894,
-      "sha256": "bc1a59a101a05d5e1e2fc6777ee9477efa47340c4d57530983477629dcd4a5ea"
+      "bytes": 86924,
+      "sha256": "903d9fe0b4428001ad8793b3639e083889c42e78a1237521e190eeac7b45ee8a"
     },
     "style.css": {
       "bytes": 139081,
@@ -80,7 +80,7 @@
     },
     "app.js": {
       "bytes": 219385,
-      "sha256": "73388152af9d4512484dd8216ce98258088973184b70614ae447e38d26ad0d86"
+      "sha256": "7e4c40613ed880ff530f6790bfb769c951c99a861881546f73676fa6a6fa4665"
     },
     "data.js": {
       "bytes": 221390,
@@ -207,8 +207,8 @@
       "sha256": "31d972f3e13a55b0847907b4e6dc1880c2f8f3b77ca1114d470546a23c695ccc"
     },
     "wiki-live.js": {
-      "bytes": 175910,
-      "sha256": "dd76f240a4d11262d91063ab02be519a03b8cba0f049a018c4c7db3850faab4b"
+      "bytes": 183417,
+      "sha256": "287aff6228c04cf0e14fe61bf9c47b18980e673ac34b6e8ec60486ef49348337"
     },
     "wiki-live.css": {
       "bytes": 10907,
