@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import {createHash} from 'node:crypto';
+import {chromium} from 'playwright-core';
+const root=process.cwd(),manifest=JSON.parse(await readFile('version.json','utf8'));
+for(const [p,m] of Object.entries(manifest.assets)){const b=await readFile(p);assert.equal(b.length,m.bytes,p+' bytes');assert.equal(createHash('sha256').update(b).digest('hex'),m.sha256,p+' SHA');}
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.png':'image/png','.webmanifest':'application/manifest+json'};
+const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/,'')||'index.html';if(p.includes('..'))throw Error('path');const b=await readFile(resolve(root,p));res.writeHead(200,{'Content-Type':types[extname(p)]||'application/octet-stream','Cache-Control':'no-store'});res.end(b)}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});
+try{
+ for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+  const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>localStorage.setItem('castle.experience.v1','intermediate'));
+  await page.route('**/*',async route=>{
+   const req=route.request(),u=new URL(req.url());if(u.origin===base)return route.continue();
+   const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*','access-control-expose-headers':'Mcp-Session-Id'};
+   if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+   if(u.hostname==='gpt-oss-120b.endpoints.kepler.ai.cloud.ovh.net'){
+    const b=req.postDataJSON();assert.equal(b.model,'gpt-oss-120b');
+    const user=JSON.parse(b.messages[1].content),c=user.catalog.find(x=>x.name==='小田原城');assert.ok(c,'local castle data');
+    return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({model:'gpt-oss-120b',choices:[{message:{content:JSON.stringify({answer:'小田原城の公式情報を確認したテスト回答 [1]',plan:{title:'小田原城日帰りテスト',summary:'見学候補',days:[{label:'1日目',date:'2026-12-17',items:[{time:'10:00',title:'小田原城',catalogId:c.id,sourceIds:[1],detail:'見学',mode:'walk'}]}]}})}}]})});
+   }
+   if(u.hostname==='mcp.exa.ai'){
+    const b=req.postDataJSON();let result={};const id=b.id,official='https://odawaracastle.com/info/';
+    if(b.method==='initialize')result={protocolVersion:'2025-06-18'};
+    else if(b.method==='notifications/initialized')return route.fulfill({status:202,headers});
+    else if(b.method==='tools/list')result={tools:[{name:'web_search_exa'},{name:'web_fetch_exa'}]};
+    else if(b.params?.name==='web_search_exa')result={content:[{type:'text',text:'Title: 小田原城 公式\nURL: '+official+'\nHighlights: 公式情報'}]};
+    else if(b.params?.name==='web_fetch_exa')result={content:[{type:'text',text:'# 小田原城 公式\nURL: '+official+'\n\n'+('開館時間と入館料の公式案内。'.repeat(20))}]};
+    return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({jsonrpc:'2.0',id,result})});
+   }
+   return route.abort();
+  });
+  page.on('dialog',d=>d.accept());
+  await page.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+  const experience=page.locator('#experience-dialog[open] button[data-experience="intermediate"]');
+  if(await experience.count())await experience.click();
+  await page.locator('#primary-ai').click({timeout:30000});
+  assert.equal(await page.locator('#ai-trip-dialog').evaluate(x=>x.open),true);
+  await page.locator('[data-ai-tab="conditions"]').click();await page.locator('#ai-trip-conditions').fill('公共交通と徒歩のみ');await page.locator('#ai-trip-save-conditions').click();
+  await page.locator('[data-ai-tab="chat"]').click();await page.locator('#ai-trip-input').fill('小田原城へ日帰りで行きたい');await page.locator('#ai-trip-send').click();
+  await page.getByText('小田原城の公式情報を確認したテスト回答 [1]').waitFor({timeout:20000});
+  await page.locator('[data-ai-tab="plan"]').click();await page.getByText('小田原城日帰りテスト').waitFor();await page.locator('[data-ai-tab="map"]').click();await page.locator('#ai-trip-map svg').waitFor();
+  const overflow=await page.locator('#ai-trip-dialog').evaluate(x=>x.scrollWidth>x.clientWidth+2);assert.equal(overflow,false);
+  await page.locator('#primary-map').click();assert.equal(await page.locator('#ai-trip-dialog').evaluate(x=>x.open),false);
+  await page.locator('#primary-ai').click();await page.locator('[data-ai-tab="conditions"]').click();assert.equal(await page.locator('#ai-trip-conditions').inputValue(),'公共交通と徒歩のみ');
+  assert.equal(errors.filter(x=>/CASTLE_AI|ai-trip|Cannot read properties of null|undefined is not an object/.test(x)).length,0,errors.join('\n'));
+  console.log('Browser AI integration PASS',viewport,errors.length?'other page errors: '+errors.join('; '):'no JS errors');
+  await context.close();
+ }
+}finally{await browser.close();server.close();}
