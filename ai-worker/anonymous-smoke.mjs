@@ -6,7 +6,7 @@ const real=globalThis.fetch,origin='https://notbluetooth.github.io';
 globalThis.fetch=async(url,options={})=>{
  const r=await real(url,{...options,headers:{...options.headers,Origin:origin}});
  if(!['*',origin].includes(r.headers.get('access-control-allow-origin')))throw Error('CORS: '+new URL(url).hostname+' '+r.status);
- console.log('HTTP',new URL(url).hostname,r.status);
+ console.log('HTTP',new URL(url).hostname,r.status);if(!r.ok)console.log('Provider failure',r.status,r.headers.get('retry-after'),(await r.clone().text()).slice(0,800));
  return r;
 };
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()+3*86400000));
