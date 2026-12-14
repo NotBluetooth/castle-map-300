@@ -12,8 +12,8 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--no-sandbox']});
 try{
- for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
-  const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage(),errors=[];
+ for(const viewport of [{width:320,height:640},{width:390,height:844},{width:1440,height:900}]){
+  const context=await browser.newContext({viewport,serviceWorkers:'block'}),page=await context.newPage(),errors=[];let holdAI=false;
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>localStorage.setItem('castle.experience.v1','intermediate'));
   await page.route('**/*',async route=>{
@@ -21,7 +21,7 @@ try{
    const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'*','access-control-expose-headers':'Mcp-Session-Id'};
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    if(u.hostname==='gpt-oss-120b.endpoints.kepler.ai.cloud.ovh.net'){
-    const b=req.postDataJSON();assert.equal(b.model,'gpt-oss-120b');
+    const b=req.postDataJSON();assert.equal(b.model,'gpt-oss-120b');assert.equal(b.response_format.type,'json_object');if(holdAI)await new Promise(r=>setTimeout(r,1600));
     const user=JSON.parse(b.messages[1].content),c=user.catalog.find(x=>x.name==='小田原城');assert.ok(c,'local castle data');
     return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({model:'gpt-oss-120b',choices:[{message:{content:JSON.stringify({answer:'小田原城の公式情報を確認したテスト回答 [1]',plan:{title:'小田原城日帰りテスト',summary:'見学候補',days:[{label:'1日目',date:'2026-12-17',items:[{time:'10:00',title:'小田原城',catalogId:c.id,sourceIds:[1],detail:'見学',mode:'walk'}]}]}})}}]})});
    }
@@ -29,9 +29,8 @@ try{
     const b=req.postDataJSON();let result={};const id=b.id,official='https://odawaracastle.com/info/';
     if(b.method==='initialize')result={protocolVersion:'2025-06-18'};
     else if(b.method==='notifications/initialized')return route.fulfill({status:202,headers});
-    else if(b.method==='tools/list')result={tools:[{name:'web_search_exa'},{name:'web_fetch_exa'}]};
-    else if(b.params?.name==='web_search_exa')result={content:[{type:'text',text:'Title: 小田原城 公式\nURL: '+official+'\nHighlights: 公式情報'}]};
-    else if(b.params?.name==='web_fetch_exa')result={content:[{type:'text',text:'# 小田原城 公式\nURL: '+official+'\n\n'+('開館時間と入館料の公式案内。'.repeat(20))}]};
+    else if(b.method==='tools/list')result={tools:[{name:'web_search_advanced_exa'}]};
+    else if(b.params?.name==='web_search_advanced_exa'){assert.equal(b.params.arguments.maxAgeHours,0);result={content:[{type:'text',text:JSON.stringify({results:[{title:'小田原城 公式',url:official,text:'開館時間と入館料の公式案内。'.repeat(20),publishedDate:'2026-12-10'}]})}]};}
     return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({jsonrpc:'2.0',id,result})});
    }
    return route.abort();
@@ -44,9 +43,14 @@ try{
   assert.equal(await page.locator('#ai-trip-dialog').evaluate(x=>x.open),true);
   await page.locator('[data-ai-tab="conditions"]').click();await page.locator('#ai-trip-conditions').fill('公共交通と徒歩のみ');await page.locator('#ai-trip-save-conditions').click();
   if(viewport.width>1000)await page.evaluate(()=>sessionStorage.setItem('castle.ai.consent.anonymous.v1','yes'));
-  await page.locator('[data-ai-tab="chat"]').click();await page.locator('#ai-trip-input').fill('小田原城へ日帰りで行きたい');await page.locator('#ai-trip-send').click();
+  holdAI=true;await page.locator('[data-ai-tab="chat"]').click();await page.locator('#ai-trip-input').fill('小田原城へ日帰りで行きたい');await page.locator('#ai-trip-send').click();
+  await page.locator('#ai-trip-progress').waitFor({state:'visible'});
+  await page.getByText('AIが回答を作成中',{exact:true}).waitFor({timeout:10000});
+  await page.locator('#ai-trip-stop').waitFor({state:'visible'});
   await page.getByText('小田原城の公式情報を確認したテスト回答 [1]').waitFor({timeout:20000});
+  await page.locator('#ai-trip-progress').waitFor({state:'hidden'});holdAI=false;
   assert.equal(consentPrompts,viewport.width>1000?0:1,'first consent or legacy migration');
+  assert.equal(await page.locator('.ai-assistant .ai-sources').count(),1);assert.equal(await page.locator('.ai-assistant .ai-sources').evaluate(x=>x.open),false);assert.equal(await page.locator('.ai-assistant .ai-citation').getAttribute('href'),'https://odawaracastle.com/info/');
   assert.equal(await page.evaluate(()=>localStorage.getItem('castle.ai.consent.anonymous.v1')),'yes','durable consent');
   await page.locator('[data-ai-tab="plan"]').click();await page.getByText('小田原城日帰りテスト').waitFor();await page.locator('[data-ai-tab="map"]').click();await page.locator('#ai-trip-map svg').waitFor();
   const overflow=await page.locator('#ai-trip-dialog').evaluate(x=>x.scrollWidth>x.clientWidth+2);assert.equal(overflow,false);
@@ -59,6 +63,7 @@ try{
   await page.locator('#ai-trip-input').fill('小田原城へのアクセスも確認して');await page.locator('#ai-trip-send').click();
   await page.waitForFunction(n=>document.querySelectorAll('.ai-assistant').length>n,prior,{timeout:20000});
   assert.equal(consentPrompts,viewport.width>1000?0:1,'no confirmation after reload without session storage');
+  assert.equal(await page.locator('.ai-assistant .ai-sources').count(),2,'each answer retains its own sources');
   console.log('Persistent consent PASS',viewport);
   assert.equal(errors.filter(x=>/CASTLE_AI|ai-trip|Cannot read properties of null|undefined is not an object/.test(x)).length,0,errors.join('\n'));
   console.log('Browser AI integration PASS',viewport,errors.length?'other page errors: '+errors.join('; '):'no JS errors');
