@@ -8,9 +8,10 @@ async function checkMap(){
  async function settle(){await pause(80);await new Promise(requestAnimationFrame);await pause(40);}
  const near=(a,b)=>Math.abs(a-b)<=Math.max(1e-7,a*1e-6);
  function change(id,v){const n=$(id);n.value=v;n.dispatchEvent(new Event('change',{bubbles:true}));}
- function hex(s){const m=s.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);if(!m)throw Error('Unexpected color '+s);return '#'+m.slice(1,4).map(v=>Number(v).toString(16).padStart(2,'0')).join('');}
- function bg(el){while(el){const c=getComputedStyle(el).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent')return hex(c);el=el.parentElement;}return '#ffffff';}
- function contrast(el,name){check(!!el,name+' missing');const fg=hex(getComputedStyle(el).color),b=bg(el),ratio=CASTLE_PREMIUM.contrast(fg,b);check(ratio>=4.49,name+' unreadable: '+fg+' / '+b+' ratio '+ratio);}
+ const cv=document.createElement('canvas');cv.width=cv.height=1;const cc=cv.getContext('2d',{willReadFrequently:true});
+ function hex(s,base='#ffffff'){cc.clearRect(0,0,1,1);cc.fillStyle=base;cc.fillRect(0,0,1,1);cc.fillStyle='#000001';cc.fillStyle=s;cc.fillRect(0,0,1,1);return '#'+Array.from(cc.getImageData(0,0,1,1).data.slice(0,3)).map(v=>v.toString(16).padStart(2,'0')).join('');}
+ function bg(el){return el?hex(getComputedStyle(el).backgroundColor,bg(el.parentElement)):'#ffffff';}
+ function contrast(el,name){check(!!el,name+' missing');const b=bg(el),fg=hex(getComputedStyle(el).color,b),ratio=CASTLE_PREMIUM.contrast(fg,b);check(ratio>=4.49,name+' unreadable: '+fg+' / '+b+' ratio '+ratio);}
  try{
   for(let i=0;i<50&&!zoom();i++)await pause(100);
   check(zoom()>0,'actual app initialized');
@@ -202,7 +203,7 @@ async function checkResponsiveRatio(){
  const bounds=(n,m)=>{const r=n.getBoundingClientRect();check(r.width>0&&r.height>0&&r.left>=-2&&r.top>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2,m+' outside viewport '+JSON.stringify(r.toJSON()));return r};
  try{
   $('primary-map').click();await settle();
-  const nav=$('primary-nav'),checkNav=()=>{const bar=bounds(nav,'primary navigation');for(const b of nav.querySelectorAll('button')){const r=bounds(b,b.id);check(r.width>=36&&r.height>=32&&r.top>=bar.top-2&&r.bottom<=bar.bottom+2,b.id+' clipped or undersized');const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);check(hit===b||b.contains(hit),b.id+' is covered');}return bar;};
+  const nav=$('primary-nav'),checkNav=()=>{const bar=bounds(nav,'primary navigation');for(const b of nav.querySelectorAll('button')){const r=bounds(b,b.id);check(r.width>=36&&r.height>=32&&r.top>=bar.top-2&&r.bottom<=bar.bottom+2,b.id+' clipped or undersized');const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);check(hit===b||b.contains(hit),b.id+' is covered by '+(hit?.id||hit?.className||hit?.tagName||'unknown'));}return bar;};
   checkNav();check($('maparea').getBoundingClientRect().height>=Math.min(100,innerHeight/3),'map has no usable space');
   for(const [button,screen] of [['primary-search','list'],['primary-record','journal'],['primary-more','mode-hub']]){
    $(button).click();await settle();const d=$(screen);check(d.open&&!d.matches(':modal'),screen+' not a primary page');
@@ -242,7 +243,7 @@ async function main(){
  const profile=path.join(dir,'profile'),browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--allow-file-access-from-files','--disable-background-networking','--disable-background-timer-throttling','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
  let stderr='',ws=null;const errors=[];browser.stderr.on('data',d=>{stderr=(stderr+d).slice(-6000)});
  try{
-  let port;for(let i=0;i<100;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch{}await delay(100);}
+  let port;for(let i=0;i<300;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch{}await delay(100);}
   if(!port)throw Error('Chrome debug port unavailable: '+stderr);
   const targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json(),target=targets.find(x=>x.type==='page');
   ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true})});
@@ -267,7 +268,7 @@ async function main(){
   }
   }
   if(ratioOnly){
-  await evaluate(`(()=>{const d=document.getElementById('experience-dialog');if(d?.open)d.querySelector('[data-experience=beginner]')?.click();})()`);
+  await evaluate(`(async()=>{const d=document.getElementById('experience-dialog');for(let i=0;i<50&&!d?.open&&!localStorage.getItem('castle.experience.v1');i++)await new Promise(r=>setTimeout(r,100));if(d?.open)d.querySelector('[data-experience=beginner]')?.click();if(!localStorage.getItem('castle.experience.v1'))throw Error('Experience setup did not finish');})()`,true,10000);
   await call('Emulation.setTouchEmulationEnabled',{enabled:false});
   for(const [width,height] of [[240,480],[280,560],[320,568],[390,844],[430,932],[480,320],[540,1000],[740,390],[600,900],[768,1024],[800,600],[900,1600],[1024,768],[1024,360],[1280,800],[1366,768],[1440,900],[1512,982],[1920,1080],[2160,3840],[2560,720],[3440,1440],[3840,2160],[5120,1440],[7680,1080],[1200,320]]){
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false,screenWidth:width,screenHeight:height});

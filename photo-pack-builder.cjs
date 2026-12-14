@@ -27,8 +27,8 @@ const filename=path.join(output,'index.json'),stateFile=path.join(output,'builde
 fs.mkdirSync(output,{recursive:true});let index=fs.existsSync(filename)?JSON.parse(fs.readFileSync(filename,'utf8')):{schema:1,packs:[]},state=fs.existsSync(stateFile)?JSON.parse(fs.readFileSync(stateFile,'utf8')):{checked:{}};
 if(state.revision!==4){state.checked={};state.alternateChecked={};state.galleryChecked={};state.revision=4;}state.alternateChecked=state.alternateChecked||{};state.galleryChecked=state.galleryChecked||{};const covered=verifyIndex(index,output);let total=index.packs.reduce((n,p)=>n+p.bytes,0),buffer=[],size=2,saved=0,processed=0;
 publisherPauseUntil=Number(state.pauseUntil)||0;if(publisherPauseUntil>Date.now())blocked=true;
-const saveIndex=()=>{state.pauseUntil=publisherPauseUntil;index.updatedAt=new Date().toISOString();index.target=targets.length;index.covered=covered.size;atomic(filename,encode(index));atomic(stateFile,encode(state));};
-function flush(){if(!buffer.length){saveIndex();return;}const x=shard(buffer);if(total+x.b.length>MAX_TOTAL)throw Error('Publisher storage budget reached');atomic(path.join(output,x.info.path),x.b);index.packs.push(x.info);total+=x.b.length;for(const id of x.info.representativeIds)covered.add(id);buffer=[];size=2;saveIndex();}
+const saveIndex=()=>{state.pauseUntil=publisherPauseUntil;index.updatedAt=index.updatedAt||new Date().toISOString();index.lastAttemptAt=new Date().toISOString();index.target=targets.length;index.covered=covered.size;atomic(filename,encode(index));atomic(stateFile,encode(state));};
+function flush(){if(!buffer.length){saveIndex();return;}const x=shard(buffer);if(total+x.b.length>MAX_TOTAL)throw Error('Publisher storage budget reached');atomic(path.join(output,x.info.path),x.b);index.packs.push(x.info);index.updatedAt=new Date().toISOString();total+=x.b.length;for(const id of x.info.representativeIds)covered.add(id);buffer=[];size=2;saveIndex();}
 function appendRecord(x){const n=encode(x).length+1;if(size+n>MAX_SHARD||buffer.length>=100)flush();if(total+size+n>MAX_TOTAL)throw Error('Publisher storage budget reached');buffer.push(x);size+=n;saved++;return true;}
 async function add(c,f,kind,signal){
  const id=api.photoIdentity(c);if(covered.has(id)||buffer.some(r=>r.id===id))return true;
@@ -69,5 +69,5 @@ async function gatherGallery(c,rows,signal){
   catch(e){console.log('Gallery',c.name,String(e?.message||e).slice(0,100));if(api.photoRateLimited(e)){blocked=true;publisherPauseUntil=Math.max(publisherPauseUntil,Date.now()+1800000);}else if(/budget/i.test(String(e)))blocked=true;}
   finally{clearTimeout(timer);ctrl.abort();flush();}
  }
- flush();verifyIndex(index,output);console.log(JSON.stringify({processed,galleryProcessed,saved,requests,blocked,covered:covered.size,target:targets.length,totalBytes:total,metadataRejections:api.photoRejects()}));
+ flush();verifyIndex(index,output);index.lastRun={at:new Date().toISOString(),status:blocked?'rate-limited':saved?'published':'no-progress',saved,processed,requests,pauseUntil:publisherPauseUntil,covered:covered.size};saveIndex();if(blocked||!saved&&covered.size<targets.length)console.log('::warning::Photo coverage did not advance: '+index.lastRun.status+'; '+covered.size+'/'+targets.length);console.log(JSON.stringify({processed,galleryProcessed,saved,requests,blocked,covered:covered.size,target:targets.length,totalBytes:total,metadataRejections:api.photoRejects()}));
 })().catch(e=>{console.error(e);process.exitCode=1;});

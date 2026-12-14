@@ -175,14 +175,14 @@ let dbPromise=null,tiles=new Map(),ready=false,enabled=true,contour=true,mode='e
 try{const migrate='castle.terrain.default-on.v2';if(localStorage.getItem(migrate)!=='1'){localStorage.setItem('castle.terrain.enabled','1');localStorage.setItem(migrate,'1');}enabled=localStorage.getItem('castle.terrain.enabled')!=='0';contour=localStorage.getItem('castle.terrain.contour')!=='0';const m=localStorage.getItem('castle.terrain.mode');if(['elevation','shade','slope'].includes(m))mode=m;}catch{}
 function openDB(){
  if(dbPromise)return dbPromise;
- dbPromise=new Promise((resolve,reject)=>{
-  if(!window.indexedDB)return reject(Error('端末が保存に対応していません'));
-  const r=indexedDB.open(dbName(),1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('tiles'))r.result.createObjectStore('tiles',{keyPath:'id'});};
-  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();dbPromise=null;};resolve(d);};r.onerror=()=>reject(r.error||Error('保存領域にアクセスできません'));r.onblocked=()=>reject(Error('ほかの画面を閉じてください'));
+ dbPromise=new Promise((resolve,reject)=>{let expired=false,timer=null;const fail=e=>{if(expired)return;expired=true;clearTimeout(timer);reject(e)};timer=setTimeout(()=>fail(Error('保存領域の応答タイムアウト')),20000);
+  if(!window.indexedDB)return fail(Error('端末が保存に対応していません'));
+  const r=indexedDB.open(dbName(),1);r.onupgradeneeded=()=>{if(expired){r.transaction.abort();return;}if(!r.result.objectStoreNames.contains('tiles'))r.result.createObjectStore('tiles',{keyPath:'id'});};
+  r.onsuccess=()=>{const d=r.result;if(expired){d.close();return;}clearTimeout(timer);d.onversionchange=()=>{d.close();dbPromise=null;};resolve(d);};r.onerror=()=>fail(r.error||Error('保存領域にアクセスできません'));r.onblocked=()=>fail(Error('ほかの画面を閉じてください'));
  }).catch(e=>{dbPromise=null;throw e;});return dbPromise;
 }
 async function tx(mode,fn){
- const db=await openDB();return new Promise((resolve,reject)=>{const t=db.transaction('tiles',mode);let r;try{r=fn(t.objectStore('tiles'));}catch(e){t.abort();reject(e);return;}t.oncomplete=()=>resolve(r?.result);t.onabort=t.onerror=()=>reject(t.error||r?.error||Error('保存失敗'));});
+ const db=await openDB();return new Promise((resolve,reject)=>{const t=db.transaction('tiles',mode);let r,done=false;const finish=(fn,v)=>{if(done)return;done=true;clearTimeout(timer);fn(v)};const timer=setTimeout(()=>{try{t.abort()}catch{}finish(reject,Error('標高保存の応答タイムアウト'))},25000);try{r=fn(t.objectStore('tiles'));}catch(e){try{t.abort()}catch{}finish(reject,e);return;}t.oncomplete=()=>finish(resolve,r?.result);t.onabort=t.onerror=()=>finish(reject,t.error||r?.error||Error('保存失敗'));});
 }
 const say=s=>{const n=$('terrain-status');if(n&&n.textContent!==s)n.textContent=s};
 function controls(){

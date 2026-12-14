@@ -1,9 +1,9 @@
 "use strict";
-const VERSION='10.2.100';
+const VERSION='10.3.0';
 const SCOPE=new URL(self.registration.scope),PREFIX='shiro-archive:'+SCOPE.href+':',CACHE=PREFIX+'v'+VERSION;
 const FILES=["./","./index.html","./style.css","./app.js","./data.js","./coast.js","./borders.js","./extras.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./update.html","./update.js","./update.css","./prefectures.js","./research.js","./research-sync.js","./calendar.js","./daily.css","./daily-data.js","./daily.js","./premium.css","./premium-data.js","./castle-directory-data.js","./premium.js","./online-map.js","./accuracy-data.js","./accuracy.js","./accuracy.css","./museum-data.js","./historic-spots.js","./museums.js","./museums.css","./startup-update.js","./guide-data.js","./visit-guide.js","./related-videos.js","./guide.js","./people.js","./guide.css","./offline-download.js","./wiki-live.js","./wiki-live.css","./source-refresh.js","./castle-game.js","./castle-game.css","./offline-detail.js","./shared-map.js","./terrain-overview.js","./terrain.js","./map-shoreline-z6.js","./map-shoreline-z8.js","./map-shoreline-z9.js","./map-ferry-overview.js","./map-cartography.js","./local-scorebook.js","./castle-medals.js","./trophy-collection.js","./trophy-collection.css","./castle-bgm.js","./power-regions.js","./power-province-geometry.json","./power-sengoku-model.json","./POWER-DATA-SOURCES.md","./POWER-MODEL-LICENSE.txt","./universal-ui.css","./version.json"];
 const ASSET_NAMES=["index.html","style.css","app.js","data.js","coast.js","borders.js","extras.js","manifest.webmanifest","icon-192.png","icon-512.png","update.html","update.js","update.css","prefectures.js","research.js","research-sync.js","calendar.js","daily.css","daily-data.js","daily.js","premium.css","premium-data.js","premium.js","online-map.js","accuracy-data.js","accuracy.js","accuracy.css","museum-data.js","museums.js","museums.css","startup-update.js","guide-data.js","guide.js","guide.css","offline-download.js","wiki-live.js","wiki-live.css","source-refresh.js","people.js","castle-game.js","castle-game.css","offline-detail.js","terrain.js","terrain-overview.js","shared-map.js","map-shoreline-z6.js","map-shoreline-z8.js","map-shoreline-z9.js","map-ferry-overview.js","map-cartography.js","local-scorebook.js","castle-medals.js","trophy-collection.js","trophy-collection.css","castle-bgm.js","historic-spots.js","castle-directory-data.js","power-regions.js","power-province-geometry.json","power-sengoku-model.json","POWER-DATA-SOURCES.md","POWER-MODEL-LICENSE.txt","visit-guide.js","related-videos.js","universal-ui.css"];
-const MANIFEST_SHA='4c54d3d79da1a904a9412b2b4602bcf09c2586c59dfbc5472dc24ae634f3a47c';
+const MANIFEST_SHA='c08dd2678233a99799c773da3c227f102ce5b8fe4630356ed7b5f33d95a54c42';
 const abs=f=>new URL(f,SCOPE).href;
 const UPDATE_POLICY=PREFIX+'update-policy-v1',POLICY_URL=abs('__castle_update_policy__'),APPROVAL_URL=abs('__castle_update_approval__');
 async function allowedInstall(){if(!self.registration.active||!await caches.has(UPDATE_POLICY))return true;const c=await caches.open(UPDATE_POLICY);if(!await c.match(POLICY_URL))return true;const r=await c.match(APPROVAL_URL);if(!r)return false;try{const a=await r.json();return a.version===VERSION&&Number.isFinite(a.until)&&a.until>Date.now()&&a.until<Date.now()+900000;}catch{return false;}}
@@ -33,11 +33,11 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   const oldCaches=await reusableCaches();if(existed)oldCaches.unshift({cache:c,assets:null});
   let cursor=0,failed=false;
   const worker=async()=>{while(!failed&&cursor<ASSET_NAMES.length){const n=ASSET_NAMES[cursor++],a=j.assets[n];try{const r=await getReleaseAsset(oldCaches,n,a);if(n==='index.html')await c.put(abs('./'),r.clone());await c.put(abs(n),r)}catch(e){failed=true;throw e}}};
-  const results=await Promise.allSettled(Array.from({length:8},worker));const error=results.find(x=>x.status==='rejected');if(error)throw error.reason;
+  const results=await Promise.allSettled(Array.from({length:4},worker));const error=results.find(x=>x.status==='rejected');if(error)throw error.reason;
   // Commit marker last. No active worker can switch until all files have passed validation.
   await c.put(manifestURL,new Response(manifestBytes,{status:200,headers:m.headers}));await fromCache(c);
   await self.skipWaiting();
- }catch(e){if(!existed)await caches.delete(CACHE);throw e;}
+ }catch(e){/* Keep verified partial files for retry. */throw e;}
 })()));
 // Only release caches in this exact service-worker scope are disposable.
 const CLEANUP_URL=abs('__castle_cleanup_receipt__');
@@ -55,7 +55,7 @@ async function cleanVerifiedRelease(){
  if(['10.2.63','10.2.64'].includes(VERSION)){result.deferred=true;return result;}
  const current=await caches.open(CACHE);
  try{for(const request of await current.keys()){if(!allowed.has(request.url)){try{if(await current.delete(request))result.obsoleteFiles++;}catch{result.failed++;}}}}catch{result.failed++;}
- try{for(const name of await caches.keys()){if(!olderRelease(name))continue;try{if(await caches.delete(name))result.oldVersions++;}catch{result.failed++;}}}catch{result.failed++;}
+ result.deferred=true;try{result.retained=(await caches.keys()).filter(olderRelease).length;}catch{result.failed++;}
  return result;
 }
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -70,7 +70,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  // The updater reports completion only after cleanup has been attempted.
  await self.clients.claim();
 })()));
-self.addEventListener('message',e=>{if(e.data?.type==='CASTLE_VERSION'&&typeof e.source?.url==='string'&&e.source.url.startsWith(SCOPE.href))e.ports[0]?.postMessage({version:VERSION,total:FILES.length});});
+self.addEventListener('message',e=>{if(typeof e.source?.url!=='string'||!e.source.url.startsWith(SCOPE.href))return;if(e.data?.type==='CASTLE_VERSION')e.ports[0]?.postMessage({version:VERSION,total:FILES.length});if(e.data?.type==='CASTLE_BOOT_OK'&&e.data.version===VERSION)e.waitUntil((async()=>{try{const c=await caches.open(UPDATE_POLICY);await c.put(abs('__castle_boot_receipt__'),new Response(JSON.stringify({version:VERSION,at:Date.now()})));}catch{}})());});
 self.addEventListener('fetch',e=>{
  const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==SCOPE.origin||!u.href.startsWith(SCOPE.href))return;
  if(u.pathname===new URL(manifestURL).pathname){e.respondWith(fetch(r,{cache:'no-store'}));return;}

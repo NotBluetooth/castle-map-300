@@ -532,3 +532,8 @@ html,body{width:100%;min-width:0;margin:0}
 #travel-prep-dialog .prep-choice h3{margin-block:8px 4px}
 #options .universal-settings-body .detail-note{margin-block:6px;line-height:1.5}
 #options .universal-settings-group>summary{min-height:44px}
+
+/* Keep the main navigation above normal map overlays. */
+#app:not(.full-map)>#primary-nav{position:relative;z-index:60;isolation:isolate;flex-shrink:0}
+#app[data-primary-page]:not([data-primary-page=map])>#primary-nav{position:fixed;z-index:60}
+@media(max-width:300px){#app:not(.full-map)>#primary-nav button{flex-direction:column;gap:1px;font-size:10px;min-width:0}#app:not(.full-map)>#primary-nav{min-height:44px}}
