@@ -117,3 +117,22 @@
 @keyframes ai-progress-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#ai-trip-dialog .ai-progress-spinner{animation:none}}
 @media(max-width:340px){#ai-trip-dialog .ai-head button{padding-inline:5px;min-width:38px}#ai-trip-dialog .ai-head h2{font-size:18px}}
+
+/* Keep the conversation readable, actions explicit, and errors next to the composer. */
+#ai-trip-dialog .ai-shell{max-width:800px;min-height:0}
+#ai-trip-dialog .ai-head{padding:6px 0 4px}
+#ai-trip-dialog .ai-head button{display:grid;place-items:center;gap:2px;padding:4px 8px;min-height:44px}
+#ai-trip-dialog .ai-head button span{font-size:10px;line-height:1}
+#ai-trip-dialog .ai-heading h2{font-size:19px}
+#ai-trip-dialog .ai-heading small{font-size:11px}
+#ai-trip-dialog .ai-composer{margin:4px 0 8px;border:1px solid var(--line);border-radius:25px;background:var(--surface);padding:5px 7px 5px 12px;gap:6px;flex:none}
+#ai-trip-dialog #ai-trip-input{border:0;background:transparent;min-height:44px;max-height:144px;padding:10px 2px!important;outline-offset:2px;line-height:1.5;overflow-y:auto}
+#ai-trip-dialog #ai-trip-send{background:var(--text);color:var(--paper);border:0}
+#ai-trip-dialog #ai-trip-send:disabled{opacity:.4}
+#ai-trip-research{flex:none;max-height:28dvh;overflow:auto;overscroll-behavior:contain;padding:4px 2px}
+#ai-trip-research .ai-failure{padding:9px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.5;background:var(--surface)}
+#ai-trip-research .ai-failure p{margin:0 0 6px}
+#ai-trip-research .ai-retry{font-size:13px;min-height:40px;padding:6px 14px;border-radius:10px}
+#ai-trip-research .ai-sources{padding:6px 0}
+#ai-trip-research .ai-sources summary{font-size:13px}
+@media(max-width:340px){#ai-trip-dialog .ai-head button{padding-inline:4px;min-width:36px}#ai-trip-dialog .ai-heading h2{font-size:17px}#ai-trip-dialog .ai-head-actions{gap:0}}
