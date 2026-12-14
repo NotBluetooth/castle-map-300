@@ -149,7 +149,8 @@ function render(v){
  if(!v.center.every(Number.isFinite)||!Number.isFinite(v.scale)||v.scale<=0)return;
  if($('options')?.open||$('travel-prep-dialog')?.open)updateControls();
  const live=$('atlas').classList.contains('online-map-active')||$('atlas').classList.contains('eu-vector-active');
- const west=v.center[0]-v.width/(2*v.scale),east=v.center[0]+v.width/(2*v.scale),south=v.center[1]-v.height/(2*v.scale),north=v.center[1]+v.height/(2*v.scale);
+ const pad=v.padding||{x:0,y:0},halfW=(v.width/2+pad.x)/v.scale,halfH=(v.height/2+pad.y)/v.scale;
+ const west=v.center[0]-halfW,east=v.center[0]+halfW,south=v.center[1]-halfH,north=v.center[1]+halfH;
  const visible=packs.filter(p=>{if(p.region!==v.region)return false;const [w,s,e,n]=box(p);return w<=east&&e>=west&&s<=north&&n>=south;});
  const detail=v.scale>=900;
  const key=revision+'|'+v.region+'|'+detail+'|'+visible.map(p=>p.id).join('|');
