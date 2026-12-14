@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -35,7 +35,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if git ls-remote --exit-code --heads origin castle-photo-packs-v1; then
-            git fetch origin castle-photo-packs-v1
+            git fetch --depth=1 origin castle-photo-packs-v1
             git worktree add --detach "$RUNNER_TEMP/castle-photo-packs" FETCH_HEAD
           else
             git worktree add --detach "$RUNNER_TEMP/castle-photo-packs" HEAD
