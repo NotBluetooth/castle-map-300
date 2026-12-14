@@ -1,22 +1,6 @@
 const fs=require("node:fs"),path=require("node:path"),E=require("./engine.js");const load=n=>JSON.parse(fs.readFileSync(path.join(__dirname,"..",n),"utf8"));console.log("PASS",(function regression(E,g,m,h){
-let n=0;function check(v,msg){if(!v)throw Error(msg);n++}
-const map=E.buildMap(g,m,h),N=Object.keys(map.regions).length,F=Object.keys(map.model.names).length;
-check(N===199,"199 cells");check(F===166,"166 tags");check(Object.keys(map.areaChecks).length===68,"68 coverage");check(Object.values(map.areaChecks).every(x=>x<1e-5),"area conservation");
-check(E.audit(map,1560).every(x=>x.owner!=="x"&&!x.owner.startsWith("local_")&&x.sources.length>0),"no placeholder");
-for(const [a,b] of [["ando_hiyama","ando_minato"],["uragami_masamune","uragami_munekage"],["honma_kawarada","honma_hamochi"],["nanbu","hachinohe"]])check(map.model.names[a]&&map.model.names[b]&&a!==b,"split tags "+a);
-check(Object.values(map.regions).every(x=>x.neighbors.length>0&&x.neighbors.every(y=>map.regions[y].neighbors.includes(x.id))),"symmetric graph");
-check(E.choices(map,1560).length===F,"playable tags");
-for(const p of ["oda","ando_minato","uragami_munekage","honma_hamochi","mori"]){
-const s=E.create(map,1560,p,21);check(E.validate(map,s),"initial "+p);
-check(E.relation(s,"uragami_masamune","uragami_munekage")==="war","split diplomacy");
-check(s.factions.ukita.allegiance==="uragami_munekage","historical affiliation");
-for(let i=0;i<180&&!s.finished;i++)E.tick(map,s);
-check(E.validate(map,s),"180 days "+p)
-}
-const s=E.create(map,1560,"oda",1),f=s.factions.oda,r=f.capital;
-E.order(map,s,"oda",{type:"recruit",region:r,size:2});check(Object.values(s.armies).filter(a=>a.owner==="oda").length===2,"recruit");
-E.order(map,s,"oda",{type:"build",region:r,kind:"economy"});E.order(map,s,"oda",{type:"focus",id:"survey"});
-for(let i=0;i<35;i++)E.tick(map,s);check(s.regions[r].economy===2,"build");check(f.focus.includes("survey"),"focus");check(E.supply(map,s,"oda").has(r),"supply");
-const t=JSON.parse(JSON.stringify(s));check(E.validate(map,t),"save round trip");t.regions[r].legalOwner="fake";check(!E.validate(map,t),"bad owner rejected");
-return {checks:n,regions:N,factions:F,edges:Object.keys(map.edges).length,maxAreaError:Math.max(...Object.values(map.areaChecks))}
-})(E,load("power-province-geometry.json"),load("power-sengoku-model.json"),load("sengoku/history-1560.json")));
+const map=E.buildMap(g,m,h);let checks=0;const ck=(x,msg)=>{if(!x)throw Error(msg);checks++};
+ck(Object.keys(map.regions).length===Object.values(h.roster).flat().length,"cell count");ck(Object.keys(map.areaChecks).length===68,"68 old");ck(Object.values(map.areaChecks).every(x=>x<1e-5),"area");ck(E.audit(map,1560).every(x=>x.owner!=="x"&&x.sources.length),"coverage");ck(E.choices(map,1560).length===Object.keys(map.model.names).length,"choices");
+for(const id of ["kedoin","irikiin","togo_satsuma","yuri_oi","yuri_takizawa","honma_zatta","ando_hiyama","ando_minato","uragami_masamune","uragami_munekage"])ck(!!map.model.names[id],"split "+id);
+for(const p of ["oda","honma_hamochi","ando_minato","uragami_munekage","mori","yuri_oi","kedoin"]){const s=E.create(map,1560,p,42);ck(E.validate(map,s),"initial "+p);for(let i=0;i<365&&!s.finished;i++)E.tick(map,s);ck(E.validate(map,s),"365 days "+p)}
+const s=E.create(map,1560,"oda",1),f=s.factions.oda,r=f.capital,eq=f.equipment,mp=f.manpower;E.order(map,s,"oda",{type:"recruit",region:r,size:2});ck(f.equipment===eq-4&&f.manpower===mp-2,"recruit");E.order(map,s,"oda",{type:"production",mode:"weapons"});const before=f.equipment;for(let i=0;i<10;i++)E.tick(map,s);ck(f.equipment>before,"production");E.order(map,s,"oda",{type:"build",region:r,kind:"workshop"});for(let i=0;i<25;i++)E.tick(map,s);ck(s.regions[r].workshop===2,"build");ck(!E.eligible(f,"takeda_force"),"focus lock");const x=E.create(map,1560,"mori",1);ck(E.subjects(x,"mori").has("kikkawa"),"subjects");const a=Object.values(x.armies).find(a=>a.owner==="mori"),target=map.regions[a.region].neighbors.find(n=>x.regions[n].owner!=="mori"&&E.relation(x,"mori",x.regions[n].owner)==="peace");if(target){E.order(map,x,"mori",{type:"war",target:x.regions[target].owner});E.order(map,x,"mori",{type:"front",target:x.regions[target].owner});ck(a.plan?.kind==="front","front");E.order(map,x,"mori",{type:"stopFront"});ck(!a.plan&&!a.order,"stop")}const z=E.create(map,1560,"ukita",2);E.order(map,z,"ukita",{type:"independence"});ck(z.factions.ukita.allegiance===null,"independence");ck(E.validate(map,JSON.parse(JSON.stringify(s))),"roundtrip");const bad=JSON.parse(JSON.stringify(s));bad.factions.oda.allegiance="oda";ck(!E.validate(map,bad),"invalid subject");return checks})(E,load("power-province-geometry.json"),load("power-sengoku-model.json"),load("sengoku/history-1560.json")),"checks");

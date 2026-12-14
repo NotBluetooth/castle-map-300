@@ -3,39 +3,51 @@
   "year": 1560,
   "label": "1560年頃（年内変動のある参考シナリオ）",
   "status": "provisional-roster",
-  "warning": "勢力名・本拠の地域別候補。全件の一次史料確認、同時点での独立性、精密領域は未完了。座標は既存SVG上の作図用概算点であり史料座標ではない。",
+  "warning": "実在する勢力・拠点の参考候補を基に構成。全件の一次史料確認、同時点での独立性、精密領域は未完了。座標は既存SVG上の作図用概算点。史実の確定図ではない。",
   "commonSources": [
     "https://samurai.ufirst.jp/sengoku-map/ja/kuni",
-    "https://samurai.ufirst.jp/sengoku-map/ja/1560",
-    "https://miru-lab.jp/contents/sengoku-map",
-    "https://wich.co.jp/sengoku/seiryoku/"
+    "https://miru-lab.jp/contents/sengoku-map"
   ],
   "regionalSources": {
     "dewa": [
-      "https://common3.pref.akita.lg.jp/genkimura/archive/contents-196"
+      "https://www.city.noshiro.lg.jp/res/rekishi/hiyamajyou/27106",
+      "https://www.city.noshiro.lg.jp/res/rekishi/shishi/14117",
+      "https://www.city.yurihonjo.lg.jp/yashima/hassaku/guide%20book/gb03.htm",
+      "https://kotobank.jp/word/%E7%94%B1%E5%88%A9%E5%8D%81%E4%BA%8C%E9%A0%AD-1431998"
     ],
     "bizen": [
-      "https://www.pref.okayama.lg.jp/site/kodai/622716.html",
-      "https://www.city.bizen.lg.jp/soshiki/33/551.html"
+      "https://www.city.bizen.okayama.jp/soshiki/33/558.html",
+      "https://www.city.bizen.okayama.jp/soshiki/33/551.html",
+      "https://www.pref.okayama.lg.jp/site/kodai/622717.html"
     ],
     "harima": [
-      "https://www.city.bizen.lg.jp/soshiki/33/551.html"
+      "https://www.city.bizen.okayama.jp/soshiki/33/558.html"
     ],
     "bitchu": [
       "https://www.pref.okayama.lg.jp/site/kodai/622716.html"
     ],
     "mimasaka": [
-      "https://samurai.ufirst.jp/sengoku-map/en/kuni/美作国",
       "https://www.pref.okayama.lg.jp/site/kodai/622716.html"
     ],
     "hitachi": [
       "https://samurai.ufirst.jp/sengoku-map/ja/kuni/常陸国"
     ],
     "tosa": [
-      "https://samurai.ufirst.jp/sengoku-map/en/kuni/土佐国?year=1560"
+      "https://www.pref.kochi.lg.jp/doc/kanko-chosogabe-shichiyu/"
     ],
     "higo": [
       "https://samurai.ufirst.jp/sengoku-map/ja/kuni/肥後国"
+    ],
+    "sado": [
+      "https://www.city.sado.niigata.jp/site/bunkazai/5190.html",
+      "https://samurai.ufirst.jp/sengoku-map/en/kuni/%E4%BD%90%E6%B8%A1%E5%9B%BD"
+    ],
+    "satsuma": [
+      "https://www.pref.kagoshima.jp/ab23/pr/gaiyou/rekishi/tyuusei/sansyu.html",
+      "https://www.pref.kagoshima.jp/reimeikan/josetsu/theme/chusei/sanshu/index.html"
+    ],
+    "osumi": [
+      "https://www.pref.kagoshima.jp/reimeikan/josetsu/theme/chusei/sanshu/index.html"
     ]
   },
   "notes": {
@@ -51,8 +63,6 @@
     "honma_hamochi": "佐渡本間氏の別系統。",
     "honma_kuchi": "佐渡本間氏の別系統。",
     "honma_sawane": "佐渡本間氏の別系統。",
-    "shibuya": "諸家集約。各支族の分割は未完成。",
-    "yuri": "国人諸家集約。個別分割は未完成。",
     "matsunaga": "三好方。",
     "kikkawa": "毛利両川の一翼。",
     "kobayakawa": "毛利両川の一翼。",
@@ -61,7 +71,23 @@
     "sakai": "自治都市。",
     "iga_league": "自治的な惣国。",
     "koya": "寺社領。",
-    "honganji": "門徒の広域連合。地方単位分離は未完成。"
+    "honganji": "門徒の広域連合。地方単位分離は未完成。",
+    "yuri_oi": "由利本荘市の資料に1560年の対立が記載。領域は作図上の近似。",
+    "yuri_takizawa": "由利本荘市の資料に1560年の対立が記載。領域は作図上の近似。",
+    "yuri_nikaho": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_akaotsu": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_koyoshi": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_utechi": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_ishizawa": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_iwaya": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_kataho": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_ayukawa": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_shimomura": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "yuri_tomai": "由利十二頭の構成候補。構成には異説があり、1560年同時点の独立性と領域は要確認。",
+    "kedoin": "渋谷氏諸家を分離。領域・1560年の主従関係は追加照合が必要。",
+    "irikiin": "渋谷氏諸家を分離。領域・1560年の主従関係は追加照合が必要。",
+    "togo_satsuma": "渋谷氏諸家を分離。領域・1560年の主従関係は追加照合が必要。",
+    "honma_zatta": "佐渡市の新穂城跡説明に雑太地頭本間氏が登場。1560年の厳密な支配範囲は推定。"
   },
   "capitals": {
     "ashikaga": "yamashiro",
@@ -735,13 +761,6 @@
         "place": "横手"
       },
       {
-        "tag": "yuri",
-        "name": "由利衆",
-        "x": 536,
-        "y": 374,
-        "place": "由利"
-      },
-      {
         "tag": "daihoji",
         "name": "大宝寺氏",
         "x": 539,
@@ -768,6 +787,90 @@
         "x": 570,
         "y": 313,
         "place": "比内"
+      },
+      {
+        "tag": "yuri_oi",
+        "name": "矢島大井氏",
+        "x": 548,
+        "y": 388,
+        "place": "矢島"
+      },
+      {
+        "tag": "yuri_takizawa",
+        "name": "滝沢氏",
+        "x": 547,
+        "y": 382,
+        "place": "滝沢"
+      },
+      {
+        "tag": "yuri_nikaho",
+        "name": "仁賀保氏",
+        "x": 532,
+        "y": 390,
+        "place": "仁賀保"
+      },
+      {
+        "tag": "yuri_akaotsu",
+        "name": "赤尾津氏",
+        "x": 536,
+        "y": 366,
+        "place": "赤尾津"
+      },
+      {
+        "tag": "yuri_koyoshi",
+        "name": "子吉氏",
+        "x": 540,
+        "y": 381,
+        "place": "子吉"
+      },
+      {
+        "tag": "yuri_utechi",
+        "name": "打越氏",
+        "x": 543,
+        "y": 373,
+        "place": "打越"
+      },
+      {
+        "tag": "yuri_ishizawa",
+        "name": "石沢氏",
+        "x": 550,
+        "y": 379,
+        "place": "石沢"
+      },
+      {
+        "tag": "yuri_iwaya",
+        "name": "岩谷氏",
+        "x": 546,
+        "y": 374,
+        "place": "岩谷"
+      },
+      {
+        "tag": "yuri_kataho",
+        "name": "潟保氏",
+        "x": 532,
+        "y": 384,
+        "place": "潟保"
+      },
+      {
+        "tag": "yuri_ayukawa",
+        "name": "鮎川氏",
+        "x": 542,
+        "y": 386,
+        "place": "鮎川"
+      },
+      {
+        "tag": "yuri_shimomura",
+        "name": "下村氏",
+        "x": 536,
+        "y": 377,
+        "place": "下村"
+      },
+      {
+        "tag": "yuri_tomai",
+        "name": "玉米氏",
+        "x": 552,
+        "y": 385,
+        "place": "玉米"
       }
     ],
     "wakasa": [
@@ -887,6 +990,13 @@
         "x": 470,
         "y": 440,
         "place": "沢根"
+      },
+      {
+        "tag": "honma_zatta",
+        "name": "雑太本間氏",
+        "x": 477,
+        "y": 444,
+        "place": "雑太"
       }
     ],
     "tamba": [
@@ -1602,11 +1712,25 @@
         "place": "菱刈"
       },
       {
-        "tag": "shibuya",
-        "name": "渋谷氏諸家",
-        "x": 111,
+        "tag": "kedoin",
+        "name": "祁答院氏",
+        "x": 117,
+        "y": 777,
+        "place": "虎居"
+      },
+      {
+        "tag": "irikiin",
+        "name": "入来院氏",
+        "x": 117,
+        "y": 786,
+        "place": "清色"
+      },
+      {
+        "tag": "togo_satsuma",
+        "name": "薩摩東郷氏",
+        "x": 110,
         "y": 778,
-        "place": "北薩"
+        "place": "東郷"
       }
     ],
     "iki": [
@@ -1633,5 +1757,13 @@
     "https://hoi4-modding.fandom.com/wiki/History/states",
     "https://hoi4.paradoxwikis.com/Country_creation"
   ],
-  "modNote": "Second Sengokuは20世紀架空史。ゲーム構造のみ参考とし16世紀の史実出典には使用しない。MODデータ・画像・コードはコピーしない。"
+  "modNote": "Second Sengokuは20世紀架空史。ゲーム構造のみ参考とし16世紀の史実出典には使用しない。MODデータ・画像・コードはコピーしない。",
+  "reviewedEvidence": {
+    "dewa": "能代市：檜山安東氏と湊安東氏の分立。由利本荘市：1560年に矢島大井氏と滝沢氏が対戦。十二頭の全構成は異説あり。",
+    "sado": "佐渡市：雑太本間氏と新穂城跡。全諸家の境界は未確定。",
+    "bizen": "備前市・岡山県：浦上政宗と宗景の分裂、宇喜多直家の臣従。",
+    "bitchu": "岡山県：庄・石川・三村・新見・多治部の台頭。",
+    "tosa": "高知県：七雄と一条氏。七雄全員が1560年に独立していたとは限らない。",
+    "satsuma": "鹿児島県：島津貴久の時期の割拠と三州統一。渋谷氏の細分は参考配置。"
+  }
 }
