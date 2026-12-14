@@ -301,7 +301,7 @@ function terrainImage(t,step,style){
 }
 
 function sample(available,lon,y){
- const list=[...available].sort((a,b)=>b.z-a.z);
+ const list=available; // tilesFor() supplies descending resolution order.
  for(const t of list){
   const r=rect(t);if(lon<r[0]||lon>=r[2]||y>r[3]||y<=r[1])continue;
   const x=clamp(Math.floor((lon-r[0])/span(t.z)*N),0,N-1),row=clamp(Math.floor((r[3]-y)/span(t.z)*N),0,N-1),h=t.cm[row*N+x];if(h===NA)continue;
@@ -338,6 +338,7 @@ function profile(v,selected,list){
  }
 }
 let indexedRevision=-1,regionTiles=new Map();function tilesFor(region){if(indexedRevision!==revision){regionTiles=new Map();for(const t of tiles.values()){const a=regionTiles.get(t.region)||[];a.push(t);regionTiles.set(t.region,a);}for(const a of regionTiles.values())a.sort((a,b)=>b.z-a.z);indexedRevision=revision;}return regionTiles.get(region)||[];}
+const sourceNameCache=new WeakMap();function tileSourceNames(t){let a=sourceNameCache.get(t);if(!a){if(t.codes){const found=new Set(t.codes);a=SOURCE_KEYS.filter((_,i)=>found.has(i+1)).map(k=>SRC[k]);}else a=[SRC[t.source]];sourceNameCache.set(t,a);}return a;}
 function draw(v){
  view={...v,center:[...v.center]};if(!layer||!Number.isFinite(v.scale)||v.scale<=0)return;
  if($('options')?.open||$('travel-prep-dialog')?.open)controls();
@@ -348,7 +349,7 @@ function draw(v){
  const live=$('atlas').classList.contains('online-map-active')||$('atlas').classList.contains('eu-vector-active'),anchor=live?$('pref-fill'):$('offline-vector-layer');
  if(layer.nextElementSibling!==anchor)$('atlas').insertBefore(layer,anchor);
  layer.setAttribute('opacity',live?'.68':'1');
- const land=$('land'),shape=land?.querySelector('path');if(shape&&mask){mask.setAttribute('d',shape.getAttribute('d')||'');mask.setAttribute('transform',land.getAttribute('transform')||'');}
+ const land=$('land'),shape=land?.querySelector('path');if(shape&&mask){const d=shape.getAttribute('d')||'',tr=land.getAttribute('transform')||'';if(mask.getAttribute('d')!==d)mask.setAttribute('d',d);if(mask.getAttribute('transform')!==tr)mask.setAttribute('transform',tr);}
  const box=viewRect(v),base=window.CASTLE_TERRAIN_OVERVIEW?.[v.region];
  const br=base?[base.bounds[0],merc(base.bounds[1]),base.bounds[2],merc(base.bounds[3])]:null;
  // Keep the coarse relief as a fallback even when zoomed or a detailed map is present.
@@ -377,7 +378,7 @@ function draw(v){
  if($('terrain-readout').textContent!==line)$('terrain-readout').textContent=line;
  const compact=s?'中心標高 約 '+Math.round(s.h).toLocaleString('ja-JP')+'m':showBase?'概観のみ・標高未収録':'標高未収録';
  if($('terrain-compact-readout').textContent!==compact)$('terrain-compact-readout').textContent=compact;
- const kinds=[...new Set(displayed.flatMap(t=>t.codes?SOURCE_KEYS.filter((_,i)=>t.codes.includes(i+1)).map(k=>SRC[k]):[SRC[t.source]]))],steps=[...new Set(displayed.map(t=>visibleStep(t,v)).filter(Boolean))].sort((a,b)=>a-b);
+ const kinds=[...new Set(displayed.flatMap(tileSourceNames))],steps=[...new Set(displayed.map(t=>visibleStep(t,v)).filter(Boolean))].sort((a,b)=>a-b);
  let label=displayed.length?'数値地形：'+kinds.join(' / ')+'。'+(steps.length?'等高線 '+steps.join(' / ')+'m。':'')+(kinds.includes('DEMGM')?'DEMGMは500m級の概観用。':''):'数値標高地形は未保存。';
  if(showBase)label+=' NOAA/NCEI ETOPO1の縮小概観画像を併用（数値標高ではない）。';
  if(mode==='slope')label+=' 傾斜の計算ができない領域は無色。';

@@ -1,5 +1,5 @@
 {
-  "version": "10.3.0",
+  "version": "10.3.1",
   "files": [
     "./",
     "./index.html",
@@ -72,15 +72,15 @@
   "assets": {
     "index.html": {
       "bytes": 85639,
-      "sha256": "cbf52acf9fd199cd8feda66307b03dbbde23888fa8702c226239c34547661983"
+      "sha256": "e37ef27bb634b48e2e63637acf6c4588fdd4b1e2ad7b230d613dbe3ccd57a63b"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 220495,
-      "sha256": "1f0f6510a44d4db55cec5d0d78f04342f2f690f78a1194a90ded2296ebcad63e"
+      "bytes": 222012,
+      "sha256": "7733a21b3cb92884ccd8b6d85c92342d4d3b6171976ff7f3480376e0593c3a25"
     },
     "data.js": {
       "bytes": 221390,
@@ -131,8 +131,8 @@
       "sha256": "1768ba70ef02c23f0e0bbedfa8304402a5dd059871cbf26257674a796bb0ceab"
     },
     "research-sync.js": {
-      "bytes": 12320,
-      "sha256": "024d6903d73aae149c8e1235c64ea6dd7494e90794842699b19260262caa8ec2"
+      "bytes": 12364,
+      "sha256": "435b7671395acd13797c1031c815f88559b28907f16df796daf38940947645ae"
     },
     "calendar.js": {
       "bytes": 12658,
@@ -159,8 +159,8 @@
       "sha256": "75d9483d5061637ecd73cdb04b163b30a74f3e00d0f4654ce63d3ccfea51e410"
     },
     "premium.js": {
-      "bytes": 17686,
-      "sha256": "3bd88c5cf3f1db1ab86c29facc8e3fb42ce1143311b38c66784d850876332ff3"
+      "bytes": 18477,
+      "sha256": "d00e9a012d2375c63264fce1aac6d85d835b0105b44914b1b3f7866670fed49a"
     },
     "online-map.js": {
       "bytes": 626,
@@ -183,8 +183,8 @@
       "sha256": "f739bb09a9094ab77f141d409d42eb9439da5fdc79874cfec95ddf974a2d9ccc"
     },
     "museums.js": {
-      "bytes": 21230,
-      "sha256": "87046433a291636028815bd4617d8c9c54e572ec484e2eb42e40385b2927467a"
+      "bytes": 21916,
+      "sha256": "b06327ec4d66698ffa164ca81a2fa622af4cefebbf9080e3f42831109f9e7b09"
     },
     "museums.css": {
       "bytes": 6662,
@@ -199,16 +199,16 @@
       "sha256": "77fc3b52b3fa7531f6e10a693d8952f23e5bf6feadbfb0fc2ae5ccd15eb0e1d4"
     },
     "guide.js": {
-      "bytes": 253563,
-      "sha256": "55992032d596b3406eca9ad91887cf80a9582e4cf385fc0a8ff2dec2655541a3"
+      "bytes": 253589,
+      "sha256": "96e0f8dee881352297c5c595f3f31db5e9bd61e3b295d6e56cf21eb7c25963bc"
     },
     "guide.css": {
       "bytes": 64466,
       "sha256": "31d972f3e13a55b0847907b4e6dc1880c2f8f3b77ca1114d470546a23c695ccc"
     },
     "wiki-live.js": {
-      "bytes": 176377,
-      "sha256": "dae763d0dcfe9ec2535fbca49a766240eead86af3844939462b12ebc0f6f3d4f"
+      "bytes": 177169,
+      "sha256": "f3d838bfa6c24df0452fb6068f0f17dc8ce55ddec5c7e037a1e6b6b26df82849"
     },
     "wiki-live.css": {
       "bytes": 10907,
@@ -216,7 +216,7 @@
     },
     "source-refresh.js": {
       "bytes": 45668,
-      "sha256": "a1b1f6b48dbd5b6f4cd3b690f3289084bf26ee2430ac37e35a5e786858977dde"
+      "sha256": "861cb452a62827835adba1451d2986ce71ed09697c9aee52ecc1e890b4391b7f"
     },
     "people.js": {
       "bytes": 16818,
@@ -235,16 +235,16 @@
       "sha256": "6338933fb2a38dd095a11c878d505052ea85721ebb83f19fbab54b0645ecb952"
     },
     "terrain.js": {
-      "bytes": 37454,
-      "sha256": "5523695bca47c7d7c94248233ed9d9aefdd9414048a8c63919f0657b5fda7962"
+      "bytes": 37751,
+      "sha256": "a2cd775d143ee25ccae44e2f356da3ced18fa0231ae4dd299fdd82fea1271060"
     },
     "terrain-overview.js": {
       "bytes": 4608,
       "sha256": "9e74d35fafbda093c0b9d1faf26789cbe9404cb057bc0a4b7d830fb91ee4c1d6"
     },
     "shared-map.js": {
-      "bytes": 128556,
-      "sha256": "30c38d42cc8e412e1f2d95c606b1cc1e4cb6c54e45a7637072aeab16e4732b20"
+      "bytes": 128594,
+      "sha256": "408789ce9f5cc1e00de8aa344c43efd523fda69938b1e26634c74f57861fb4fd"
     },
     "map-shoreline-z6.js": {
       "bytes": 160047,
@@ -327,8 +327,8 @@
       "sha256": "5b6b615e299fc58fbffe82781d53e22deab0c076b3151657e4fc960b46ddefe5"
     },
     "offline-download.js": {
-      "bytes": 12295,
-      "sha256": "231901d8b7d249ff476fb871f50a726ee8e88b6de2bd649893a48fc7f7be7101"
+      "bytes": 13681,
+      "sha256": "8e5c88394de3927be0f921c24e884556aeca97c8d9d08503ba8efa85a01f897e"
     }
   }
 }

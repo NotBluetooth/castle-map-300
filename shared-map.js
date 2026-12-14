@@ -664,7 +664,7 @@ function renderShared(v){
  const ordered=(enabled?records:[]).filter(overlaps).sort((x,y)=>Number(contains(y))-Number(contains(x))||Number(covers(y))-Number(covers(x))||Math.abs(Math.min(target,x.archive.h.max)-target)-Math.abs(Math.min(target,y.archive.h.max)-target)||Number(y.managed)-Number(x.managed));
  if(ordered.length)activate(ordered[0]);else if(v.region!=='jp'){hide();return}else if(active){active=null;generation++;cache.clear();wanted.clear();queue=[];pending.clear();lastPaintKey=''}
  nativeCoast=v.region==='jp'&&!!active&&res<45;
- const dpr=Math.min(2,window.devicePixelRatio||1,4096/Math.max(v.width,v.height)),w=Math.max(1,Math.round(v.width*dpr)),h=Math.max(1,Math.round(v.height*dpr));
+ const dpr=Math.min(2,window.devicePixelRatio||1,4096/Math.max(v.width,v.height),Math.sqrt(3200000/(v.width*v.height))),w=Math.max(1,Math.round(v.width*dpr)),h=Math.max(1,Math.round(v.height*dpr));
  const landColor=getComputedStyle(shape).fill||'#e9eadf',seaColor=getComputedStyle($('maparea')).backgroundColor||'#b8d9eb';
  const paintKey=[v.region,v.center[0],v.center[1],v.scale,w,h,tileRevision,landColor,seaColor,nativeCoast,window.CASTLE_RAIL?.mapEnabled?.()].join('|');
  if(!canvas.hidden&&paintKey===lastPaintKey)return;

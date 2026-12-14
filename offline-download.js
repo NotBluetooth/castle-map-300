@@ -70,6 +70,19 @@
  }
  async function json(store,key,signal){const r=await wait(store.match(key),signal,15000);return r?await wait(r.json(),signal,15000):null;}
  async function write(store,key,value,signal){stop(signal);const raw=JSON.stringify(value);await wait(store.put(key,new Response(raw,{headers:{'Content-Type':'application/json'}})),signal,20000);stop(signal);const r=await wait(store.match(key),signal,15000);if(!r||await wait(r.text(),signal,15000)!==raw)throw Error('保存後の再読込不一致');stop(signal);}
- const api={wait,bounded,runPlan,parseIndex,index,runShards,json,write,stop,verify,exclusive,log,readDiagnostics,classify,makeBudget,capacity:budget.inspect,reserve:budget.reserve,withCapacity:budget.withCapacity};
+
+ // Fixed-cell spatial index. Query results retain the source order, including map priority ties.
+ function spatialIndex(rows,valid=r=>Number.isFinite(r.lon)&&Number.isFinite(r.lat),step=1){
+  if(!Number.isFinite(step)||step<=0)throw Error('Invalid spatial cell size');
+  const cells=new Map(),located=[],cell=v=>Math.floor(v/step),key=(x,y)=>x+','+y;
+  for(let i=0;i<rows.length;i++){const r=rows[i];if(!valid(r)||!Number.isFinite(r.lon)||!Number.isFinite(r.lat))continue;located.push(i);const k=key(cell(r.lon),cell(r.lat)),a=cells.get(k);if(a)a.push(i);else cells.set(k,[i]);}
+  const validBounds=b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[0]<=b[2]&&b[1]<=b[3];
+  return {query(b){if(!validBounds(b))return located.map(i=>rows[i]);const [left,bottom,right,top]=b,l=cell(left),r=cell(right),s=cell(bottom),n=cell(top);let candidates;
+   if((r-l+1)*(n-s+1)>=cells.size*1.5)candidates=located;else{candidates=[];for(let x=l;x<=r;x++)for(let y=s;y<=n;y++){const a=cells.get(key(x,y));if(a)for(const i of a)candidates.push(i);}candidates.sort((a,b)=>a-b);}
+   return candidates.filter(i=>{const p=rows[i];return p.lon>=left&&p.lon<=right&&p.lat>=bottom&&p.lat<=top}).map(i=>rows[i]);}};
+ }
+ function memoText(build){const cache=new WeakMap();return row=>{if(cache.has(row))return cache.get(row);const s=build(row);cache.set(row,s);return s;};}
+
+ const api={wait,bounded,runPlan,parseIndex,index,runShards,json,write,stop,verify,exclusive,log,readDiagnostics,classify,makeBudget,capacity:budget.inspect,reserve:budget.reserve,withCapacity:budget.withCapacity,spatialIndex,memoText};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.CASTLE_OFFLINE_DOWNLOAD=api;
 })(typeof window==='object'?window:globalThis);
