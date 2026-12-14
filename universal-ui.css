@@ -518,3 +518,54 @@ html,body{width:100%;min-width:0;margin:0}
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen[open]{display:block;overflow:auto}
  :is(#detail,#premium-castle-detail).guide-ready.detail-fullscreen .guide-scroll{height:auto;overflow:visible}
 }
+
+/* Readability-first controls. Keep the map, stored records and all form controls intact. */
+#list .explore-tools{gap:8px;padding-bottom:4px}
+#list .explore-search-label{font-size:13px;color:var(--text)}
+#list #explore-search{min-height:48px;border-radius:13px;background:var(--surface)}
+#list .explore-primary-actions{display:flex;flex-wrap:wrap;gap:8px}
+#list .explore-primary-actions button{flex:1 1 min(100%,120px);min-height:44px;border-radius:10px}
+#list .explore-primary-actions button[aria-pressed=true]{color:var(--accent);background:var(--u-tint);border-color:var(--accent)}
+#list .explore-filter-fold{border:1px solid var(--u-rule);border-radius:12px;background:var(--surface);padding:0 12px;min-width:0}
+#list .explore-filter-fold>summary{cursor:pointer;min-height:44px;padding:12px 0;line-height:1.5;font-size:14px;font-weight:650}
+#list .explore-filter-summary{font-weight:500;color:var(--muted);font-size:12px;margin-inline-start:8px;overflow-wrap:anywhere}
+#list .explore-filter-fold[open] .explore-selects{padding:0 0 8px;gap:8px}
+#list .explore-filter-fold[open] .explore-shortcuts{padding-bottom:10px}
+#list #explore-origin:empty{display:none}
+#list #explore-count{font-size:14px;font-weight:650;color:var(--muted)}
+#list #list-items{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--surface);border:1px solid var(--u-rule);border-radius:14px;margin-top:6px}
+#list #list-items:empty{display:none}
+#list .explore-row{border:0;border-bottom:1px solid var(--u-rule);border-radius:0;background:transparent;padding:6px 10px;min-width:0;box-shadow:none}
+#list .explore-row:last-child{border-bottom:0}
+#list .explore-main{min-height:56px;align-items:center;padding:7px 0;gap:10px}
+#list .explore-main-copy{gap:3px}
+#list .explore-main-copy b{font-size:17px;line-height:1.4}
+#list .explore-main-copy small{font-size:12px;line-height:1.45}
+#list .explore-side{gap:4px}
+#list .explore-side button{min-width:44px;min-height:44px;border-radius:9px}
+#list .explore-arrow{font-size:16px}
+#list #castle-recent>summary{min-height:44px;padding:10px 0;font-weight:650;cursor:pointer}
+#travel-prep-dialog .prep-simple>.save-center-tip{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 10px}
+#travel-prep-dialog .prep-actions #offline-photo-go{min-height:48px;font-size:16px;font-weight:750}
+#travel-prep-dialog :is(.prep-choice,.save-map-choice){padding:10px 0;border-radius:0;box-shadow:none}
+#travel-prep-dialog .prep-simple>p:empty,#travel-prep-dialog .prep-settings-body>p:empty{display:none}
+#travel-prep-dialog .save-center-app-only{margin-top:8px}
+#travel-prep-dialog .save-center-app-only #update-check{font-size:14px;font-weight:550}
+#travel-prep-dialog .map-source-note>summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:13px}
+#mode-hub .mode-card{box-shadow:none;min-height:56px}
+#mode-hub .mode-copy strong{font-size:15px;line-height:1.45}
+#mode-hub .mode-copy small{font-size:12px;line-height:1.45}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .detail-priority-card{padding:14px;margin-bottom:10px;border-radius:12px}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .detail-intro p{line-height:1.7}
+:is(#detail,#premium-castle-detail).guide-ready .guide-panel .detail-visit-facts{line-height:1.6}
+@media(min-width:980px){
+ #list[data-primary-screen][open] .explore-tools,#list[data-primary-screen][open] #list-items,#list[data-primary-screen][open] #castle-recent,#list[data-primary-screen][open] .explore-help{width:100%;max-width:1050px;margin-inline:auto}
+ #list[data-primary-screen][open] #list-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--u-rule);overflow:hidden}
+ #list[data-primary-screen][open] .explore-row{background:var(--surface);border:0}
+}
+@media(max-width:360px){
+ #list .explore-row{padding-inline:7px}
+ #list .explore-main{gap:6px}
+ #list .explore-main-copy b{font-size:16px}
+ #list .explore-side button{padding-inline:5px}
+}

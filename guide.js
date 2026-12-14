@@ -588,10 +588,10 @@ function detailSafety(root,c,facility=false,full=false){
 function detailIntro(root,c,facility=false){
  const story=storyModel(c,facility),section=el('section',null,'detail-priority-card detail-intro');
  section.append(el('h3',facility?'どんな場所？':'どんな城？'));
- const raw=String((story.metadata?'':story.text)||(facility?c.exhibits:c.history)||'').trim(),text=quickExcerpt(raw,240);
- section.append(el('p',text||'個別の概要は未収録です。確認できる資料を順次表示します。'));
- if(raw.length>240)visitFold(section,'概要の全文を読む',body=>body.append(el('p',raw)));
- if(story.unconfirmed||story.metadata)note(section,'参考概要・個別の出典は要確認。');
+ const raw=String((story.metadata?'':story.text)||(facility?c.exhibits:c.history)||'').trim(),text=quickExcerpt(raw,140);
+ section.append(el('p',text||'概要は準備中です。'));
+ if(raw.length>140)visitFold(section,'もっと読む',body=>body.append(el('p',raw)));
+ if(story.unconfirmed||story.metadata)note(section,'参考情報（出典要確認）');
  root.append(section);
 }
 function detailTravel(root,c,facility=false,select=null){
@@ -602,9 +602,9 @@ function detailTravel(root,c,facility=false,select=null){
  const review=facility?facilityBeginner(c):beginner(c);field(facts,'所在地',a.address||d.address||c.address||c.area);field(facts,'見学しやすさ',review.label);
  for(const [key,label] of [['hours','公開時間'],['closed','定休日'],['fee','料金']])field(facts,label,period(d,key)||a[key]||'公式案内で要確認');
  section.append(facts);card?.querySelector('.visit-map-actions')?.remove();routeLinks(section,c);
- const updates=el('details',null,'visit-fold detail-live-visit'),body=el('div',null,'visit-fold-body');updates.append(el('summary','最新の公開時間・料金・休館日（自動照合）'),body);section.append(updates);
+ const updates=el('details',null,'visit-fold detail-live-visit'),body=el('div',null,'visit-fold-body');updates.append(el('summary','営業時間・料金・休館日の最新情報'),body);section.append(updates);
  window.CASTLE_VISIT_LIVE?.mount(body,c,facility,{visitOnly:true});
- if(select){const b=button('詳しい交通・登城案内',()=>select('traffic'));b.className='detail-secondary-action';section.append(b);}
+ if(select){const b=button('詳しい行き方',()=>select('traffic'));b.className='detail-secondary-action';section.append(b);}
  root.append(section);
 }
 function detailBear(root,c,facility=false){
@@ -614,14 +614,14 @@ function detailBear(root,c,facility=false){
  else{const card=el('div',null,'bear-mini');bearViews.set(card,c);paintBearMini(card,c);section.append(card);window.CASTLE_VISIT_GUIDE?.syncBearReports?.({visible:true});}
 }
 function detailPhoto(root,c){
- const section=el('section',null,'detail-priority-card detail-photo-card');section.append(el('h3','城の写真・資料画像'));const photo=el('div',null,'guide-overview-photo ed-photo-host detail-hero-photo');section.append(photo);root.append(section);
- if(window.CASTLE_WIKI_LIVE?.preview)window.CASTLE_WIKI_LIVE.preview(photo,c,{auto:true});else note(photo,'画像取得機能を読み込めませんでした。');
+ const section=el('section',null,'detail-priority-card detail-photo-card');section.append(el('h3','写真・資料'));const photo=el('div',null,'guide-overview-photo ed-photo-host detail-hero-photo');section.append(photo);root.append(section);
+ if(window.CASTLE_WIKI_LIVE?.preview)window.CASTLE_WIKI_LIVE.preview(photo,c,{auto:true});else note(photo,'写真を表示できませんでした。');
 }
 function overview(root,c,select){
  const d=data(c),a=A[c.id]||{},h=history(c);
- detailIntro(root,c);detailPhoto(root,c);detailTravel(root,c,false,select);detailBear(root,c);
+ detailIntro(root,c);detailTravel(root,c,false,select);detailBear(root,c);detailPhoto(root,c);
  window.CASTLE_HISTORY_LIBRARY?.mountRelated?.(root,c,'castle');
- const other=el('section',null,'detail-priority-card detail-other');other.append(el('h3','その他の見学・歴史情報'));root.append(other);
+ const other=el('section',null,'detail-priority-card detail-other');other.append(el('h3','見どころ・基本情報'));root.append(other);
  const model=visitGuideModel(c,false);
  if(model){const view=window.CASTLE_VISIT_GUIDE.compactVisit(model),review=beginner(c);const facts=el('dl',null,'guide-facts');field(facts,'見学しやすさ',review.label);field(facts,'現地の様子',view.terrainLabel);field(facts,'見学時間',view.compactTime);field(facts,'見られるもの',view.remains);other.append(facts);if(review.reason)note(other,review.reason);}
  root=other;
@@ -752,14 +752,14 @@ function mount(c,extra=false,keepTab=false){
   const header=dlg.querySelector('.dialog-title');if(!header)return;
   const datePanel=!extra?$('visit-date-panel'):null,original=Array.from(dlg.children).filter(x=>x!==header),nav=el('nav',null,'guide-nav guide-nav-simple'),subnav=el('nav',null,'guide-subnav'),scroll=el('div',null,'guide-scroll'),panel=el('section',null,'guide-panel'),record=el('section',null,'guide-record-slot'),calendar=el('section',null,'guide-calendar-slot');
   const uid=dlg.id+'-guide';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','城の詳細メニュー');panel.id=uid+'-panel';panel.setAttribute('role','tabpanel');
-  const groups=new Map(),labels={overview:'所在地・出典の補足',traffic:'公式案内・交通の補足資料',mapguide:'城郭範囲・位置・確認状況',hist:'個別史料・歴史情報の補足',photos:'追加画像',sights:'周辺の城',museum:'関連施設の補足'};
+  const groups=new Map(),labels={overview:'所在地・出典',traffic:'公式案内・交通',mapguide:'城の範囲・位置',hist:'歴史資料',photos:'追加画像',sights:'周辺の城',museum:'関連施設の補足'};
   function getLegacy(key){if(!groups.has(key)){const node=el('details',null,'guide-legacy');node.append(el('summary',labels[key]||'補足資料'));groups.set(key,node);}return groups.get(key);}
   const recordIds=new Set(['daily-mark-panel','record-panel','visit-history-panel','field-panel','photo-panel']);
   for(const n of original){if(!extra&&recordIds.has(n.id))record.append(n);else if(extra&&n.querySelector?.('#premium-castle-visit'))record.append(n);else getLegacy(legacySectionKey(n)).append(n);}
   const form=record.querySelector('#record-panel');if(form)record.prepend(form);
   if(datePanel)calendar.append(datePanel);
   subnav.setAttribute('aria-label','選択中の目的の詳細');subnav.hidden=true;const common=el('section',null,'guide-common-visit detail-alerts');scroll.append(common,panel,calendar,record,...groups.values());dlg.append(nav,subnav,scroll);dlg.classList.add('guide-ready','detail-fullscreen');
-  header.querySelector(extra?'#premium-detail-close':'#detail-close')?.setAttribute('aria-label','詳細を閉じて地図に戻る');
+  header.querySelector(extra?'#premium-detail-close':'#detail-close')?.setAttribute('aria-label','詳細を閉じる');
   state={dlg,nav,subnav,scroll,common,panel,groups,record,calendar,uid,active:'overview',castleId:null,wikiRoot:null,select:null,positions:new Map()};guideStates.set(dlg,state);
   dlg.addEventListener('close',()=>{stopGuideWiki(state);stopStorySpeech();});
  }
@@ -792,8 +792,8 @@ function mount(c,extra=false,keepTab=false){
    if(['overview','hist','traffic','museum','sights'].includes(key)&&missingReferenceModes(c,key).length)detailTask(errors,'不足情報の補完',()=>eagerMissingReference(panel,c,key));
    if(['hist','traffic','museum'].includes(key))detailTask(errors,'追加資料',()=>optionalWiki(state,c,key));
    if(key==='hist')detailTask(errors,'関連動画',()=>window.CASTLE_HISTORY_LIBRARY?.mountRelated?.(panel,c,'castle'));
-   if(key==='traffic')detailTask(errors,'安全・保存資料',()=>visitFold(panel,'安全情報・保存済みの調査資料',target=>{sharedVisit(target,c,false,false);}));
-   if(window.CASTLE_SOURCE_REFRESH?.render)visitFold(panel,'出典の更新・追加調査候補',target=>window.CASTLE_SOURCE_REFRESH.render(target,c,key));
+   if(key==='traffic')detailTask(errors,'安全・保存資料',()=>visitFold(panel,'安全情報・関連資料',target=>{sharedVisit(target,c,false,false);}));
+   if(window.CASTLE_SOURCE_REFRESH?.render)visitFold(panel,'出典・情報の確認状況',target=>window.CASTLE_SOURCE_REFRESH.render(target,c,key));
    if(errors.length){const notice=el('section',null,'guide-tab-recovery');notice.setAttribute('role','status');notice.append(el('p','一部の情報を表示できませんでした。'),button('もう一度表示',()=>select(key)));panel.prepend(notice);}
   }
   scroll.scrollTop=restore;
