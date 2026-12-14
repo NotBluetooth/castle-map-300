@@ -71,16 +71,16 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 85530,
-      "sha256": "f305e8e19d8bdaf87a1af20d835570085b1012f44b14ed141866c65c6d6a76a8"
+      "bytes": 85639,
+      "sha256": "cbf52acf9fd199cd8feda66307b03dbbde23888fa8702c226239c34547661983"
     },
     "style.css": {
       "bytes": 139081,
       "sha256": "34b473efc9ccee5b76584c0f2cfc1b9a7ca82368b75b22272c6b69c19a9d64a8"
     },
     "app.js": {
-      "bytes": 219368,
-      "sha256": "867acdfbfd6cd81a5614594016123125848c581d1a47e405b3fec25f2d9a34a1"
+      "bytes": 220495,
+      "sha256": "1f0f6510a44d4db55cec5d0d78f04342f2f690f78a1194a90ded2296ebcad63e"
     },
     "data.js": {
       "bytes": 221390,
