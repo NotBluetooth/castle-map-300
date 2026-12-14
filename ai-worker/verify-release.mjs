@@ -12,7 +12,7 @@ assert.equal(html.match(/name="castle-version" content="([^"]+)"/)[1],j.version)
 assert.equal(app.match(/const VERSION='([^']+)'/)[1],j.version);
 assert.equal(sw.match(/const VERSION='([^']+)'/)[1],j.version);
 const nav=html.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
-assert.deepEqual([...nav.matchAll(/id="primary-([^"]+)"/g)].map(x=>x[1]),['map','search','ai','record','more']);
+assert.deepEqual([...nav.matchAll(/<button\b[^>]*\bid="primary-([^"]+)"/g)].map(x=>x[1]),['map','search','ai','record','more']);
 assert.ok(app.includes("ai:['ai-trip-dialog','ai-trip-launch']"));
 for(const id of new Set([...js.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1])))assert.equal([...html.matchAll(new RegExp('id="'+id+'"','g'))].length,1,id);
 console.log('AI integration and release hashes verified');
