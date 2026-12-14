@@ -101,3 +101,9 @@ test('provider failures identify the service and preserve already fetched curren
   assert.ok(stages.some(x=>x.sources?.length&&x.sources[0].freshRequested));
  }finally{globalThis.fetch=old;}
 });
+
+test('429 on the primary model uses only the approved backup and the same fresh evidence',async()=>{
+ const p=require.resolve('../ai-anonymous.js');delete require.cache[p];const {chat:isolated}=require(p);
+ const old=globalThis.fetch,calls=[];let queries=0;
+ try{globalThis.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(b.model){calls.push(b.model);if(b.model==='gpt-oss-120b')return new Response('',{status:429,headers:{'Retry-After':'60'}});assert.equal(b.model,'gpt-oss-20b');assert.ok(JSON.parse(b.messages[1].content).pages.length);return Response.json({model:b.model,choices:[{message:{content:'{"answer":"公式案内 [1]","plan":null}'}}]});}if(b.method==='notifications/initialized')return new Response(null,{status:202});let result={};if(b.method==='initialize')result={protocolVersion:'2025-06-18'};else if(b.method==='tools/list')result={tools:[{name:'web_search_advanced_exa'}]};else if(b.params?.name==='web_search_advanced_exa'){queries++;assert.equal(b.params.arguments.maxAgeHours,0);result={content:[{type:'text',text:JSON.stringify(fresh)}]};}return Response.json({jsonrpc:'2.0',id:b.id,result});};const out=await isolated({...body,message:'小田原城の営業時間'});assert.equal(out.model,'gpt-oss-20b');assert.deepEqual(calls,['gpt-oss-120b','gpt-oss-20b']);assert.equal(queries,1);assert.ok(out.research.freshRequested);assert.ok(out.warning.includes('20B'));}finally{globalThis.fetch=old;delete require.cache[p];}
+});
