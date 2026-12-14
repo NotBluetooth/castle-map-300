@@ -2,7 +2,7 @@ name: Build castle photo packs
 on:
   push:
     branches: [main]
-    paths: ['photo-pack-builder.cjs', 'wiki-live.js', '.github/workflows/photo-packs.yml']
+    paths: ['photo-pack-builder.cjs', 'photo-providers.cjs', 'photo-providers-regression.cjs', 'wiki-live.js', '.github/workflows/photo-packs.yml']
   workflow_dispatch:
   schedule:
     - cron: '13 */2 * * *'
@@ -26,6 +26,7 @@ jobs:
       - name: Test builder format
         run: |
           node photo-pack-builder.cjs --selftest
+          node photo-providers-regression.cjs
           node bulk-download-regression.cjs
           node media-bgm-regression.cjs
       - name: Install HTML entity decoder
@@ -45,6 +46,9 @@ jobs:
         env:
           PACK_MAX_SITES: '600'
           PACK_MAX_REQUESTS: '600'
+          EUROPEANA_API_KEY: ${{ secrets.EUROPEANA_API_KEY }}
+          OPENVERSE_ACCESS_TOKEN: ${{ secrets.OPENVERSE_ACCESS_TOKEN }}
+          FLICKR_API_KEY: ${{ secrets.FLICKR_API_KEY }}
         run: NODE_PATH="$RUNNER_TEMP/photo-pack-deps/node_modules" node photo-pack-builder.cjs "$RUNNER_TEMP/castle-photo-packs"
       - name: Publish immutable pack shards and index
         if: always()

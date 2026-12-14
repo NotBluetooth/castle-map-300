@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {rights,jpsCandidate,metCandidate,locationMatch,requester}=require('./photo-providers.cjs');
+(async()=>{
+ const c={name:'松本城',area:'長野県',place:'松本市',group:1,lat:36.238,lon:137.969};
+ const row={common:{id:'dignl-123',title:'松本城の古写真',description:'長野県松本市',contentsRightsType:'pdm',contentsType:'image',contentsAccess:['internet']}};
+ const src='https://dl.ndl.go.jp/api/iiif/123/R0000001/full/!640,640/0/default.jpg';
+ assert.equal(rights('https://creativecommons.org/licenses/by-sa/4.0/').license,'CC BY-SA 4.0');
+ assert.equal(rights('https://creativecommons.org/licenses/by-nc/4.0/'),null);
+ const f=jpsCandidate(c,row,src);assert.equal(f.source,'ndl');
+ assert.equal(jpsCandidate(c,{common:{...row.common,contentsRightsType:'incr'}},src),null);
+ assert.equal(jpsCandidate(c,row,src.replace('/123/','/124/')),null);
+ assert.equal(jpsCandidate(c,{common:{...row.common,description:'福井県福井市'}},src),null);
+ assert(!locationMatch(c,'',35,139));
+ const met={isPublicDomain:true,title:'松本城 古写真',primaryImageSmall:'https://images.metmuseum.org/CRDImages/as/web-large/abc.jpg',objectURL:'https://www.metmuseum.org/art/collection/search/123',city:'松本市'};
+ assert.equal(metCandidate(c,met).source,'met');assert.equal(metCandidate(c,{...met,isPublicDomain:false}),null);
+ const states={},calls=[],now=()=>1000000;
+ const n=requester(async url=>{calls.push(new URL(url).hostname);return new URL(url).hostname==='jpsearch.go.jp'?new Response('',{status:429,headers:{'retry-after':'3600'}}):new Response('{"ok":true}');},states,{now,sleep:async()=>{}});
+ await assert.rejects(n.get('https://jpsearch.go.jp/api/item/test'),/429/);
+ await assert.rejects(n.get('https://jpsearch.go.jp/api/item/test'),/cooldown/);
+ assert.deepEqual(await n.get('https://collectionapi.metmuseum.org/public/collection/v1/objects/1'),{ok:true});
+ assert.deepEqual(calls,['jpsearch.go.jp','collectionapi.metmuseum.org']);assert(states['jpsearch.go.jp'].until>=now()+3600000);
+ const wiki=fs.readFileSync(__dirname+'/wiki-live.js','utf8'),start=wiki.indexOf('function externalPhotoSource('),end=wiki.indexOf('function link(',start);
+ const validate=new Function('secure','URL',wiki.slice(start,end)+';return externalPhotoSource')((v,hosts)=>{try{const u=new URL(v);return u.protocol==='https:'&&hosts.includes(u.hostname)?u.href:null;}catch{return null;}},URL);
+ assert(validate(f));assert(!validate({...f,src:'https://example.com/image.jpg'}));assert(!validate({...f,license:'CC BY 4.0'}));assert(!validate({...f,page:'https://jpsearch.go.jp/item/dignl-999'}));
+ console.log('PASS: independent source throttling, rights, location, matching item, browser whitelist');
+})().catch(e=>{console.error(e);process.exitCode=1;});
