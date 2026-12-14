@@ -38,17 +38,18 @@ function ndlImage(v){const u=safe(v,NDL);if(!u||!/^\/api\/iiif\/\d+\/R\d+\/full\
 function euImage(v){const u=safe(v,EU);if(!u||!/^\/iiif\//.test(u.pathname)||!/\/full\/[^/]+\/0\/(?:default|native)\.jpe?g$/i.test(u.pathname))return null;u.pathname=u.pathname.replace(/\/full\/[^/]+\/0\//,'/full/!640,640/0/');u.search='';return u.href;}
 function jpsCandidate(c,row,src){
  const m=row?.common||{},id=str(m.id||row.id),license=pd(m.contentsRightsType);
- if(m.apiType==='ng'||!license||!/^[A-Za-z0-9_.:-]{1,200}$/.test(id)||!list(m.contentsType).some(x=>x==='image'||x==='iiif')||!list(m.contentsAccess).includes('internet')||!ndlImage(src))return null;
+ if(m.apiType==='ng'||!license||!/^dignl-\d+$/.test(id)||!list(m.contentsType).some(x=>x==='image'||x==='iiif')||!list(m.contentsAccess).includes('internet')||!ndlImage(src))return null;
  const title=str(m.title),caption=str(m.description),where=[title,caption,join(row.rdfindex?.location),join(row.rdfindex?.spatial)].join(' ');
+ if(!new URL(src).pathname.startsWith('/api/iiif/'+id.slice(6)+'/')||!/写真|絵図|地図|絵葉書|絵はがき|版画|錦絵|浮世絵|鳥瞰図|photograph|map|print|postcard|picture/i.test([title,caption,join(row.rdfindex?.type)].join(' ')))return null;
  return make(c,{source:'ndl',src:ndlImage(src),page:'https://jpsearch.go.jp/item/'+encodeURIComponent(id),title,author:'',credit:'国立国会図書館 / ジャパンサーチ',caption,date:'',historicContext:'歴史資料',...license},where);
 }
 async function japanSearch(c,get){
- const j=await get(query('https://jpsearch.go.jp/api/item/search/jps-cross',{keyword:c.name,size:8,'f-caccess':'internet','f-contents':'image'}));
+ const j=await get(query('https://jpsearch.go.jp/api/item/search/dignl-default',{keyword:c.name,size:8}));
  if(!Array.isArray(j.list))throw Error('Japan Search unexpected response');
  const out=[];
  for(const row of j.list.slice(0,8)){
   const m=row?.common||{};if(m.apiType==='ng'||!pd(m.contentsRightsType)||!list(m.contentsType).some(x=>x==='image'||x==='iiif')||!list(m.contentsAccess).includes('internet'))continue;
-  let src=list(m.contentsUrl).map(ndlImage).find(Boolean);
+  let src=m.iiifUrl?null:list(m.contentsUrl).map(ndlImage).find(Boolean);
   if(!src){
    const u=safe(m.iiifUrl,NDL);
    if(!u||!/^\/api\/iiif\/\d+\/manifest\.json$/.test(u.pathname)||!titleMatch(c,m.title)||!locationMatch(c,[m.title,m.description,join(row.rdfindex?.location),join(row.rdfindex?.spatial)].join(' ')))continue;
@@ -104,7 +105,7 @@ async function openverseSearch(c,get,token,key){
   if(p.media&&p.media!=='photo'||String(p.server)!==src.pathname.split('/')[1]||!p.secret||!/^[a-f0-9]+$/i.test(p.secret))continue;
   const thumbnail='https://live.staticflickr.com/'+p.server+'/'+id+'_'+p.secret+'_z.jpg';
   const title=str(p.title?._content),caption=str(p.description?._content);
-  const f=make(c,{source:'flickr',src:thumbnail,page:page.href,title,author:str(p.owner?.realname||p.owner?.username),credit:'Flickr / Openverse',caption,date:str(p.dates?.taken).slice(0,10),...license},[title,caption,join(p.tags?.tag?.map(t=>t.raw||t._content))].join(' '),p.location?.latitude,p.location?.longitude);
+  const f=make(c,{source:'flickr',src:thumbnail,page:page.href,title,author:str(p.owner?.realname||p.owner?.username),credit:'Flickr / Openverse',caption,date:Number(p.dates?.takenunknown)===0?str(p.dates?.taken).slice(0,10):'',...license},[title,caption,join(p.tags?.tag?.map(t=>t.raw||t._content))].join(' '),p.location?.latitude,p.location?.longitude);
   if(f)out.push(f);if(out.length>=2)break;
  }
  return out;
