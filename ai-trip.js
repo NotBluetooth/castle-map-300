@@ -55,7 +55,7 @@ function hasAIConsent(){
  try{if(localStorage.getItem(CONSENT_KEY)==='yes'){consentForPage=true;return true;}}catch{}
  let previous=false;
  try{previous=sessionStorage.getItem(CONSENT_KEY)==='yes';}catch{}
- if(!previous&&!confirm('相談内容・前提条件・関連地点の訪問状況をOVHcloudのGPT-OSS 120Bへ、調査用検索語をExaへ送信します。個人情報を含めずに続けますか？（この端末では初回のみ）'))return false;
+ if(!previous&&!confirm('相談内容・前提条件・関連地点の訪問状況をOVHcloudのGPT-OSS（120B・混雑時20B）へ、調査用検索語をExaへ送信します。個人情報を含めずに続けますか？（この端末では初回のみ）'))return false;
  consentForPage=true;
  try{localStorage.setItem(CONSENT_KEY,'yes');}catch{}
  try{sessionStorage.setItem(CONSENT_KEY,'yes');}catch{}
