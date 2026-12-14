@@ -5,7 +5,7 @@ if(!root)return;
 const STORE='castle.ai.trip.v1',MAX_MESSAGES=36,MAX_TRIPS=20;
 const fresh=()=>({version:1,conditions:'',threads:[{id:'initial',title:'新しい相談',messages:[],plan:null,sources:[],checkedAt:''}],active:'initial'});
 let state=fresh(),storageError=false;
-try{const raw=localStorage.getItem(STORE);if(raw){const v=JSON.parse(raw);if(v.version!==1||!Array.isArray(v.threads)||!v.threads.length||!v.threads.some(t=>t.id===v.active)&&v.threads.every(t=>t&&Array.isArray(t.messages)&&t.messages.every(m=>m&&typeof m.text==='string')&&(!t.plan||Array.isArray(t.plan.days))))throw Error('invalid');state=v;}}catch{storageError=true;}
+try{const raw=localStorage.getItem(STORE);if(raw){const v=JSON.parse(raw);if(v.version!==1||!Array.isArray(v.threads)||!v.threads.length||!v.threads.some(t=>t.id===v.active)||!v.threads.every(t=>t&&Array.isArray(t.messages)&&t.messages.every(m=>m&&typeof m.text==='string')&&(!t.plan||Array.isArray(t.plan.days))))throw Error('invalid');state=v;}}catch{storageError=true;}
 let tab='chat',controller=null,requestId=0,dayFilter='all',lastContext=null,progressTimer=null,deadlineTimer=null,progress=null,activeDraft='',freshSources=[],failedDraft='',failedMessage='';
 const thread=()=>state.threads.find(t=>t.id===state.active);
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -35,7 +35,7 @@ function startProgress(rid){
 }
 function renderResearch(){
  const p=$('ai-trip-research');p.replaceChildren();p.hidden=!freshSources.length&&!failedMessage;
- if(failedMessage){const warning=node('div',null,'ai-failure');warning.append(node('strong','回答を取得できませんでした'),node('p',failedMessage));if(failedDraft)warning.append(btn('もう一度送信',()=>{const draft=failedDraft;failedDraft='';failedMessage='';switchTab('chat');send(draft);},'ai-retry'));p.append(warning);}
+ if(failedMessage){const warning=node('div',null,'ai-failure');warning.append(node('p',failedMessage));if(failedDraft)warning.append(btn('もう一度送信',()=>{const draft=failedDraft;failedDraft='';failedMessage='';switchTab('chat');send(draft);},'ai-retry'));p.append(warning);}
  if(freshSources.length){const details=sourceDetails(freshSources,freshSources[0].checkedAt);if(details){details.open=!!failedMessage;details.querySelector('summary').textContent='今回取得した情報 '+freshSources.length+'件';p.append(details);}}
 }
 function clearResearch(){freshSources=[];failedMessage='';failedDraft='';renderResearch();}
@@ -153,7 +153,7 @@ async function send(explicit){
   lastContext=ctx;const payload={message:text,conditions:String(state.conditions||'').slice(0,4000),history:t.messages.slice(-12).map(m=>({role:m.role,text:String(m.text||'').slice(0,3500)})),plan:t.plan,catalog:ctx.catalog||[],visited:ctx.visited||[],catalogueAvailable,date:new Date().toISOString()};
   if(t.messages[t.messages.length-1]?.role!=='user'||t.messages[t.messages.length-1]?.text!==text)t.messages.push({role:'user',text});
   t.messages=t.messages.slice(-MAX_MESSAGES);if(t.title==='新しい相談')t.title=text.slice(0,35);
-  if(!explicit)field.value='';resizeComposer();save();renderChat();
+  if(!explicit||field.value.trim()===text)field.value='';resizeComposer();save();renderChat();
   const j=await window.CASTLE_AI_ANON.chat(payload,{signal:ac.signal,onStatus:(label,meta)=>{if(rid===requestId)updateProgress(label,meta);}});
   if(rid!==requestId)return;
   if(!j||typeof j.answer!=='string'||!j.research?.freshRequested||!j.sources?.length)throw Error('最新のWeb本文に基づく回答を確認できませんでした。');
