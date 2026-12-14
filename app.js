@@ -5,7 +5,7 @@ const EXTRA_CATALOG=[...(window.CASTLE_PREMIUM_DATA||[]),...(window.CASTLE_DIREC
 const validExtra=c=>Number.isFinite(c.lat)&&Number.isFinite(c.lon);
 const EUROPE_LOCALITIES=["イニシュモア島","ウィンザー","ウォリック","エディンバラ","カーフィリー","カナーヴォン","コンウィ","ドーヴァー","ハーレック","ロンドン","ヨーク","フェラーラ","アンドリア","ナポリ","ヴェローナ","ローマ","イーモラ","ミラノ","サン・レーオ","アッシジ","ポルトヴェネレ","エルバ島ポルトフェッラーイオ","タリン","ハイデンライヒシュタイン","フォルヒテンシュタイン","ヴェルフェン","ザルツブルク","ラウンスドルフ","マーストリヒト","ナフプリオ周辺","ナフプリオ","ミキネス","ロドス島リンドス","ミストラ（スパルタ近郊）","ロドス島ロードス","パトモス島","ドゥブロヴニク","サンマリノ市","ヴェトー","ベリンツォーナ","マリエフレッド","グラナダ","コカ","シグエンサ","セゴビア","ベルモンテ（クエンカ県）","アビラ","コルドバ","トレド","スピシュスケー・ポドフラジエ","リュブリャナ","ベオグラード","プラハ","チェスキー・クルムロフ","ヘルシンゲル","ヒレレズ","アイゼナハ","コーブルク","ハイデルベルク","カウプ","ヴィーアシェム","ブラウバッハ","コッヘム","バート・ホンブルク","ニュルンベルク","ローテンブルク","イスタンブール","オスロ","ブダペスト","ヘルシンキ","アンジェ","アンボワーズ","ヴィトレ","レ・ザンドリ","シノン","タラスコン","マルセイユ沖イフ島","フジェール","モン・サン・ミシェル","エグ・モルト","カルカソンヌ","ヴィディン","ニャスヴィシュ","ディナン","ゲント","マルボルク","リスボン","シントラ","オビドス","バレッタ","リガ","ヴィリニュス","ファドゥーツ","フネドアラ","ブラン","ヴィアンデン","ルクセンブルク市","カザン","ヴェリーキー・ノヴゴロド","モスクワ"];
 const placeJP=c=>c.group===3?(EUROPE_LOCALITIES[c.id-201]||c.name):c.place;
-const VERSION='10.3.2';
+const VERSION='10.3.3';
 const disabledFeatures=new Set();function optionalFeature(id,run){if(disabledFeatures.has(id))return;try{return run();}catch(e){disabledFeatures.add(id);window.CASTLE_OFFLINE_DOWNLOAD?.log(id,'failed',0,window.CASTLE_OFFLINE_DOWNLOAD.classify(e));console.error('Castle optional feature',id,e);}}
 const mapInfoToggle=$('#map-info-toggle');
 mapInfoToggle.addEventListener('click',()=>{const expanded=$('#map-footer').classList.toggle('map-info-expanded');mapInfoToggle.setAttribute('aria-expanded',String(expanded));mapInfoToggle.textContent=expanded?'地図情報を閉じる':'地図情報';});

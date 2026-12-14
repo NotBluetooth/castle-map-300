@@ -54,6 +54,8 @@
  const workerURL=typeof document==='object'?new URL('castle-data-worker.js',document.baseURI).href:null;
  const cpu=makeCPU({workerFactory:workerURL&&typeof root.Worker==='function'&&root.isSecureContext?()=>new root.Worker(workerURL):null});
  // Ref and blob modifications share one IndexedDB transaction. Never delete legacy photos.
+ function binaryLength(v){return v instanceof ArrayBuffer?v.byteLength:ArrayBuffer.isView(v)?v.byteLength:typeof Blob!=='undefined'&&v instanceof Blob?v.size:-1;}
+ function binaryBytes(v){return v instanceof ArrayBuffer?Promise.resolve(new Uint8Array(v)):ArrayBuffer.isView(v)?Promise.resolve(new Uint8Array(v.buffer,v.byteOffset,v.byteLength)):v.arrayBuffer().then(b=>new Uint8Array(b));}
  function makePhotoDB(base,{indexedDB=root.indexedDB,deadline=20000}={}){
   const name='castle-photo-binary-v1:'+base;let opening=null,db=null;const corrupt=new Set();
   function open(){
@@ -68,27 +70,27 @@
    stop(signal);const d=await open();stop(signal);
    return new Promise((resolve,reject)=>{let t,done=false,error=null,value;const finish=(ok,x)=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener('abort',cancel);ok?resolve(x):reject(x);};
     const fail=e=>{error=e;try{t?.abort()}catch{}finish(false,e);},cancel=()=>fail(Error('中止')),timer=setTimeout(()=>fail(Error('写真DB書き込み応答タイムアウト')),deadline);
-    signal?.addEventListener('abort',cancel,{once:true});try{t=d.transaction(['refs','blobs'],mode);t.oncomplete=()=>finish(true,value);t.onabort=t.onerror=()=>finish(false,error||t.error||Error('写真DB処理失敗'));fn(t.objectStore('refs'),t.objectStore('blobs'),v=>{value=v;},fail);}catch(e){fail(e);}
+    signal?.addEventListener('abort',cancel,{once:true});try{t=d.transaction(['refs','blobs'],mode);t.oncomplete=()=>finish(true,value);t.onerror=event=>{error=error||event.target?.error||t.error;};t.onabort=()=>finish(false,error||t.error||Error('写真DB処理失敗'));fn(t.objectStore('refs'),t.objectStore('blobs'),v=>{value=v;},fail);}catch(e){fail(e);}
    });
   }
   async function get(key,signal){
    const x=await tx('readonly',(refs,blobs,set,fail)=>{const r=refs.get(key);r.onsuccess=()=>{try{if(!r.result){set(null);return;}const ref=r.result,q=blobs.get(ref.hash);q.onsuccess=()=>set({ref,blob:q.result});}catch(e){fail(e);}};},signal);
    if(!x)return null;const {ref,blob}=x;
-   if(!blob||blob.size!==ref.size||blob.mime!==ref.mime||!(blob.data instanceof Blob)||blob.data.size!==ref.size){corrupt.add(ref.hash);throw Error('画像保存データ不一致');}
-   const bytes=new Uint8Array(await blob.data.arrayBuffer());stop(signal);
+   if(!blob||blob.size!==ref.size||blob.mime!==ref.mime||binaryLength(blob.data)!==ref.size){corrupt.add(ref.hash);throw Error('画像保存データ不一致');}
+   const bytes=await binaryBytes(blob.data);stop(signal);
    if(await hash(bytes)!==ref.hash){corrupt.add(ref.hash);throw Error('画像ハッシュ不一致');}
    const record=ref.record;record.f.data=encodePhoto(bytes,ref.mime);return record;
   }
   async function put(key,record,signal){
    stop(signal);if(!record?.f?.data)throw Error('画像レコード不正');
    const result=await cpu.run('photo',{data:record.f.data},signal,10),{hash:h,mime,bytes}=result;stop(signal);
-   const meta={...record,f:{...record.f,data:null}},size=bytes.byteLength,blob=new Blob([bytes],{type:mime});
+   const meta={...record,f:{...record.f,data:null}},size=bytes.byteLength,blob=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+size);
    // Do not reserve the same shared binary twice. IndexedDB serializes competing writers.
    await tx('readwrite',(refs,blobs,set,fail)=>{const old=refs.get(key);old.onsuccess=()=>{try{const prev=old.result,existing=blobs.get(h);existing.onsuccess=()=>{try{
      const row=existing.result,same=prev?.hash===h;
      if(row&&(!Number.isSafeInteger(row.count)||row.count<1))throw Error('画像参照数不正');
-     const replace=!row||row.size!==size||row.mime!==mime||!(row.data instanceof Blob)||row.data.size!==size||corrupt.has(h);
-     if(replace||!same)blobs.put({hash:h,mime,size,count:row?row.count+Number(!same):1,data:replace?blob:row.data});
+     const replace=!row||row.size!==size||row.mime!==mime||binaryLength(row.data)!==size||corrupt.has(h);
+     if(replace||!same||!(row.data instanceof ArrayBuffer))blobs.put({hash:h,mime,size,count:row?row.count+Number(!same):1,data:replace||!(row.data instanceof ArrayBuffer)?blob:row.data});
      if(prev&&!same){const other=blobs.get(prev.hash);other.onsuccess=()=>{try{const v=other.result;if(v){if(!Number.isSafeInteger(v.count)||v.count<1)throw Error('画像参照数不正');if(v.count===1)blobs.delete(v.hash);else blobs.put({...v,count:v.count-1});}}catch(e){fail(e);}};}
      refs.put({key,hash:h,mime,size,record:meta});set({hash:h,size});
     }catch(e){fail(e);}};}catch(e){fail(e);}};},signal);
@@ -112,8 +114,8 @@
   const response=x=>new Response(JSON.stringify(x),{headers:{'Content-Type':'application/json'}});
   return {
    isPhotoKey:key=>photoKey(base,key),
-   async match(key){if(photoKey(base,key)){try{const x=await db.get(url(key));if(x)return response(x);}catch{}}
-    return legacy.match(key);},
+   async getJSON(key,signal){if(photoKey(base,key)){try{const x=await db.get(url(key),signal);if(x)return x;}catch(e){stop(signal);}}const r=await legacy.match(key);return r?await r.json():null;},
+   async match(key){if(!photoKey(base,key))return legacy.match(key);const x=await this.getJSON(key);return x?response(x):undefined;},
    async keys(){const old=await legacy.keys();try{const all=new Map(old.map(r=>[r.url,r]));for(const k of await db.keys())if(!all.has(k))all.set(k,new Request(k));return [...all.values()];}catch{return old;}},
    async putJSON(key,x,signal){if(!photoKey(base,key))throw Error('画像キー不正');return db.put(url(key),x,signal);},
    async put(key,r){if(!photoKey(base,key))return legacy.put(key,r);return db.put(url(key),await r.json());},

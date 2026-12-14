@@ -72,7 +72,7 @@
   await Promise.all(Array.from({length:Math.min(jobs.length,Math.max(1,(root.CASTLE_DATA_ENGINE?.parallelism(parallel)??Math.min(4,parallel|0))))},worker));
   return {ok:!signal?.aborted&&!errors.length&&verified===total&&finished===jobs.length,finished,totalShards:jobs.length,verified,total,received,reused,errors};
  }
- async function json(store,key,signal){const r=await wait(store.match(key),signal,15000);return r?await wait(r.json(),signal,15000):null;}
+ async function json(store,key,signal){if(store.getJSON)return wait(store.getJSON(key,signal),signal,30000);const r=await wait(store.match(key),signal,15000);return r?await wait(r.json(),signal,15000):null;}
  async function write(store,key,value,signal){stop(signal);if(store.isPhotoKey?.(key)&&store.putJSON){await wait(store.putJSON(key,value,signal),signal,60000);stop(signal);return;}const raw=JSON.stringify(value);await wait(store.put(key,new Response(raw,{headers:{'Content-Type':'application/json'}})),signal,20000);stop(signal);const r=await wait(store.match(key),signal,15000);if(!r||await wait(r.text(),signal,15000)!==raw)throw Error('保存後の再読込不一致');stop(signal);}
 
  // Fixed-cell spatial index. Query results retain the source order, including map priority ties.

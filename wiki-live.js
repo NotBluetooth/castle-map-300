@@ -206,7 +206,7 @@ function validSavedPhoto(c,x){
 }
 async function openPhotoArchive(){const E=window.CASTLE_DATA_ENGINE;return E?E.photoArchive(archiveBase.href,archiveName):caches.open(archiveName);}
 async function persistPhoto(store,key,value,signal){if(store.isPhotoKey?.(key)&&store.putJSON)return prepWait(store.putJSON(key,value,signal),signal,60000);return prepWait(store.put(key,new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}})),signal,20000);}
-async function readSavedPhoto(c,store){try{const cache=store||await openPhotoArchive(),r=await cache.match(imageKey(c));if(!r)return null;const x=await r.json();return validSavedPhoto(c,x)?x:null}catch{return null}}
+async function readSavedPhoto(c,store){try{const cache=store||await openPhotoArchive(),x=cache.getJSON?await cache.getJSON(imageKey(c)):await (await cache.match(imageKey(c)))?.json();if(!x)return null;return validSavedPhoto(c,x)?x:null}catch{return null}}
 let photoPoolMemo=null;function photoPool(){const main=window.CASTLES||[],extra=window.CASTLE_PREMIUM_DATA||[],directory=window.CASTLE_DIRECTORY_DATA||[],facilities=window.CASTLE_MUSEUM_LAYER?.catalogue?.()||[];if(photoPoolMemo&&photoPoolMemo.main===main&&photoPoolMemo.extra===extra&&photoPoolMemo.directory===directory&&photoPoolMemo.facilities===facilities)return photoPoolMemo.rows;const map=new Map();for(const rows of [main,extra,directory,facilities])for(const c of rows)if(c?.id!=null&&c?.name)map.set(photoIdentity(c),c);const rows=[...map.values()];photoPoolMemo={main,extra,directory,facilities,rows};return rows;}
 async function photoCount(pool){try{const s=await openPhotoArchive(),keys=new Set((await s.keys()).map(r=>r.url));return pool.filter(c=>keys.has(imageKey(c))).length}catch{return 0}}
 async function readState(store){try{const x=await (await store.match(archiveState)).json();if(Number.isInteger(x.cursor)&&x.cursor>=0&&x.attempts&&typeof x.attempts==='object'){if(x.repairRevision!==4){x.attempts={};x.quickChecks={};x.mapChecks={};x.oldChecks={};x.cursor=0;x.repairRevision=4;}return x}}catch{}return {cursor:0,attempts:{},repairRevision:4};}
@@ -539,7 +539,7 @@ function galleryPrefix(c){return new URL('__castle_saved_gallery__/'+encodeURICo
 function galleryKey(c,f){return galleryPrefix(c)+encodeURIComponent(f.page);}
 async function readGallery(c,store,indexed=null){
  try{const s=store||await openPhotoArchive(),prefix=galleryPrefix(c),out=new Map();
-  const list=(indexed||await s.keys()).filter(r=>r.url.startsWith(prefix));for(let i=0;i<list.length;i+=4)await Promise.all(list.slice(i,i+4).map(async req=>{try{const r=await s.match(req),x=await r.json();if(validSavedPhoto(c,x)&&req.url===galleryKey(c,x.f))out.set(x.f.page,x.f);}catch{}}));
+  const list=(indexed||await s.keys()).filter(r=>r.url.startsWith(prefix));for(let i=0;i<list.length;i+=4)await Promise.all(list.slice(i,i+4).map(async req=>{try{const x=s.getJSON?await s.getJSON(req):await (await s.match(req))?.json();if(validSavedPhoto(c,x)&&req.url===galleryKey(c,x.f))out.set(x.f.page,x.f);}catch{}}));
   return [...out.values()];
  }catch{return [];}
 }
@@ -573,7 +573,7 @@ async function readVisiblePack(c,store,signal){
 async function readFirstGallery(c,signal){
  try{const store=await openPhotoArchive(),prefix=galleryPrefix(c),keys=(await store.keys()).filter(r=>r.url.startsWith(prefix));let fallback=null;
   for(let i=0;i<keys.length&&!signal.aborted;i+=2){
-   const rows=await Promise.all(keys.slice(i,i+2).map(async req=>{try{const r=await store.match(req),x=r&&await r.json();return validSavedPhoto(c,x)&&req.url===galleryKey(c,x.f)&&!mapLike(x.f)?x.f:null;}catch{return null;}}));
+   const rows=await Promise.all(keys.slice(i,i+2).map(async req=>{try{const x=store.getJSON?await store.getJSON(req,signal):await (await store.match(req))?.json();return validSavedPhoto(c,x)&&req.url===galleryKey(c,x.f)&&!mapLike(x.f)?x.f:null;}catch{return null;}}));
    for(const f of rows){if(!f)continue;if(!historicalKind(f))return f;if(!fallback)fallback=f;}
   }
   return signal.aborted?null:fallback;

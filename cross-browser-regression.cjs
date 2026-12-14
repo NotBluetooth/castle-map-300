@@ -14,16 +14,16 @@ const binary=await page.evaluate(async()=>{
  const E=CASTLE_DATA_ENGINE,base=new URL('./',location.href).href,db=E.makePhotoDB(base+'test/');
  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l2QAAAAASUVORK5CYII=';
  const first={id:'a',at:1,kind:'test',f:{title:'one',data:png,license:'CC0'}},second={id:'b',at:2,kind:'test',f:{title:'two',data:png,license:'CC0'}};
- await Promise.all([db.put('a',first),db.put('b',second)]);
+ try{await Promise.all([db.put('a',first),db.put('b',second)]);}catch(e){throw Error('concurrent binary writes: '+e.name+' '+e.message);}
  const stats=await db.stats(),one=await db.get('a'),two=await db.get('b');
  if(JSON.stringify(one)!==JSON.stringify(first)||JSON.stringify(two)!==JSON.stringify(second))throw Error('binary round trip');
- await db.put('a',first);const repeated=await db.stats();
+ try{await db.put('a',first);}catch(e){throw Error('idempotent binary write: '+e.name+' '+e.message);}const repeated=await db.stats();
  const bad=new AbortController();bad.abort();let cancelled=false;try{await db.put('c',first,bad.signal)}catch{cancelled=true;}
  const after=await db.stats();db.close();
  const bytes=new TextEncoder().encode('[{"id":"a"}]'),hash=await E.hash(bytes),rows=await E.cpu.run('pack',{bytes,info:{bytes:bytes.length,sha256:hash,ids:['a']}});
  const legacyName='castle-binary-regression-legacy',legacy=await caches.open(legacyName),key=base+'__castle_saved_photo__/legacy-test',newKey=base+'__castle_saved_gallery__/binary-test';
- await legacy.put(key,new Response(JSON.stringify(first)));const archive=await E.photoArchive(base,legacyName);await archive.putJSON(newKey,second);
- const preserved=await (await archive.match(key)).json(),modern=await (await archive.match(newKey)).json(),keys=(await archive.keys()).map(r=>r.url),storedInLegacy=!!await legacy.match(newKey);
+ await legacy.put(key,new Response(JSON.stringify(first)));const archive=await E.photoArchive(base,legacyName);try{await archive.putJSON(newKey,second);}catch(e){throw Error('archive binary write: '+e.name+' '+e.message);}
+ const preserved=await archive.getJSON(key),modern=await archive.getJSON(newKey),keys=(await archive.keys()).map(r=>r.url),storedInLegacy=!!await legacy.match(newKey);
  return {stats,repeated,after,cancelled,rows,worker:E.cpu.stats().worker,legacy:preserved.id==='a'&&modern.id==='b'&&keys.includes(key)&&keys.includes(newKey)&&!storedInLegacy,pngBytes:atob(png.split(',')[1]).length};
 });
 assert.equal(binary.stats.records,2);assert.equal(binary.stats.unique,1);assert.equal(binary.stats.bytes,binary.pngBytes);assert.equal(binary.stats.saved,binary.pngBytes);assert.deepEqual(binary.repeated,binary.stats);assert.deepEqual(binary.after,binary.stats);assert(binary.cancelled&&binary.legacy&&binary.worker>0);assert.deepEqual(binary.rows,[{id:'a'}]);
