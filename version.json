@@ -1,5 +1,5 @@
 {
-  "version": "10.2.121",
+  "version": "10.2.122",
   "files": [
     "./",
     "./index.html",
@@ -75,7 +75,7 @@
   "assets": {
     "index.html": {
       "bytes": 92074,
-      "sha256": "21d9337720e7d71c0f06c894d1742307faba3bfa345a292f839791120e7b3eb9"
+      "sha256": "fbacb88d4c82cb26835d1c00b0c1c14473aa750e5e536f3ead33c2a70dd9c30d"
     },
     "style.css": {
       "bytes": 139176,
@@ -83,7 +83,7 @@
     },
     "app.js": {
       "bytes": 224563,
-      "sha256": "732223b8998d8f1d26b1b65638b4f59ce410eeb99853cb0ed0e0d70ad5826cf9"
+      "sha256": "cef684c02d70d089d3669f4c25dae7d6f788149c2b0f7ad03a72c72399063202"
     },
     "data.js": {
       "bytes": 221390,
@@ -198,8 +198,8 @@
       "sha256": "659421fa41b5ad8fc75313a7ea056e6ae577a04177ecb2e9a8354b700a24564c"
     },
     "guide-data.js": {
-      "bytes": 873036,
-      "sha256": "77fc3b52b3fa7531f6e10a693d8952f23e5bf6feadbfb0fc2ae5ccd15eb0e1d4"
+      "bytes": 873826,
+      "sha256": "a4bebf6567e22307c005927e645ac0675433447d79f85bd6aa6943515222d2b7"
     },
     "guide.js": {
       "bytes": 255266,
@@ -318,8 +318,8 @@
       "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
     },
     "visit-guide.js": {
-      "bytes": 93240,
-      "sha256": "bce3fe9a58fd9c32b00c81fd35732b6b454c0ee94c9a28ab6e24c6b50b3c45ec"
+      "bytes": 98071,
+      "sha256": "06ae6c7885ea61ef830db55b5b3d45a537f626a87ffc598f8546ee9cbbcb4184"
     },
     "related-videos.js": {
       "bytes": 128928,

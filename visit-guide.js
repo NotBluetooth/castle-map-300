@@ -927,6 +927,141 @@ const VISIT_VERIFIED={
 
 // 2026-12-18: upcoming Aichi/Shiga visits. Preserve the original nine-field audit.
 const VISIT_PRIORITY={
+ "71": {
+ "name": "福山城",
+ "area": "広島県",
+ "routes": [
+  {
+   "name": "南側階段ルート",
+   "source": "https://fukuyamajo.jp/access/",
+   "scope": "福山城博物館まで",
+   "steps": [
+    {
+     "mode": "walk",
+     "from": "JR福山駅北口（福山城口）",
+     "to": "福山城博物館",
+     "minutes": 5,
+     "detail": "駅の北口から横断歩道を渡り、石垣沿いに西進。急階段を上り、伏見櫓の脇から筋鉄御門を通過。"
+    }
+   ],
+   "note": "公式の徒歩約5分は駅から博物館への目安。各経路別の時間は公表未確認。",
+   "checked": "2026-12-18"
+  },
+  {
+   "name": "東側階段ルート",
+   "source": "https://fukuyamajo.jp/access/",
+   "scope": "福山城博物館まで",
+   "steps": [
+    {
+     "mode": "walk",
+     "from": "JR福山駅北口（福山城口）",
+     "to": "福山城博物館",
+     "minutes": null,
+     "detail": "比較的緩やかな階段。天守の北側を回って鉄板張りを見ることも可能。"
+    }
+   ],
+   "note": "公式の徒歩約5分は駅から博物館への目安。各経路別の時間は公表未確認。",
+   "checked": "2026-12-18"
+  },
+  {
+   "name": "北側坂路ルート",
+   "source": "https://fukuyamajo.jp/access/",
+   "scope": "福山城博物館まで",
+   "steps": [
+    {
+     "mode": "walk",
+     "from": "JR福山駅北口（福山城口）",
+     "to": "福山城博物館",
+     "minutes": null,
+     "detail": "階段なし。ただし急坂あり。天守前広場から天守西側・正面のスロープを利用可能。"
+    }
+   ],
+   "note": "公式の徒歩約5分は駅から博物館への目安。各経路別の時間は公表未確認。",
+   "checked": "2026-12-18"
+  }
+ ],
+ "fields": {
+  "remains": {
+   "value": "伏見櫓・筋鉄御門は国重要文化財の現存建物。天守は1966年の再建で、北面鉄板張りは2022年の復元。",
+   "source": "https://www.city.fukuyama.hiroshima.jp/site/miryoku2023/287233.html",
+   "note": "",
+   "status": "sourced",
+   "checked": "2026-12-18",
+   "sources": [
+    "https://fukuyamajo.jp/miru/"
+   ]
+  },
+  "place": {
+   "value": "福山駅北口正面の平山城。城内の階段・急坂に注意。",
+   "source": "https://fukuyamajo.jp/access/",
+   "note": "",
+   "status": "sourced",
+   "checked": "2026-12-18"
+  },
+  "duration": {
+   "value": "駅→博物館約5分。城内と展示を合わせて60〜90分を目安に余裕を持つ。",
+   "source": "https://fukuyamajo.jp/access/",
+   "note": "60〜90分は計画用の見積もりで公式所要時間ではない。",
+   "status": "guidance",
+   "checked": "2026-12-18"
+  },
+  "restricted": {
+   "value": "博物館は最終入館16:30。冬の当日通行や工事による変更は現地案内を確認。",
+   "source": "https://fukuyamajo.jp/guide/",
+   "note": "積雪・凍結の当日状況は未確認。",
+   "status": "sourced",
+   "checked": "2026-12-18"
+  },
+  "stamp": {
+   "value": "管理事務所外の券売機横（6:00〜22:00）と天守内ショップ（開館日9:00〜17:00、最終入館16:30、入館料必要）。",
+   "source": "https://fukuyamajo.jp/information/3395/",
+   "note": "",
+   "status": "sourced",
+   "checked": "2026-12-18"
+  }
+ },
+ "service": {
+  "hours": "9:00〜17:00（最終入館16:30）",
+  "closed": "月曜（祝日は最も近い平日）、12/28〜12/31、展示替え等",
+  "fee": "一般500円、高校生以下等無料、対象割引400円（特別展別）",
+  "source": "https://fukuyamajo.jp/guide/"
+ },
+ "practical": [
+  {
+   "label": "御城印",
+   "value": "天守内ミュージアムショップ（入館料必要）。金箔通常版300円の掲載あり。在庫・価格は現地確認。",
+   "source": "https://collection.kojodan.jp/gojyoin/item/4884/",
+   "note": "通常版の価格は御城印専門サイト掲載情報。",
+   "status": "sourced",
+   "checked": "2026-12-18",
+   "sources": [
+    "https://fukuyamajo.jp/guide/"
+   ]
+  },
+  {
+   "label": "階段を避けたい場合",
+   "value": "北側坂路（急坂）を選択。天守西側・正面にスロープ、館内には優先エレベーターや階段昇降機あり。",
+   "source": "https://fukuyamajo.jp/guide/barrier-free/",
+   "note": "",
+   "status": "sourced",
+   "checked": "2026-12-18",
+   "sources": [
+    "https://fukuyamajo.jp/access/"
+   ]
+  },
+  {
+   "label": "おすすめ見学順",
+   "value": "南側階段→伏見櫓→筋鉄御門→天守・博物館→北側鉄板張り。足への負担が気になる場合は東側の緩やかな階段も検討。",
+   "source": "https://fukuyamajo.jp/miru/",
+   "note": "見学順は提案。",
+   "status": "guidance",
+   "checked": "2026-12-18",
+   "sources": [
+    "https://fukuyamajo.jp/access/"
+   ]
+  }
+ ]
+},
  "43": {
   "name": "犬山城",
   "area": "愛知県",
