@@ -1,5 +1,241 @@
 'use strict';
 (()=>{
+// 2026-12-18: city-sourced Komaki-side battlefield sites; no guessed coordinates.
+for(const record of [
+ {
+  "id": "history-20261218-komaki-iwasakiyama",
+  "address": "愛知県小牧市大字岩崎1337",
+  "official": "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+  "exhibits": "羽柴秀吉方の砦跡。岩崎山と熊野神社の五枚岩。",
+  "aliases": [
+   "小牧の古戦場",
+   "小牧・長久手の戦い",
+   "岩崎山",
+   "岩崎山砦",
+   "五枚岩"
+  ],
+  "people": [
+   "羽柴秀吉",
+   "稲葉一鉄"
+  ],
+  "sources": [
+   "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+   "https://www.city.komaki.aichi.jp/material/files/group/2/202308kouhoukomaki.pdf",
+   "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9163.html"
+  ],
+  "name": "岩崎山砦跡（小牧・長久手の戦い）",
+  "area": "愛知県",
+  "region": "jp",
+  "era": "戦国時代・1584年",
+  "siteCategory": "battle",
+  "facilityType": "historic",
+  "lat": null,
+  "lon": null,
+  "positionSource": "",
+  "positionNote": "個別座標は未確認。推定ピンを表示せず名称・所在地で検索。",
+  "relation": "小牧・長久手の戦い関連史跡（長久手古戦場とは別地点）",
+  "castles": [
+   "小牧山城"
+  ],
+  "castleIds": [
+   "149"
+  ],
+  "temporary": [],
+  "status": "公開範囲・入口は現地掲示を確認。",
+  "verification": "directory",
+  "imported": false,
+  "checked": "2026-12-18",
+  "visitGuide": {
+   "place": {
+    "value": "標高54.9mの丘。中腹の熊野神社には五枚岩がある。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9163.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html"
+    ]
+   },
+   "remains": {
+    "value": "秀吉方の砦があった場所。岩崎山と五枚岩を見学し、砦そのものの現存遺構と混同しない。",
+    "source": "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "神社・史跡の公開範囲と歩道の状況は現地確認。",
+    "source": "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+    "note": "",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  },
+  "visitRoutes": [
+   {
+    "name": "巡回バス＋徒歩",
+    "source": "https://www.city.komaki.aichi.jp/material/files/group/2/202308kouhoukomaki.pdf",
+    "scope": "岩崎山付近まで",
+    "steps": [
+     {
+      "mode": "bus",
+      "from": "こまくる",
+      "to": "岩崎郷戸西",
+      "minutes": null,
+      "detail": "2023年市広報の案内"
+     },
+     {
+      "mode": "walk",
+      "from": "岩崎郷戸西",
+      "to": "岩崎山",
+      "minutes": 4,
+      "detail": "熊野神社・五枚岩付近"
+     }
+    ],
+    "note": "市の2023年広報に基づく。現在の停留所名、便、歩行経路を確認。",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.komaki.aichi.jp/material/files/group/2/202308kouhoukomaki.pdf"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "history-20261218-komaki-kanishimizu",
+  "address": "愛知県小牧市（小牧御殿跡の北）",
+  "official": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+  "exhibits": "信雄・家康方が利用した砦。現在は石柱のみ。",
+  "aliases": [
+   "小牧の古戦場",
+   "小牧・長久手の戦い",
+   "蟹清水砦",
+   "蟹清水"
+  ],
+  "people": [
+   "徳川家康",
+   "織田信雄",
+   "丹羽長秀"
+  ],
+  "sources": [
+   "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html"
+  ],
+  "name": "蟹清水砦跡（小牧・長久手の戦い）",
+  "area": "愛知県",
+  "region": "jp",
+  "era": "戦国時代・1584年",
+  "siteCategory": "battle",
+  "facilityType": "historic",
+  "lat": null,
+  "lon": null,
+  "positionSource": "",
+  "positionNote": "個別座標は未確認。推定ピンを表示せず名称・所在地で検索。",
+  "relation": "小牧・長久手の戦い関連史跡（長久手古戦場とは別地点）",
+  "castles": [
+   "小牧山城"
+  ],
+  "castleIds": [
+   "149"
+  ],
+  "temporary": [],
+  "status": "公開範囲・入口は現地掲示を確認。",
+  "verification": "directory",
+  "imported": false,
+  "checked": "2026-12-18",
+  "visitGuide": {
+   "remains": {
+    "value": "砦の土塁・堀跡は宅地開発で失われ、現在は石柱のみ。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "place": {
+    "value": "小牧御殿跡の北に位置する市街地の砦跡。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "住宅・駐車場等に立ち入らず、公開された場所から石柱を見学。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "見学可能な範囲は現地確認。",
+    "status": "guidance",
+    "checked": "2026-12-18"
+   }
+  }
+ },
+ {
+  "id": "history-20261218-inuyama-hachiman",
+  "address": "愛知県犬山市大字羽黒",
+  "official": "https://inuyama-tabi.com/point/detail/225/",
+  "exhibits": "羽黒の戦いに関連する史跡。野呂助左衛門の供養塔が残る。",
+  "aliases": [
+   "小牧の古戦場",
+   "小牧・長久手の戦い",
+   "羽黒古戦場",
+   "八幡林古戦場"
+  ],
+  "people": [
+   "森長可",
+   "酒井忠次"
+  ],
+  "sources": [
+   "https://inuyama-tabi.com/point/detail/225/"
+  ],
+  "name": "八幡林古戦場（羽黒の戦い）",
+  "area": "愛知県",
+  "region": "jp",
+  "era": "戦国時代・1584年",
+  "siteCategory": "battle",
+  "facilityType": "historic",
+  "lat": null,
+  "lon": null,
+  "positionSource": "",
+  "positionNote": "個別座標は未確認。推定ピンを表示せず名称・所在地で検索。",
+  "relation": "小牧・長久手の戦い関連史跡（長久手古戦場とは別地点）",
+  "castles": [
+   "犬山城",
+   "小牧山城"
+  ],
+  "castleIds": [
+   "43",
+   "149"
+  ],
+  "temporary": [],
+  "status": "公開範囲・入口は現地掲示を確認。",
+  "verification": "directory",
+  "imported": false,
+  "checked": "2026-12-18",
+  "visitGuide": {
+   "remains": {
+    "value": "野呂助左衛門の供養塔が残る。合戦当時の建造物とは区別。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "place": {
+    "value": "犬山市羽黒の古戦場跡。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "供養塔周辺の公開範囲・入口は当日確認。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  }
+ }
+])if(!window.CASTLE_HISTORIC_SPOTS.some(s=>s.id===record.id))window.CASTLE_HISTORIC_SPOTS.push(record);
+
+// 2026-12-18: refresh the existing matching museum records rather than adding duplicates.
+for(const [name,patch] of [["小牧山歴史館",{"hours":"9:00〜16:30（最終16:15）","closed":"第3木曜（祝日は翌平日）、12/29〜1/3","fee":"2館共通 大人200円・18歳以下無料","official":"https://www.komakiyama.com/rekishikan/","exhibits":"山頂の歴史館。信長の築城、家康・信雄と秀吉の対峙、山城の変遷。"}],["れきしるこまき（小牧山城史跡情報館）",{"hours":"9:00〜17:00（最終16:30）","closed":"第3木曜（祝日は翌平日）、12/29〜1/3","fee":"2館共通 大人200円・18歳以下無料","official":"https://komakiyama.com/rekishiru/"}],["小谷城戦国歴史資料館",{"hours":"資料館 9:30〜17:00（16:30受付終了。館サイトは9:00表記）","closed":"資料館 火曜（祝日なら翌日）、12/28〜1/4・臨時休館","fee":"資料館 高校生以上350円・小中学生150円（2025/4改定。旧館サイトは300円）","official":"https://kitabiwako.jp/spot/spot_718?slug=museum","exhibits":"浅井三代、お市の方や長政らの肖像資料、小谷城の絵図、発掘された出土遺物。"}],["長浜市長浜城歴史博物館",{"hours":"博物館 9:00〜17:00（入館16:30まで）","closed":"月曜（祝休日は翌平日）、12/27〜1/2、展示替えなど","fee":"高校生以上500円・小中学生200円","official":"https://nagahama-rekihaku.jp/info/open","exhibits":"3階は長浜の戦国期と秀吉・長浜城の常設展示、2階は湖北の企画展。屋上から琵琶湖を望める。"}]])for(const m of window.CASTLE_MUSEUMS.filter(x=>x.name===name)){Object.assign(m,patch,{checked:'2026-12-18',sources:[...new Set([patch.official,...(m.sources||[])])],status:'公式案内を再照合（座標は既存の精度を維持）'});}
+
 const moved=new Set((window.CASTLE_DIRECTORY_DATA||[]).map(c=>c.legacyHistoricId).filter(Boolean));
 const $=id=>document.getElementById(id), base=[...window.CASTLE_MUSEUMS,...(window.CASTLE_HISTORIC_SPOTS||[]).filter(m=>!moved.has(m.id)),...(window.CASTLE_BATTLE_DIRECTORY||[])], KEY='shiro.archive.museums.v1';
 let mode='all',bridge=null,shown=[],related=null,catalog=null,detailKey=null;try{const v=localStorage.getItem(KEY);if(['all','museum','historic','battle','archaeology','person','town','building','castle','people','off'].includes(v))mode=v;}catch{}

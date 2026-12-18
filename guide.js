@@ -376,9 +376,9 @@ function sharedVisit(root,c,facility=false,expanded=false){
  const row=(host,label,value)=>{const div=el('div');div.append(el('dt',label),el('dd',value?String(value):'個別情報なし'));host.append(div);};
  const fieldBy=k=>model.fields.find(f=>f.key===k);
  const review=facility?facilityBeginner(c):beginner(c);
- row(facts,'訪問しやすさ',review.label);row(facts,'開館・公開時間',period(d,'hours')||a.hours||c.hours);row(facts,'定休日',period(d,'closed')||a.closed||c.closed);row(facts,'料金',period(d,'fee')||a.fee||c.fee);
+ row(facts,'訪問しやすさ',review.label);row(facts,'開館・公開時間',model.service?.hours||period(d,'hours')||a.hours||c.hours);row(facts,'定休日',model.service?.closed||period(d,'closed')||a.closed||c.closed);row(facts,'料金',model.service?.fee||period(d,'fee')||a.fee||c.fee);
  for(const k of ['access','duration','place','restricted','equipment','stamp']){const x=fieldBy(k);if(x)row(facts,x.label,x.value);}
- card.append(facts);
+ card.append(facts);priorityService(card,model);visitPractical(card,model);
  const official=facility?c.official:d.official||a.accessSource||c.source;if(official)link(card,'公式見学案内 ↗',official);
  if(Number.isFinite(c.lat)&&Number.isFinite(c.lon))link(card,'地図で経路を見る ↗',maps(c,'transit'));
  const extra=el('details',null,'shared-visit-more');extra.open=expanded;extra.append(el('summary','訪問情報・根拠資料の詳細'));const rest=el('dl',null,'level-facts');
@@ -400,6 +400,25 @@ function advanced(root,c,select){
  const actions=el('div',null,'guide-actions');actions.append(button('時代別勢力地図',()=>openAtlas(c,'power')),button('歴史タイムマシン',()=>openAtlas(c)),button('別の城と比較',()=>openAtlas(c,'compare')));if(window.CASTLE_HISTORY_LIBRARY?.openSite)actions.append(button('保存済み歴史史料',()=>window.CASTLE_HISTORY_LIBRARY.openSite(c.id)));root.append(actions);
  editorialContext(root,c);editorialRelated(root,c);discoveryPanel(root,c);
 }
+// Priority visit records remain separate from the common nine-field audit.
+function visitPractical(parent,model,{terrain=false}={}){
+ if(!model?.priority)return;
+ const section=el('section',null,'visit-practical');
+ const rows=[...model.practical];
+ if(terrain){for(const k of ['place','duration']){const f=model.fields.find(x=>x.key===k&&x.status!=='missing');if(f)rows.unshift({...f,label:k==='place'?'登城・地形':'見学・登城時間'});}}
+ const dl=el('dl',null,'guide-facts');
+ for(const f of rows){field(dl,f.label,f.value);if(f.note){const last=dl.lastElementChild;if(last)last.append(el('small',f.note,'guide-note'));}
+  const last=dl.lastElementChild;if(last){for(const [i,u] of f.sources.entries())link(last,(f.status==='reference'?'参考資料':'出典')+(f.sources.length>1?' '+(i+1):'')+' ↗',u);}
+ }
+ if(rows.length){section.append(dl);parent.append(section);}
+}
+function priorityService(parent,model){
+ if(!model?.service)return;
+ const div=el('div',null,'guide-note');
+ for(const [i,u] of model.service.sources.entries())link(div,'利用案内'+(i?' '+(i+1):'')+' ↗',u);
+ parent.append(div);
+}
+
 function visitGuideCard(root,c,facility=false,mode='overview'){
  const model=visitGuideModel(c,facility);if(!model)return;
  const view=window.CASTLE_VISIT_GUIDE.compactVisit(model),card=el('section',null,'visit-guide-card visit-compact');
@@ -439,6 +458,7 @@ function visitGuideCard(root,c,facility=false,mode='overview'){
   else section.append(el('p','交通案内の情報なし。','guide-note'));
   card.append(section);
  }
+ if(mode==='traffic'||mode==='visit')visitPractical(card,model,{terrain:mode==='traffic'});
  // A real map link, not a request to research or a claimed verified itinerary.
  const mapRow=el('div',null,'visit-map-actions');
  link(mapRow,'地図で経路を見る ↗',maps(c,'transit'));
@@ -598,10 +618,10 @@ function detailTravel(root,c,facility=false,select=null){
  const section=el('section',null,'detail-priority-card detail-travel');
  const card=visitGuideCard(section,c,facility,'traffic');
  if(!card)section.append(el('h3','行き方'));
- const d=facility?c:data(c),a=facility?{}:A[c.id]||{},facts=el('dl',null,'guide-facts detail-visit-facts');
+ const d=facility?c:data(c),a=facility?{}:A[c.id]||{},model=visitGuideModel(c,facility),facts=el('dl',null,'guide-facts detail-visit-facts');
  const review=facility?facilityBeginner(c):beginner(c);field(facts,'所在地',a.address||d.address||c.address||c.area);field(facts,'見学しやすさ',review.label);
- for(const [key,label] of [['hours','公開時間'],['closed','定休日'],['fee','料金']])field(facts,label,period(d,key)||a[key]||'公式案内で要確認');
- section.append(facts);card?.querySelector('.visit-map-actions')?.remove();routeLinks(section,c);
+ for(const [key,label] of [['hours','公開時間'],['closed','定休日'],['fee','料金']])field(facts,label,model?.service?.[key]||period(d,key)||a[key]||'公式案内で要確認');
+ section.append(facts);priorityService(section,model);card?.querySelector('.visit-map-actions')?.remove();routeLinks(section,c);
  const updates=el('details',null,'visit-fold detail-live-visit'),body=el('div',null,'visit-fold-body');updates.append(el('summary','営業時間・料金・休館日の最新情報'),body);section.append(updates);
  window.CASTLE_VISIT_LIVE?.mount(body,c,facility,{visitOnly:true});
  if(select){const b=button('詳しい行き方',()=>select('traffic'));b.className='detail-secondary-action';section.append(b);}
@@ -633,8 +653,8 @@ function overview(root,c,select){
  sourceList(root,[['公式交通案内',a.accessSource||d.accessSource],['城の公式案内',d.official],['史跡資料',h.heritage?.url],['既存の城別資料',c.source],['参考位置・資料索引',c.positionSource||(/^Q\d+$/.test(String(c.id))?'https://www.wikidata.org/wiki/'+c.id+'?uselang=ja':null)]]);
 }
 function traffic(root,c,select){
- root.append(el('h3','見学時間・料金','guide-section-heading'));const dd=data(c),aa=A[c.id]||{},opening=el('dl',null,'guide-facts');
- field(opening,'公開時間',period(dd,'hours')||aa.hours);field(opening,'定休日',period(dd,'closed')||aa.closed);field(opening,'料金',period(dd,'fee')||aa.fee);root.append(opening);
+ root.append(el('h3','見学時間・料金','guide-section-heading'));const dd=data(c),aa=A[c.id]||{},model=visitGuideModel(c,false),opening=el('dl',null,'guide-facts');
+ field(opening,'公開時間',model?.service?.hours||period(dd,'hours')||aa.hours);field(opening,'定休日',model?.service?.closed||period(dd,'closed')||aa.closed);field(opening,'料金',model?.service?.fee||period(dd,'fee')||aa.fee);root.append(opening);priorityService(root,model);
  visitGuideCard(root,c,false,'visit');detailSafety(root,c,false,true);
  visitFold(root,'交通・アクセス評価の詳細',root=>{const d=data(c),a=A[c.id]||{},r=access(c);const main=el('div',null,'guide-rating guide-rating-'+r.grade);main.append(el('strong',r.label),el('p',r.detail));root.append(main);beginnerCard(root,c);routeLinks(root,c);if(a.visitStatus){note(root,'見学・交通上の注意（確認日 '+(a.checked||'未確認')+'）：'+a.visitStatus);sourceList(root,[['注意情報の出典',a.visitStatusSource]]);}if(r.kind==='walk')note(root,'総合難易度は未判定です。暫定評価は最短ルート・運行本数・実際の安全性を保証しません。');const facts=el('dl',null,'guide-facts');field(facts,'主な行き方',r.route||'公式の公共交通案内は未収録');if(a.routeScope)field(facts,'確認できた経路の範囲',({recorded_route:'記録済みの公共交通・徒歩経路',trailhead_only:'登山口付近まで。登城区間は別',taxi_only:'タクシー案内のみ',car_only:'自動車案内のみ',entry_only:'進入口のみ',museum_origin:'資料館からの経路のみ',museum_only:'資料館まで。城跡への経路は未照合',booking_only:'予約制・催行条件あり',car_trailhead:'駐車場起点の登山経路のみ'})[a.routeScope]||a.routeScope);if(a.walkDistance)field(facts,'出典に掲載された距離',a.walkDistance.segment+'：'+a.walkDistance.text);if(a.walkQualitative)field(facts,'徒歩案内の原表記',a.walkQualitative);field(facts,'登城・地形',a.terrain||d.terrain||((c.kind==='山城'||c.kind==='平山城')?'城の種別上、坂・階段の可能性があります。実際の経路は要確認。':'個別の歩行条件は未確認'));if(d.stationCandidate){const s=d.stationCandidate;field(facts,'駅との地理的な距離',s.name+'（直線約'+Number(s.km).toFixed(1)+'km）'+(s.notSuggested||s.km>10?'／推奨経路ではない':'／旧座標に基づく参考値'));}else if(!r.source){link(root,'公式の交通案内を探す ↗',officialSearch(c,c.group===3?'official public transport directions':'公共交通 アクセス 公式'));}root.append(facts);railCastlePanel(root,c);const fold=el('details',null,'guide-source-fold');fold.append(el('summary','評価の基準'),el('p','徒歩のみの暫定指標：10分以内＝良好、20分以内＝普通、40分以内＝悪い、40分超＝かなり悪い。総合評価は往復時刻表・運行間隔・乗換・季節制限まで確認できた場合に限る。直線距離だけでは評価しない。'));root.append(fold);if(r.kind==='verified')note(root,'総合評価の根拠となる時刻表の確認月：'+a.ratingMonth+'。ダイヤ改正・運休・臨時便は出発前に再確認してください。');else if(a.ratingMonth)note(root,'過去に照合した時刻表：'+a.ratingMonth+'。現在月の確認がないため評価を保留しています。');if(r.kind!=='verified'){const f=el('details',null,'guide-source-fold');f.append(el('summary','最新の往復時刻表を確認する'),el('p','以下は確認先です。平日・土休日の往路と帰路、運行間隔・季節制限の照合前は総合評価を確定しません。'));for(const u of a.timetableCandidates||[])link(f,'交通事業者の確認先（照合未完了） ↗',u);link(f,'公式時刻表を検索 ↗',officialSearch(c,c.group===3?'official public transport timetable':'公共交通 時刻表 平日 土休日 公式'));root.append(f);}sourceList(root,[['公式交通案内',r.source],['追加交通案内',a.accessSource],['距離の出典',a.walkDistance?.source],['徒歩案内の出典',a.walkQualitativeSource],...(a.extraSources||[]).filter(u=>u!==a.historySource).map((u,i)=>['関連案内 '+(i+1),u]),['地形・見学上の注意',a.terrainSource||a.historySource||d.official],['国土数値情報・駅参考データ（2024年）',d.stationCandidate?stationSource:null],...([...(d.ratingSources||[]),...(a.ratingSources||[])].map((u,i)=>['交通事業者の時刻表 '+(i+1),u]))]);});}
 function museum(root,c){

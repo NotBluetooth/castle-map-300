@@ -925,6 +925,1020 @@ const VISIT_VERIFIED={
  }
 };
 
+// 2026-12-18: upcoming Aichi/Shiga visits. Preserve the original nine-field audit.
+const VISIT_PRIORITY={
+ "43": {
+  "name": "犬山城",
+  "area": "愛知県",
+  "service": {
+   "hours": "9:00〜17:00（最終入城16:30、混雑時制限あり）",
+   "closed": "12/29〜31",
+   "fee": "一般1,000円・小中学生200円",
+   "source": "https://inuyama-castle.jp/guidance/"
+  },
+  "practical": [
+   {
+    "label": "御城印",
+    "value": "犬山城前観光案内所（犬山北古券12-17）のみ。犬山城・白帝城 各300円、9:00〜16:30。",
+    "source": "https://inuyama.gr.jp/news/detail/34/",
+    "note": "天守入口では買えない。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "関連資料館",
+    "value": "城とまちミュージアム：1840年の犬山祭と城下町を再現した模型、城下の歴史展示。",
+    "source": "https://inuyama.gr.jp/experience/detail/3/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "歴史のつながり",
+    "value": "1584年の合戦では秀吉方の拠点となった。小牧山側とあわせて訪ねると、信長時代から後継者争いへの変化が分かる。",
+    "source": "https://inuyama.gr.jp/news/detail/34/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "近くの古戦場",
+    "value": "犬山市羽黒の八幡林古戦場。森長可・酒井忠次らの戦いに関係し、野呂助左衛門の供養塔がある。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "史跡の公開範囲・所要時間は未確認。",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  ]
+ },
+ "49": {
+  "name": "小谷城",
+  "area": "滋賀県",
+  "routes": [
+   {
+    "name": "河毛駅から徒歩",
+    "source": "https://www.eonet.ne.jp/~odanijou-s/access.html",
+    "scope": "資料館まで（ここから登城は別）",
+    "steps": [
+     {
+      "mode": "walk",
+      "from": "JR河毛駅",
+      "to": "小谷城戦国歴史資料館",
+      "minutes": 30,
+      "detail": "約2.2km"
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   },
+   {
+    "name": "麓から本丸へ登城",
+    "source": "https://kitabiwako.jp/spot/spot_736",
+    "scope": "本丸まで片道",
+    "steps": [
+     {
+      "mode": "hike",
+      "from": "戦国ガイドステーション（麓）",
+      "to": "番所跡",
+      "minutes": 40,
+      "detail": ""
+     },
+     {
+      "mode": "hike",
+      "from": "番所跡",
+      "to": "本丸",
+      "minutes": 30,
+      "detail": ""
+     }
+    ],
+    "note": "積雪時の林道通行を避ける。駅から登城口の移動は別。",
+    "checked": "2026-12-18"
+   },
+   {
+    "name": "本丸以奥の山道",
+    "source": "https://kitabiwako.jp/spot/spot_736",
+    "scope": "本丸から資料館まで片道（健脚者向け）",
+    "steps": [
+     {
+      "mode": "hike",
+      "from": "本丸",
+      "to": "山王丸",
+      "minutes": 20,
+      "detail": ""
+     },
+     {
+      "mode": "hike",
+      "from": "山王丸",
+      "to": "大嶽跡",
+      "minutes": 60,
+      "detail": ""
+     },
+     {
+      "mode": "hike",
+      "from": "大嶽跡",
+      "to": "清水谷経由・資料館",
+      "minutes": 80,
+      "detail": ""
+     }
+    ],
+    "note": "本丸以北は険しい。冬は無理に進まず引き返す。",
+    "checked": "2026-12-18"
+   }
+  ],
+  "fields": {
+   "remains": {
+    "value": "浅井氏の山城の曲輪・石垣・地形が残る。番所跡・本丸・山王丸・清水谷の位置関係に注目。",
+    "source": "https://kitabiwako.jp/spot/spot_736",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "place": {
+    "value": "山道・登山。小谷山は標高495m、平地との比高約400m（山頂までの差。本丸までの実登高差ではない）。",
+    "source": "https://www.city.nagahama.lg.jp/cmsfiles/contents/0000000/285/20140523-151329.pdf",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "duration": {
+    "value": "麓→本丸は片道約70分。番所からは約30分。山王丸・大嶽への縦走は別。",
+    "source": "https://kitabiwako.jp/spot/spot_736",
+    "note": "往復や駅・資料館の移動、見学は別。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "2026年秋の登城シャトルバスは11/23で終了。冬季は雪・林道凍結があり、積雪時は林道の通行を控える。",
+    "source": "https://kitabiwako.jp/spot/spot_736",
+    "note": "当日の通行可否や積雪は未確認。",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://kitabiwako.jp/event/event_47072"
+    ]
+   },
+   "equipment": {
+    "value": "本丸以北は特に険しい。滑りにくい登山靴・防寒・飲料。積雪や凍結時は登城を見送る。",
+    "source": "https://kitabiwako.jp/spot/spot_736",
+    "note": "準備の目安。",
+    "status": "guidance",
+    "checked": "2026-12-18"
+   }
+  },
+  "service": {
+   "hours": "資料館 9:30〜17:00（16:30受付終了。館サイトは9:00表記）",
+   "closed": "資料館 火曜（祝日なら翌日）、12/28〜1/4・臨時休館",
+   "fee": "資料館 高校生以上350円・小中学生150円（2025/4改定。旧館サイトは300円）",
+   "source": "https://kitabiwako.jp/spot/spot_718?slug=museum",
+   "sources": [
+    "https://www.eonet.ne.jp/~odanijou-s/info.html",
+    "https://www.biwako-visitors.jp/spot/detail/19200/"
+   ]
+  },
+  "practical": [
+   {
+    "label": "御城印",
+    "value": "小谷城戦国歴史資料館。秀吉・秀長ゆかり6城の限定デザインは2027/5/31までの案内あり。",
+    "source": "https://asago-kanko.com/topics/13916",
+    "note": "在庫は当日確認。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "展示",
+    "value": "資料館：浅井三代とお市の方の肖像資料・城跡の絵図・出土遺物。山へ上がる前に城の構造を把握できる。",
+    "source": "https://kitabiwako.jp/spot/spot_718?slug=museum",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  ]
+ },
+ "51": {
+  "name": "安土城",
+  "area": "滋賀県",
+  "fields": {
+   "remains": {
+    "value": "大手道・伝家臣屋敷跡・黒金門付近の石垣・天主台礎石・信長廟。摠見寺の三重塔と仁王門は重要文化財。",
+    "source": "https://www.biwako-visitors.jp/spot/detail/831/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.omi8.com/spot/detail_1217.html"
+    ]
+   },
+   "place": {
+    "value": "安土山の標高198m、平地との比高約110m。南正面の大手道から急な石段が続く。",
+    "source": "https://www.pref.shiga.lg.jp/file/attachment/5252334.pdf",
+    "note": "実際の累積標高差とは異なる。",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.biwako-visitors.jp/spot/detail/831/"
+    ]
+   },
+   "restricted": {
+    "value": "城内にトイレなし。受付横の休憩所で済ませる。荒天・積雪・凍結時は急石段を避け、立入規制を優先。",
+    "source": "https://www.azuchi-nobunaga.com/guide",
+    "note": "冬の当日通行可否は未確認。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "stamp": {
+    "value": "安土山受付・信長の館・安土城郭資料館・城なび館。施設により入場料が必要。",
+    "source": "https://www.city.omihachiman.lg.jp/kanko/kanko/29087.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  },
+  "service": {
+   "hours": "8:30〜17:00（最終受付16:00、季節変動あり）",
+   "closed": "年中無休（臨時の規制・季節変動は要確認）",
+   "fee": "大人700円・高校生以下200円",
+   "source": "https://www.azuchi-nobunaga.com/guide"
+  },
+  "practical": [
+   {
+    "label": "登城口と見どころ",
+    "value": "安土城跡南側の受付→大手道→伝前田・羽柴邸跡→黒金門周辺→天主跡。",
+    "source": "https://www.biwako-visitors.jp/spot/detail/831/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.azuchi-nobunaga.com/guide"
+    ]
+   },
+   {
+    "label": "御城印",
+    "value": "JR安土駅南口の安土城郭資料館で取扱いあり。",
+    "source": "https://www.omi8.com/stories/detail_90.html",
+    "note": "種類・価格・販売日は公式確認。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "関連展示",
+    "value": "安土城郭資料館（復元模型）、信長の館（天主5・6階の原寸復元）、安土城考古博物館（発掘・歴史展示）。",
+    "source": "https://www.omi8.com/spot/detail_1185.html",
+    "note": "城跡とは別施設。",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.azuchi-nobunaga.com/"
+    ]
+   }
+  ]
+ },
+ "52": {
+  "name": "観音寺城",
+  "area": "滋賀県",
+  "routes": [
+   {
+    "name": "JR安土駅から登城",
+    "source": "https://www.biwako-visitors.jp/spot/detail/886/",
+    "scope": "観音寺城跡まで",
+    "steps": [
+     {
+      "mode": "hike",
+      "from": "JR安土駅",
+      "to": "観音寺城跡",
+      "minutes": 90,
+      "detail": "所要時間は県観光案内。登山口・経路の指定なし。"
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   },
+   {
+    "name": "桑實寺側の登城口",
+    "source": "https://www.pref.shiga.lg.jp/file/attachment/2042776.pdf",
+    "scope": "登山口まで（入山・登城区間は別）",
+    "steps": [
+     {
+      "mode": "walk",
+      "from": "JR安土駅",
+      "to": "桑實寺側の登山口",
+      "minutes": 30,
+      "detail": "要入山料"
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   },
+   {
+    "name": "石寺側の登城口",
+    "source": "https://www.pref.shiga.lg.jp/file/attachment/2042776.pdf",
+    "scope": "石寺登山口まで（登城区間は別）",
+    "steps": [
+     {
+      "mode": "walk",
+      "from": "JR安土駅",
+      "to": "石寺登山口",
+      "minutes": 60,
+      "detail": ""
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   },
+   {
+    "name": "能登川駅から路線バス＋徒歩",
+    "source": "https://kannonshoji.or.jp/access/",
+    "scope": "観音正寺まで（城跡本丸は別）",
+    "steps": [
+     {
+      "mode": "bus",
+      "from": "JR能登川駅",
+      "to": "観音寺口",
+      "minutes": null,
+      "detail": "近江鉄道バス神崎線・八日市駅行"
+     },
+     {
+      "mode": "hike",
+      "from": "観音寺口",
+      "to": "観音正寺",
+      "minutes": 40,
+      "detail": ""
+     }
+    ],
+    "note": "安土駅・近江八幡駅から同寺への路線バスなし。",
+    "checked": "2026-12-18"
+   }
+  ],
+  "fields": {
+   "remains": {
+    "value": "伝本丸・伝平井丸・伝池田丸の石垣や虎口。多数の曲輪には寺院遺構と区別できていない部分もある。",
+    "source": "https://www.pref.shiga.lg.jp/sd00/2592.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "place": {
+    "value": "繖山（標高432m）の山上に広がる山城。石寺・桑實寺から石段・山道を登る。",
+    "source": "https://www.pref.shiga.lg.jp/sd00/2592.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "石寺林道は12月下旬〜3月初旬に冬季通行止め。五箇荘林道は年末年始閉鎖・積雪凍結時に通行止めの場合あり。",
+    "source": "https://kannonshoji.or.jp/access/",
+    "note": "林道の規制と徒歩登山道の通行条件は別。徒歩ルートの当日安全は未確認。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "equipment": {
+    "value": "滑りにくい登山靴・防寒・飲料。積雪・凍結時は無理に登らない。",
+    "source": "https://kannonshoji.or.jp/access/",
+    "note": "山道の一般的な準備。",
+    "status": "guidance",
+    "checked": "2026-12-18"
+   },
+   "stamp": {
+    "value": "観音正寺・桑實寺・安土城郭資料館は入場料が必要。石寺楽座会館は月水金の午前、事前連絡推奨。",
+    "source": "https://www.city.omihachiman.lg.jp/kanko/kanko/29087.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  },
+  "service": {
+   "hours": "観音正寺 8:00〜17:00（城跡・桑實寺は別）",
+   "closed": "城跡・寺の臨時規制は個別確認",
+   "fee": "観音正寺 高校生以上800円、小中学生500円（2026/5改定）",
+   "source": "https://kannonshoji.or.jp/access/"
+  },
+  "practical": [
+   {
+    "label": "登城口",
+    "value": "石寺側・桑實寺側の登山口を県の地図で確認。",
+    "source": "https://www.pref.shiga.lg.jp/file/attachment/2042776.pdf",
+    "note": "城跡と寺の料金・目的地は区別。",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.pref.shiga.lg.jp/sd00/2592.html"
+    ]
+   },
+   {
+    "label": "歴史の見方",
+    "value": "六角氏が1530〜50年代に大規模な石垣を備え、信長の1568年上洛に伴う六角氏退去後に役割を失った。安土城より早い石垣利用に注目。",
+    "source": "https://www.pref.shiga.lg.jp/sd00/2592.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "御城印・城郭符",
+    "value": "観音正寺に観音寺城跡の城郭符の取扱い記録あり。",
+    "source": "https://collection.kojodan.jp/gojyoin/item/826/",
+    "note": "販売元以外の情報。価格・在庫は当日確認。",
+    "status": "reference",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "関連展示",
+    "value": "安土城考古博物館の戦国・城郭関連資料。安土城郭資料館では安土城・観音寺城の百名城スタンプを扱う。",
+    "source": "https://www.azuchi-nobunaga.com/",
+    "note": "スタンプと御城印は別。",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.omihachiman.lg.jp/kanko/kanko/29087.html"
+    ]
+   }
+  ]
+ },
+ "149": {
+  "name": "小牧山城",
+  "area": "愛知県",
+  "routes": [
+   {
+    "name": "駅から徒歩＋登城",
+    "source": "https://www.komakiyama.com/access/",
+    "scope": "山頂の歴史館まで（待ち時間・見学別）",
+    "steps": [
+     {
+      "mode": "walk",
+      "from": "名鉄小牧駅",
+      "to": "れきしるこまき（南麓）",
+      "minutes": 20,
+      "detail": "約1.9km"
+     },
+     {
+      "mode": "hike",
+      "from": "南麓",
+      "to": "小牧山歴史館（山頂）",
+      "minutes": 15,
+      "detail": "大手道などの登山道"
+     }
+    ],
+    "note": "麓での展示見学は別。",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/riyou/53054.html",
+     "https://komakiyama.com/route/"
+    ]
+   },
+   {
+    "name": "路線バス＋登城",
+    "source": "https://www.komakiyama.com/access/",
+    "scope": "山頂の歴史館まで",
+    "steps": [
+     {
+      "mode": "bus",
+      "from": "小牧駅東口",
+      "to": "小牧市役所前",
+      "minutes": null,
+      "detail": "名鉄バス岩倉駅行・市役所経由など"
+     },
+     {
+      "mode": "walk",
+      "from": "小牧市役所前",
+      "to": "小牧山南麓",
+      "minutes": null,
+      "detail": ""
+     },
+     {
+      "mode": "hike",
+      "from": "南麓",
+      "to": "山頂歴史館",
+      "minutes": 15,
+      "detail": ""
+     }
+    ],
+    "note": "バスの運行時刻は当日確認。",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/riyou/53054.html"
+    ]
+   }
+  ],
+  "fields": {
+   "remains": {
+    "value": "信長期の石垣・大手道、家康期の土塁・堀が残る。山頂の歴史館は後世の建物。",
+    "source": "https://www.komakiyama.com/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://komakiyama.com/route/"
+    ]
+   },
+   "place": {
+    "value": "標高85.9mの独立した丘。大手道などの登山道から山頂へ。",
+    "source": "https://www.komakiyama.com/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "duration": {
+    "value": "麓→山頂は片道約15分。往復・2館の展示時間は別。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/riyou/53054.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "山内は車両乗り入れ不可。冬季は積雪・凍結時の坂道に注意し、工事規制や現地掲示を優先。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/riyou/53054.html",
+    "note": "冬の当日通行状況は未確認。",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://komakiyama.com/route/"
+    ]
+   },
+   "equipment": {
+    "value": "滑りにくい靴。雨や積雪で滑る場合は登らない。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/riyou/53054.html",
+    "note": "登山道の一般的な準備。",
+    "status": "guidance",
+    "checked": "2026-12-18"
+   },
+   "stamp": {
+    "value": "山頂歴史館（16:30まで）・れきしるこまき（17:00まで）。",
+    "source": "https://www.komakiyama.com/rekishikan/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": ["https://komakiyama.com/rekishiru/"]
+   }
+  },
+  "service": {
+   "hours": "山頂歴史館 9:00〜16:30（最終16:15）／山麓れきしるこまき 9:00〜17:00（最終16:30）",
+   "closed": "第3木曜（祝日は翌平日）、12/29〜1/3",
+   "fee": "2館共通 大人200円・18歳以下無料",
+   "source": "https://www.komakiyama.com/rekishikan/",
+   "sources": ["https://komakiyama.com/rekishiru/"]
+  },
+  "practical": [
+   {
+    "label": "御城印",
+    "value": "織田版・徳川版 各300円。山頂の歴史館は16:30まで、山麓れきしるこまきは17:00まで。",
+    "source": "https://www.komakiyama.com/rekishikan/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": ["https://komakiyama.com/rekishiru/"]
+   },
+   {
+    "label": "見学順",
+    "value": "南麓のれきしるこまきで石垣・合戦の模型や映像 → 大手道 → 山頂で信長期と家康期の遺構を比較。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/riyou/53054.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://komakiyama.com/route/"
+    ]
+   },
+   {
+    "label": "小牧側の古戦場",
+    "value": "小牧山の他に岩崎山砦跡（秀吉方、五枚岩の熊野神社）と蟹清水砦跡（信雄・家康方、石柱のみ）。小牧市の合戦・城砦資料で場所を確認。長久手古戦場は別の市。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9163.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+     "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+     "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/1/news/gaiyou/enkaku/13750.html"
+    ]
+   }
+  ]
+ },
+ "Q1357421": {
+  "name": "清洲城",
+  "area": "愛知県",
+  "routes": [
+   {
+    "name": "JRから徒歩",
+    "source": "https://kiyosu-kanko.org/access/",
+    "scope": "天主閣付近まで",
+    "steps": [
+     {
+      "mode": "walk",
+      "from": "JR清洲駅",
+      "to": "清洲城",
+      "minutes": 15,
+      "detail": ""
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   },
+   {
+    "name": "名鉄から徒歩",
+    "source": "https://kiyosu-kanko.org/access/",
+    "scope": "天主閣付近まで",
+    "steps": [
+     {
+      "mode": "walk",
+      "from": "名鉄新清洲駅",
+      "to": "清洲城",
+      "minutes": 15,
+      "detail": ""
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   }
+  ],
+  "fields": {
+   "remains": {
+    "value": "現在の天主閣は1989年建設。五条川対岸に古城跡公園・信長を祀る碑がある。",
+    "source": "https://www.city.kiyosu.aichi.jp/shisetsu_annai/kanko_shisetsu_sonota/kiyosu_koen.html",
+    "note": "当時の天主が残っているわけではない。",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://kiyosu-kanko.org/kiyosu-castle/"
+    ]
+   },
+   "place": {
+    "value": "五条川沿いの市街地。天主閣は4階まで階段のみ。",
+    "source": "https://kiyosu-kanko.org/kiyosu-castle/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "暴風・特別警報時は天主閣が臨時休館。",
+    "source": "https://kiyosu-kanko.org/kiyosu-castle/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  },
+  "service": {
+   "hours": "天主閣 9:00〜16:30（正月特別時間あり）",
+   "closed": "月曜（祝休日の場合は翌平日）、12/29〜31",
+   "fee": "一般400円・小中学生200円",
+   "source": "https://kiyosu-kanko.org/kiyosu-castle/"
+  },
+  "practical": [
+   {
+    "label": "御城印",
+    "value": "清洲ふるさとのやかた（土産売店、大手橋の対岸）",
+    "source": "https://kiyosu-kanko.org/yakata/",
+    "note": "在庫・販売時間は当日確認。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "見学順",
+    "value": "天主閣の信長・清須会議・城下町の展示 → 大手橋 → 清洲古城跡公園・清洲公園。現在の模擬天主と旧城地を分けて見る。",
+    "source": "https://kiyosu-kanko.org/kiyosu-castle/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.kiyosu.aichi.jp/shisetsu_annai/kanko_shisetsu_sonota/kiyosu_koen.html"
+    ]
+   }
+  ]
+ },
+ "Q1013195": {
+  "name": "長浜城",
+  "area": "滋賀県",
+  "routes": [
+   {
+    "name": "JRから徒歩",
+    "source": "https://nagahama-rekihaku.jp/info/access",
+    "scope": "長浜城歴史博物館まで",
+    "steps": [
+     {
+      "mode": "walk",
+      "from": "JR長浜駅",
+      "to": "長浜城歴史博物館",
+      "minutes": 7,
+      "detail": ""
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   }
+  ],
+  "fields": {
+   "remains": {
+    "value": "博物館の天守風建物は再建された展示施設。周辺の天守跡・太閤井戸（伝承）・石垣を見学できる。",
+    "source": "https://nagahama-rekihaku.jp/highlight/museum",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "place": {
+    "value": "琵琶湖畔の城跡と博物館。平地から館内・展望台へ。",
+    "source": "https://nagahama-rekihaku.jp/highlight/museum",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "博物館は閉館後入館不可。暴風・大雪等の警報で臨時休館あり。",
+    "source": "https://nagahama-rekihaku.jp/info/open",
+    "note": "公園の開放と博物館の入館は別。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  },
+  "service": {
+   "hours": "博物館 9:00〜17:00（入館16:30まで）",
+   "closed": "月曜（祝休日は翌平日）、12/27〜1/2、展示替えなど",
+   "fee": "高校生以上500円・小中学生200円",
+   "source": "https://nagahama-rekihaku.jp/info/open",
+   "sources": [
+    "https://nagahama-rekihaku.jp/sites/default/files/2025-08/NagahamaCastleHistoryMuseum_pamphlet_ja.pdf"
+   ]
+  },
+  "practical": [
+   {
+    "label": "御城印",
+    "value": "博物館1階ミュージアムショップ、公式版300円。",
+    "source": "https://nagahama-rekihaku.jp/news/558",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "展示",
+    "value": "3階は長浜の戦国期と秀吉・長浜城の常設展示、2階は湖北の企画展。屋上から琵琶湖を望める。",
+    "source": "https://nagahama-rekihaku.jp/highlight/museum",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  ]
+ },
+ "Q10928494": {
+  "name": "坂本城",
+  "area": "滋賀県",
+  "routes": [
+   {
+    "name": "路線バス＋徒歩",
+    "source": "https://www.rekihaku.otsu.shiga.jp/db/jiten/data/059.html",
+    "scope": "坂本城跡碑まで",
+    "steps": [
+     {
+      "mode": "bus",
+      "from": "浜大津",
+      "to": "下阪本",
+      "minutes": null,
+      "detail": "江若バス堅田駅方面（現在の便を確認）"
+     },
+     {
+      "mode": "walk",
+      "from": "下阪本",
+      "to": "坂本城跡碑",
+      "minutes": 3,
+      "detail": ""
+     }
+    ],
+    "note": "",
+    "checked": "2026-12-18"
+   }
+  ],
+  "fields": {
+   "remains": {
+    "value": "琵琶湖に面した水城。石垣・堀の発掘遺構が確認されたが、常時見られるものではない。",
+    "source": "https://www.city.otsu.lg.jp/bz/a/03/16/60747.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.rekihaku.otsu.shiga.jp/db/jiten/data/059.html"
+    ]
+   },
+   "place": {
+    "value": "琵琶湖岸の平地。城跡碑と周辺の公園を見学する史跡。",
+    "source": "https://www.rekihaku.otsu.shiga.jp/db/jiten/data/059.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "発掘調査現場は大津市が見学不可と案内。周辺の私有地にも入らない。",
+    "source": "https://www.city.otsu.lg.jp/sc/c/h/iseki/60994.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  },
+  "practical": [
+   {
+    "label": "御城印",
+    "value": "販売記録：びわこ楽園ホテル井筒、KKRびわこホテル、おみやげ甘味処うえだ等。",
+    "source": "https://collection.kojodan.jp/gojyoin/item/161/",
+    "note": "販売記録に基づく参考。最新の営業・在庫を確認。",
+    "status": "reference",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "関連資料館",
+    "value": "大津市歴史博物館に坂本城の歴史事典。過去のパネル展は終了しており、常設の坂本城特設展示は未確認。",
+    "source": "https://www.rekihaku.otsu.shiga.jp/db/jiten/data/059.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "歴史の見方",
+    "value": "1571年、光秀が延暦寺焼き討ち後に琵琶湖の水運・京都への交通を押さえるため築城。1582年焼失後に丹羽長秀が再建。",
+    "source": "https://www.city.otsu.lg.jp/bz/a/03/16/60747.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   }
+  ]
+ },
+ "history-20261218-komaki-iwasakiyama": {
+  "name": "岩崎山砦跡（小牧・長久手の戦い）",
+  "area": "愛知県",
+  "routes": [
+   {
+    "name": "巡回バス＋徒歩",
+    "source": "https://www.city.komaki.aichi.jp/material/files/group/2/202308kouhoukomaki.pdf",
+    "scope": "岩崎山付近まで",
+    "steps": [
+     {
+      "mode": "bus",
+      "from": "こまくる",
+      "to": "岩崎郷戸西",
+      "minutes": null,
+      "detail": "2023年市広報の案内"
+     },
+     {
+      "mode": "walk",
+      "from": "岩崎郷戸西",
+      "to": "岩崎山",
+      "minutes": 4,
+      "detail": "熊野神社・五枚岩付近"
+     }
+    ],
+    "note": "市の2023年広報に基づく。現在の停留所名、便、歩行経路を確認。",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.komaki.aichi.jp/material/files/group/2/202308kouhoukomaki.pdf"
+    ]
+   }
+  ],
+  "fields": {
+   "place": {
+    "value": "標高54.9mの丘。中腹の熊野神社には五枚岩がある。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9163.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18",
+    "sources": [
+     "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html"
+    ]
+   },
+   "remains": {
+    "value": "秀吉方の砦があった場所。岩崎山と五枚岩を見学し、砦そのものの現存遺構と混同しない。",
+    "source": "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "神社・史跡の公開範囲と歩道の状況は現地確認。",
+    "source": "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+    "note": "",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  },
+  "practical": [
+   {
+    "label": "小牧側の古戦場",
+    "value": "小牧山城から北方にある秀吉側の砦跡。信雄・家康側の小牧山城との位置関係に注目。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9163.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "関連施設",
+    "value": "れきしるこまきは小牧・長久手の合戦を映像・模型で紹介。2館共通200円、18歳以下無料。",
+    "source": "https://www.komakiyama.com/rekishikan/",
+    "note": "開館日・時間は小牧山城の案内に掲載。",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "御城印",
+    "value": "岩崎山砦固有の御城印販売先は未確認。小牧山城の御城印とは別。",
+    "source": "https://www.city.komaki.aichi.jp/admin/event_1/events/bunkazai/2/1/13691.html",
+    "note": "",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  ]
+ },
+ "history-20261218-komaki-kanishimizu": {
+  "name": "蟹清水砦跡（小牧・長久手の戦い）",
+  "area": "愛知県",
+  "fields": {
+   "remains": {
+    "value": "砦の土塁・堀跡は宅地開発で失われ、現在は石柱のみ。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "place": {
+    "value": "小牧御殿跡の北に位置する市街地の砦跡。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "住宅・駐車場等に立ち入らず、公開された場所から石柱を見学。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "見学可能な範囲は現地確認。",
+    "status": "guidance",
+    "checked": "2026-12-18"
+   }
+  },
+  "practical": [
+   {
+    "label": "小牧側の古戦場",
+    "value": "信雄・家康側が改修した砦の一つ。小牧山城との位置関係を小牧市の両軍布陣図で確認。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "関連施設",
+    "value": "合戦全体はれきしるこまきで展示。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/komakiyama01/1/1/1/1/riyou/53054.html",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "御城印",
+    "value": "固有の御城印販売場所は未確認。",
+    "source": "https://www.city.komaki.aichi.jp/admin/soshiki/kyoiku/bunkazai/1_1/2/bunkazai/9164.html",
+    "note": "",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  ]
+ },
+ "history-20261218-inuyama-hachiman": {
+  "name": "八幡林古戦場（羽黒の戦い）",
+  "area": "愛知県",
+  "fields": {
+   "remains": {
+    "value": "野呂助左衛門の供養塔が残る。合戦当時の建造物とは区別。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "place": {
+    "value": "犬山市羽黒の古戦場跡。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   "restricted": {
+    "value": "供養塔周辺の公開範囲・入口は当日確認。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  },
+  "practical": [
+   {
+    "label": "歴史の見方",
+    "value": "1584年、森長可と酒井忠次らが戦ったとされる場所。犬山城と小牧山城の双方に関係する。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "sourced",
+    "checked": "2026-12-18"
+   },
+   {
+    "label": "御城印",
+    "value": "固有の御城印販売場所は未確認。",
+    "source": "https://inuyama-tabi.com/point/detail/225/",
+    "note": "",
+    "status": "reference",
+    "checked": "2026-12-18"
+   }
+  ]
+ }
+};
+
 // Highlight explicitly named modes and durations without inferring mode for bare times.
 function routeTextParts(value){
  const s=String(value||''),rx=/(?:徒歩|歩いて|ハイキング|登山道|登城道|路線バス|観光バス|シャトルバス|コミュニティバス|バス|市電|路面電車|ロープウェ[ーイ]|ケーブルカー|リフト|タクシー|自転車|自動車|フェリー|船|鉄道|電車)(?:で|にて|利用|乗車|経由|に乗って|の所要時間は)?\s*(?:約|およそ)?\s*(?:\d+(?:[〜～\-–]\d+)?\s*(?:時間(?:\s*\d+分)?|分)(?:程度|弱|強)?)?/g;
@@ -1101,7 +2115,10 @@ function makeVisitGuide(input){
  if(hits.length)add('school',hits.map(x=>x.w).join('・'),'reference',hits.flatMap(x=>x.items.map(t=>t.source)),'個別史料に明記された学習関連語。教科書の掲載有無・ページ・学年を確認したものではありません。');
  else add('school','教科書に関連づけられる個別史料の確認が必要。','missing',[],'一般的な時代名だけで特定の事件との関係を断定しません。');
  // Explicitly researched facts override automatic summaries, never silently inferred.
- const curated=!facility&&VISIT_VERIFIED[String(c.id)]?.name===c.name&&VISIT_VERIFIED[String(c.id)]?.area===c.area?VISIT_VERIFIED[String(c.id)]:null;
+ const matchEntry=e=>e?.name===c.name&&e?.area===c.area;
+ const prior=VISIT_VERIFIED[String(c.id)],priorityEntry=VISIT_PRIORITY[String(c.id)],priority=matchEntry(priorityEntry)?priorityEntry:null;
+ const existing=!facility&&matchEntry(prior)?prior:null;
+ const curated=priority||existing?{...existing,...priority,fields:{...existing?.fields,...priority?.fields}}:null;
  const authored={...(d.visitGuide||{}),...(a.visitGuide||{}),...(curated?.fields||{}),...(c.visitGuide||{})};
  for(let i=0;i<fields.length;i++){
   const f=fields[i],v=authored[f.key];
@@ -1117,10 +2134,12 @@ function makeVisitGuide(input){
  const transit=structured.length?structured.map(x=>({...x,steps:x.steps.map(s=>({...s,label:modeNames[s.mode]})),total:!x.noTotal&&x.steps.every(s=>Number.isFinite(s.minutes))?x.steps.reduce((n,s)=>n+s.minutes,0):null,totalMax:!x.noTotal&&x.steps.every(s=>Number.isFinite(s.minutes))?x.steps.reduce((n,s)=>n+(s.minutesMax??s.minutes),0):null})):routes.filter((x,i,arr)=>arr.findIndex(y=>y.value===x.value)===i).slice(0,3).map(x=>({name:modesFor(x.value).join('・')||'公式交通案内',source:x.source,text:x.value,scope:scope||'掲載された経路・区間',steps:[],total:null}));
  if(structured.length){const first=transit[0],textRoute=x=>x.steps.map(s=>s.from+' → '+s.to+'（'+s.label+(Number.isFinite(s.minutes)?' 約'+s.minutes+(s.minutesMax!=null&&s.minutesMax!==s.minutes?'〜'+s.minutesMax:'')+'分':'')+'）').join(' / ')+(x.total!==null?'　合計約'+x.total+(x.totalMax!=null&&x.totalMax!==x.total?'〜'+x.totalMax:'')+'分（待ち時間別）':'')+'｜'+x.scope;
  const s=fields.find(f=>f.key==='station'),ac=fields.find(f=>f.key==='access');
- Object.assign(s,{value:textRoute(first),status:'sourced',sources:unique([first.source,...(first.sources||[])]),note:'経路の終点を明記。',checked:curated?'2026-12-09':first.checked||''});
- Object.assign(ac,{value:transit.map(x=>x.name+'：'+textRoute(x)).join('\n'),status:'sourced',sources:unique(transit.flatMap(x=>[x.source,...(x.sources||[])])),note:'待ち時間・混雑時間は含まない。',checked:curated?'2026-12-09':first.checked||''});}
+ Object.assign(s,{value:textRoute(first),status:'sourced',sources:unique([first.source,...(first.sources||[])]),note:'経路の終点を明記。',checked:first.checked||(existing?'2026-12-09':'')});
+ Object.assign(ac,{value:transit.map(x=>x.name+'：'+textRoute(x)).join('\n'),status:'sourced',sources:unique(transit.flatMap(x=>[x.source,...(x.sources||[])])),note:'待ち時間・混雑時間は含まない。',checked:first.checked||(existing?'2026-12-09':'')});}
 
- return {id:String(c.id??''),name:tidy(c.name),area:tidy(c.area),bear:bearStatus(c,terrainGeneral),fields,transit,coverage:{sourced:fields.filter(f=>f.status==='sourced').length,reference:fields.filter(f=>f.status==='reference').length,guidance:fields.filter(f=>f.status==='guidance').length,missing:fields.filter(f=>f.status==='missing').length,notApplicable:fields.filter(f=>f.status==='not_applicable').length}};
+ const practical=(priority?.practical||[]).filter(x=>valid(x.value)&&src(x.source)).map(x=>({...x,sources:unique([x.source,...(x.sources||[])])}));
+ const service=priority?.service&&src(priority.service.source)?{...priority.service,sources:unique([priority.service.source,...(priority.service.sources||[])])}:null;
+ return {id:String(c.id??''),name:tidy(c.name),area:tidy(c.area),bear:bearStatus(c,terrainGeneral),fields,transit,practical,service,priority:!!priority,coverage:{sourced:fields.filter(f=>f.status==='sourced').length,reference:fields.filter(f=>f.status==='reference').length,guidance:fields.filter(f=>f.status==='guidance').length,missing:fields.filter(f=>f.status==='missing').length,notApplicable:fields.filter(f=>f.status==='not_applicable').length}};
 }
 if(typeof window!=='undefined')window.CASTLE_VISIT_GUIDE={build:makeVisitGuide,routeTextParts,compactVisit,bearStatus,validBearFeed,setBearFeed,localBearReport,startBearSync,syncBearReports};
 if(typeof module!=='undefined'&&module.exports)module.exports={build:makeVisitGuide,routeTextParts,compactVisit,bearStatus,validBearFeed,setBearFeed,localBearReport,startBearSync,syncBearReports};

@@ -53,3 +53,13 @@ const {bearStatus}=require('./visit-guide.js');assert.equal(bearStatus({name:'�
  const now=new Date().toISOString().slice(0,10);assert(setBearFeed({schema:1,generated:now,areas:{'東京都':{name:'回帰検査専用',source:'https://www.kankyo.metro.tokyo.lg.jp/nature/animals_plants/bear/witness',checked:now,latest:now,points:[[35688,139754,now]]}}}));assert.equal(bearStatus(edo).status,'reported');assert.equal(bearStatus(chiba).status,'outside_regular_range');assert(setBearFeed({schema:1,generated:now,areas:{}}));
  console.log('PASS: regional distribution, exact location and recent positive observation precedence');
 }
+
+// Upcoming visit cards: no coordinate or time guessing, only exact IDs/names.
+for(const [id,name,area] of [["43","犬山城","愛知県"],["49","小谷城","滋賀県"],["51","安土城","滋賀県"],["52","観音寺城","滋賀県"],["149","小牧山城","愛知県"],["Q1357421","清洲城","愛知県"],["Q1013195","長浜城","滋賀県"],["Q10928494","坂本城","滋賀県"],["history-20261218-komaki-iwasakiyama","岩崎山砦跡（小牧・長久手の戦い）","愛知県"],["history-20261218-komaki-kanishimizu","蟹清水砦跡（小牧・長久手の戦い）","愛知県"],["history-20261218-inuyama-hachiman","八幡林古戦場（羽黒の戦い）","愛知県"]]){const m=build({site:{id,name,area},facility:id.startsWith('history-'),today:'2026-12-18'});assert.equal(m.fields.length,9);assert(m.priority,name);assert(m.practical.length>=2,name);for(const row of m.practical)assert(row.sources.every(x=>x.startsWith('https://')));}
+let odani=build({site:{id:49,name:'小谷城',area:'滋賀県'},today:'2026-12-18'});assert.equal(odani.transit[0].total,30);assert.equal(odani.transit[1].total,70);assert.match(get(odani,'restricted').value,/11\/23/);assert.match(odani.service.fee,/350円/);assert.match(odani.service.closed,/火曜/);assert.match(get(odani,'place').value,/比高約400m/);
+let komaki=build({site:{id:149,name:'小牧山城',area:'愛知県'},today:'2026-12-18'});assert.equal(komaki.transit[0].total,35);assert.equal(komaki.transit[1].total,null);assert.match(komaki.service.fee,/18歳以下無料/);
+let azuchi=build({site:{id:51,name:'安土城',area:'滋賀県'},today:'2026-12-18'});assert.equal(azuchi.transit[0].total,20);assert.match(azuchi.service.fee,/高校生以下200円/);assert.match(get(azuchi,'place').value,/110m/);
+let kan=build({site:{id:52,name:'観音寺城',area:'滋賀県'},today:'2026-12-18'});assert.equal(kan.transit[3].total,null);assert.match(get(kan,'restricted').value,/冬季通行止め/);
+let saka=build({site:{id:'Q10928494',name:'坂本城',area:'滋賀県'},today:'2026-12-18'});assert.match(get(saka,'restricted').value,/見学不可/);assert.equal(saka.transit[0].total,null);
+assert.equal(build({site:{id:149,name:'小牧山城',area:'滋賀県'}}).priority,false);
+console.log('PASS: Aichi and Shiga priority visits, mountain segments, source/identity checks and winter restrictions');

@@ -1,5 +1,5 @@
 {
-  "version": "10.2.119",
+  "version": "10.2.120",
   "files": [
     "./",
     "./index.html",
@@ -75,7 +75,7 @@
   "assets": {
     "index.html": {
       "bytes": 92074,
-      "sha256": "1a960ea7e89e1a4f6032dee64210264c520e47621e0f3282f037771fbe801b71"
+      "sha256": "7884b37ef81477327d9e956739061148bea79ac5f9358d68fbe5110e2d936052"
     },
     "style.css": {
       "bytes": 139176,
@@ -83,7 +83,7 @@
     },
     "app.js": {
       "bytes": 224563,
-      "sha256": "a9cc845752d2c0d5859dfa5a40d543758e0f24859f02218bb250de9e1aa922ad"
+      "sha256": "3a5f3f4134831a2c663bb0795102dcaec30be7eac1423ec812b25ea3c3c730f0"
     },
     "data.js": {
       "bytes": 221390,
@@ -186,8 +186,8 @@
       "sha256": "f739bb09a9094ab77f141d409d42eb9439da5fdc79874cfec95ddf974a2d9ccc"
     },
     "museums.js": {
-      "bytes": 21456,
-      "sha256": "a5f7db770821441f6973f091898724581174cdc2880cc2307689f5da47ff0c83"
+      "bytes": 30882,
+      "sha256": "78c4da4d5932973ecef2af18d54666fc3dae81b06f7af156ce060cd39da3c0ab"
     },
     "museums.css": {
       "bytes": 6662,
@@ -202,8 +202,8 @@
       "sha256": "77fc3b52b3fa7531f6e10a693d8952f23e5bf6feadbfb0fc2ae5ccd15eb0e1d4"
     },
     "guide.js": {
-      "bytes": 253716,
-      "sha256": "28bc51c3f915520bda98833dc0af3ad2aca5f37f87553b0bde86228275e7eddb"
+      "bytes": 255266,
+      "sha256": "1274cb457a7643ceab482a914ff79075936e8f0ee25eee26be846e3d6585ba1b"
     },
     "guide.css": {
       "bytes": 64466,
@@ -318,8 +318,8 @@
       "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
     },
     "visit-guide.js": {
-      "bytes": 58582,
-      "sha256": "526b277279db38a6566ba4e86567650f28789a03524464bc7e21a86fd9049626"
+      "bytes": 93240,
+      "sha256": "bce3fe9a58fd9c32b00c81fd35732b6b454c0ee94c9a28ab6e24c6b50b3c45ec"
     },
     "related-videos.js": {
       "bytes": 128928,
