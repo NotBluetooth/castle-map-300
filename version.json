@@ -1,5 +1,5 @@
 {
-  "version": "10.2.123",
+  "version": "10.2.124",
   "files": [
     "./",
     "./index.html",
@@ -75,7 +75,7 @@
   "assets": {
     "index.html": {
       "bytes": 92074,
-      "sha256": "520cac9e7b8bdd0513b8365e0343fd774b5bc7f6e866c6181e6d85368d4d5485"
+      "sha256": "9aa8fe6d8a3a6d65d60e0de80218cce7154279468d4b617e54e662d8e731bbf5"
     },
     "style.css": {
       "bytes": 139176,
@@ -83,7 +83,7 @@
     },
     "app.js": {
       "bytes": 224563,
-      "sha256": "e158f27503c691b94338c426f0380c54cc851dfb4e327eaeddb0d77d6511004e"
+      "sha256": "9a6c4ff01071d60a485572cb177339281b216aebb26903910486de9f4c29b01f"
     },
     "data.js": {
       "bytes": 221390,
@@ -202,8 +202,8 @@
       "sha256": "a4bebf6567e22307c005927e645ac0675433447d79f85bd6aa6943515222d2b7"
     },
     "guide.js": {
-      "bytes": 255266,
-      "sha256": "1274cb457a7643ceab482a914ff79075936e8f0ee25eee26be846e3d6585ba1b"
+      "bytes": 255332,
+      "sha256": "bdad0d49c8264f68479c2f2968013db4d9d7e84af22e3149f9fe072061fa3acd"
     },
     "guide.css": {
       "bytes": 64466,
@@ -218,8 +218,8 @@
       "sha256": "0cc3e2aa492bd9a5b222d0249130e3829db52c7fde0db9c4c694927b68e4c157"
     },
     "source-refresh.js": {
-      "bytes": 47600,
-      "sha256": "6c4faf008550f4759819d9eaab45727fc3691000cf6121928220857a9c2b4a56"
+      "bytes": 52086,
+      "sha256": "d0aca9d417550378ff738fe20cbca0676936a63f91c30633c1f1e86d25954688"
     },
     "people.js": {
       "bytes": 16818,

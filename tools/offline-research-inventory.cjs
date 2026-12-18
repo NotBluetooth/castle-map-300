@@ -46,10 +46,18 @@ for(const [type,list] of [['castle',[...CASTLES,...CASTLE_PREMIUM_DATA,...CASTLE
  for(const x of registered||[]){if(typeof x==='string')add(x,'visit');else for(const k of x.kinds||[])add(x.url,k==='official'?'visit':k)}
  const compiled=history.records?.[id],ref=reference(c,compiled);
  if(compiled&&norm(compiled.name)===name&&norm(compiled.area)===area&&compiled.sourceReproduced===true)for(const s of compiled.sources||[])add(s.url,'history_reference');
+ // Snapshot the existing reviewed rating and coverage; never infer a rating
+ // from a catalogue name, coordinates or straight-line distance.
+ const b=CASTLE_GUIDE.beginnerAudit(c,type==='facility',false);
+ const accessRating=type==='castle'?CASTLE_GUIDE.access(c):null;
+ const ratingBase={beginner:{key:b.key,checked:b.checked||'',evidence:b.evidence||'',source:safe(b.sources?.[0])},fields:Object.fromEntries(Object.entries(b.fields||{}).map(([k,v])=>[k,!!(v.value&&safe(v.source))])),located:b.located===true,access:accessRating?{kind:accessRating.kind,grade:accessRating.grade,source:safe(accessRating.source)}:null};
+ for(const [k,v] of Object.entries(b.fields||{}))if(v.value)add(v.source,k==='public'?'visit':k==='learning'?'history':'access');
+ if(accessRating?.source)add(accessRating.source,'access');
+ for(const u of [...(a.ratingSources||[]),...(d.ratingSources||[])])add(u,'timetable');
  const priority={safety:0,visit:1,access:2,museum:3,timetable:4,history:5,history_reference:6,reference:7,position:8};
  const sources=[...refs.values()].sort((x,y)=>Math.min(...x.kinds.map(k=>priority[k]??9))-Math.min(...y.kinds.map(k=>priority[k]??9))||x.url.localeCompare(y.url)).slice(0,24);
  for(const s of sources){const x=urls[s.url]||{names:[],kinds:[],sites:0};if(x.names.length<100&&!x.names.includes(name))x.names.push(name);for(const k of s.kinds)if(!x.kinds.includes(k))x.kinds.push(k);x.sites++;urls[s.url]=x}
- sites[id]={name,area,sources,reference:ref};
+ sites[id]={name,area,sources,reference:ref,ratingBase};
 }
 assert(Object.keys(sites).length>=300);
 assert.equal(Object.keys(sites).filter(k=>k.startsWith("castle:")).length,CASTLES.length+CASTLE_PREMIUM_DATA.length+CASTLE_DIRECTORY_DATA.length,"all castle IDs included");

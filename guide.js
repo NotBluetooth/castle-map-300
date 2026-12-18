@@ -194,7 +194,7 @@ function beginnerCard(root,c,facility=Array.isArray(c.castleIds)&&Array.isArray(
  field(dl,'位置情報',b.located?'収録参考地点あり（入口と異なる場合あり）':'施設固有座標なし');fold.append(dl);
  if(b.station){fold.append(el('p','最寄りの収録鉄道駅候補：'+b.station.name+'／直線約'+b.station.km+'km。道路経路・時刻表・入口を示すものではありません。','guide-note'));link(fold,'国土交通省・鉄道データ（2024年度）↗',b.station.source);}
  if(b.missing.length)fold.append(el('p','未確認項目を確認済みとは扱いません。判断材料不足と実際の高難度は別の評価です。','guide-note'));fold.append(el('p',BEGINNER_STANDARD,'guide-note'));
- box.append(fold);sourceList(box,b.sources.map((u,i)=>['判定関連資料 '+(i+1),u]));root.append(box);return box;
+ box.append(fold);sourceList(box,b.sources.map((u,i)=>['判定関連資料 '+(i+1),u]));root.append(box);window.CASTLE_OFFLINE_RESEARCH?.mountEvaluation?.(box,c,facility);return box;
 }
 const facilityAliases={'一乗谷朝倉氏遺跡博物館':'福井県立一乗谷朝倉氏遺跡博物館','駿府城 東御門・巽櫓':'東御門・巽櫓','掛川城御殿':'掛川城二の丸御殿','城とまちミュージアム':'城とまちミュージアム（犬山市文化史料館）','れきしるこまき':'れきしるこまき（小牧山城史跡情報館）','史跡 勝瑞城館跡 展示室':'勝瑞城館跡現場事務所 展示室','長浜城歴史博物館':'長浜市長浜城歴史博物館'};
 function facilityKey(m){return String(facilityAliases[m.name]||m.name||'').normalize('NFKC').replace(/[\s\u3000・（）()]/g,'').replace(/^(?:史跡|国指定史跡|市立)/,'').toLowerCase();}

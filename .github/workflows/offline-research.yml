@@ -2,7 +2,7 @@ name: Collect and publish offline information
 on:
   push:
     branches: [main]
-    paths: ['tools/offline-research-inventory.cjs', 'tools/offline-research-collect.py', 'tools/visit_source_hints.py', 'source-check.py', 'guide-data.js', 'visit-guide.js', 'castle-directory-data.js', 'data.js', 'premium-data.js', '.github/workflows/offline-research.yml']
+    paths: ['tools/offline-research-inventory.cjs', 'tools/offline-research-collect.py', 'tools/visit_source_hints.py', 'tools/visit_evaluation.py', 'guide.js', 'source-refresh.js', 'source-check.py', 'guide-data.js', 'visit-guide.js', 'castle-directory-data.js', 'data.js', 'premium-data.js', '.github/workflows/offline-research.yml']
   workflow_dispatch:
   schedule:
     - cron: '41 */3 * * *'
@@ -38,6 +38,7 @@ jobs:
           node tools/offline-research-inventory.cjs --selftest
           python3 tools/offline-research-collect.py --selftest
           python3 tools/visit_source_hints.py
+          python3 tools/visit_evaluation.py
           node --check source-refresh.js
       - name: Build complete catalogue inventory
         run: node tools/offline-research-inventory.cjs "$RUNNER_TEMP/offline-inventory.json" research-input/history-compiled.json

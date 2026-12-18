@@ -14,6 +14,29 @@ LABELS = {
 def norm(s):
     return re.sub(r'[^\w]','',unicodedata.normalize('NFKC',str(s or '')).casefold())
 
+
+def route_segments(blocks):
+    out=[]
+    origin=r'(?P<origin>登城口|登山口|駅(?:北口|南口|東口|西口)?|バス停|停留所)'
+    target=r'(?P<target>登城口|登山口|本丸|山頂|天守(?:閣)?|城跡|城址|城門|大手門|資料館|博物館)'
+    minutes=r'(?:徒歩|歩いて|登山|登城)\s*約?\s*(?P<lo>\d{1,3})(?:\s*[〜～~\-–]\s*(?P<hi>\d{1,3}))?\s*分'
+    # Both endpoints must occur in the same short clause. Do not infer a destination
+    # from the page title, or treat a museum or trailhead as the castle itself.
+    pat=re.compile(origin+r'\s*(?:から|より|→)\s*[^。;；、,\n]{0,18}?'+target+r'\s*(?:まで|へ|に)\s*(?:は)?\s*'+minutes)
+    pat2=re.compile(origin+r'\s*(?:から|より|→)\s*'+minutes+r'\s*(?:で|、|\s)\s*[^。;；、,\n]{0,18}?'+target)
+    for block in blocks:
+        for clause in re.split(r'[。；;\n]',block):
+            for patx in (pat,pat2):
+                for m in patx.finditer(clause):
+                    a,b=int(m['lo']),int(m['hi'] or m['lo'])
+                    if not 0<=a<=b<=300:continue
+                    o=m['origin'];t=m['target']
+                    start='trailhead' if o in ('登城口','登山口') else 'bus' if o in ('バス停','停留所') else 'station'
+                    end='trailhead' if t in ('登城口','登山口') else 'summit' if t in ('本丸','山頂','天守','天守閣') else 'museum' if t in ('資料館','博物館') else 'castle'
+                    x={'from':start,'to':end,'minutes':a,'maxMinutes':b}
+                    if x not in out:out.append(x)
+    return out[:10]
+
 def extract(page, final, local_candidate):
     """Return bounded numeric/keyword tokens and same-domain link titles."""
     page.flush()
@@ -57,7 +80,7 @@ def extract(page, final, local_candidate):
             if re.search(pattern,label,re.I):
                 item={'kind':kind,'url':url,'label':label[:100]}
                 if item not in links and sum(x['kind']==kind for x in links)<4:links.append(item)
-    return {'title':title,'values':values[:45],'links':links[:28]}
+    return {'title':title,'values':values[:45],'links':links[:28],'routes':route_segments(blocks)}
 
 def selftest():
     class Page:
@@ -70,5 +93,6 @@ def selftest():
     assert ('hours','09:00〜17:00') in pairs and ('fee','一般500円') in pairs and ('closed','月曜日') in pairs
     assert ('walk','徒歩約5分') in pairs and ('height','標高30m') in pairs and ('safety','凍結') in pairs
     assert {z['kind'] for z in x['links']}=={'visit','access','history'}
-    print('PASS: bounded visit hints and source links')
+    assert route_segments(['福山駅北口から城跡まで徒歩約5分','登山口から本丸まで徒歩30〜45分','駅から徒歩3分','駅から資料館まで徒歩2分'])==[{'from':'station','to':'castle','minutes':5,'maxMinutes':5},{'from':'trailhead','to':'summit','minutes':30,'maxMinutes':45},{'from':'station','to':'museum','minutes':2,'maxMinutes':2}]
+    print('PASS: bounded visit hints, explicit route endpoints and source links')
 if __name__=='__main__':selftest()

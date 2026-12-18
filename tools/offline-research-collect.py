@@ -1,6 +1,7 @@
 """Incremental all-catalogue collection, reusing the existing source checker."""
 import argparse, datetime as dt, hashlib, importlib.util, json, pathlib, re, sys, threading, time
 from visit_source_hints import norm
+from visit_evaluation import evaluation, segment_ok
 from collections import Counter
 from urllib.parse import urlsplit
 ROOT=pathlib.Path(__file__).resolve().parent.parent
@@ -32,11 +33,11 @@ def interval(item):
 def due(item,old,now):
     if old.get('state')=='link_only' or old.get('nextRetry',0)>now:return False
     if old.get('namesKey') and old['namesKey']!=names_key(item):return True
-    if not old.get('hintVersion'):return True
+    if old.get('hintVersion',0)<2:return True
     checked=epoch(old.get('checkedAt'))
     return not checked or now-checked>=(6*3600 if old.get('state')=='unavailable' else interval(item))
 def rank(item,old):
-    return (0 if not epoch(old.get('checkedAt')) else 1 if not old.get('hintVersion') else 2,epoch(old.get('checkedAt')),0 if set(item['kinds'])&{'safety','visit','access','museum','timetable'} else 1)
+    return (0 if not epoch(old.get('checkedAt')) else 1 if old.get('hintVersion',0)<2 else 2,epoch(old.get('checkedAt')),0 if set(item['kinds'])&{'safety','visit','access','museum','timetable'} else 1)
 def bucket(id):return int(digest(id.encode('utf-8'))[:2],16)%BUCKETS
 GUIDE_KINDS={'history','remains','museum','visit','access','stamp','safety'}
 HINT_KINDS={'hours','closed','fee','walk','height','history','remains','entrance','museum','stamp','safety'}
@@ -99,6 +100,7 @@ def compact(s,old,site,inv):
     obs=old.get('observed',{}).get('visitHints',{})
     if identity(site,s,obs,inv) and old.get('lastSuccess') and set(s['kinds'])&{'visit','history','museum','access','safety'}:
         out['hints']=[x for x in obs.get('values',[]) if x.get('kind') in HINT_KINDS and isinstance(x.get('value'),str) and 0<len(x['value'])<=100][:45]
+        out['routes']=[r for r in obs.get('routes',[]) if segment_ok(r)][:10]
         out['guideLinks']=[x for x in obs.get('links',[]) if x.get('kind') in GUIDE_KINDS and safe(x.get('url')) and isinstance(x.get('label'),str) and len(x['label'])<=100][:16]
     return out
 def compile_packs(inv,observations,out):
@@ -119,7 +121,10 @@ def compile_packs(inv,observations,out):
                 if site['name'] not in label and not(kind=='safety' and 'safety' in s['kinds']):continue
                 item={'kind':kind,'label':label,'url':url,'from':s['url']}
                 if item not in candidates:candidates.append(item)
-        groups[bucket(id)][id]={'name':site['name'],'area':site['area'],'sources':sources,'candidates':candidates[:8],'reference':site.get('reference')}
+        assessment=evaluation(site,sources)
+        stats['evaluationRows']+=1
+        if assessment['candidate']!='pending' or assessment['measurements']:stats['evaluationCandidates']+=1
+        groups[bucket(id)][id]={'name':site['name'],'area':site['area'],'sources':sources,'candidates':candidates[:8],'reference':site.get('reference'),'evaluation':assessment}
     shards=[]
     for i,rows in enumerate(groups):
         data=payload({'schema':1,'bucket':i,'rows':rows});h=digest(data)
@@ -128,7 +133,7 @@ def compile_packs(inv,observations,out):
         if not target.exists() or digest(target.read_bytes())!=h:
             tmp=target.with_suffix('.tmp');tmp.write_bytes(data);tmp.replace(target)
         shards.append({'bucket':i,'sha256':h,'path':path,'bytes':len(data),'count':len(rows)})
-    manifest={'schema':1,'generatedAt':stamp(),'buckets':BUCKETS,'counts':{k:stats[k] for k in ('sites','sourceLinked','observed','structuredCandidates','historicalReferences','visitCandidates')},'shards':shards}
+    manifest={'schema':1,'generatedAt':stamp(),'buckets':BUCKETS,'counts':{k:stats[k] for k in ('sites','sourceLinked','observed','structuredCandidates','historicalReferences','visitCandidates','evaluationRows','evaluationCandidates')},'shards':shards}
     for p in shards:
         data=(out/p['path']).read_bytes();assert len(data)==p['bytes'] and digest(data)==p['sha256']
     write(out/'index.json',manifest);print(json.dumps(manifest['counts'],ensure_ascii=False));return manifest
@@ -185,7 +190,7 @@ def main():
             with lock:
                 if host in blocked:return None
             result=check.check(item,old,collect_visit=True);previous=old.get(url,{})
-            result['namesKey']=names_key(inv['urls'][url]);result['hintVersion']=1
+            result['namesKey']=names_key(inv['urls'][url]);result['hintVersion']=2
             if result.get('state')=='unavailable':
                 n=min(6,int(previous.get('failureCount',0))+1);result['failureCount']=n;result['nextRetry']=int(time.time()+min(7*86400,3600*2**n))
                 if re.search(r'\b(?:403|429|503)\b|robots or robots unavailable',str(result.get('error','')),re.I):

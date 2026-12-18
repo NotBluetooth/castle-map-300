@@ -53,9 +53,13 @@
  const factValid=f=>object(f)&&Object.keys(f).every(k=>['address','hours','specs'].includes(k))&&(!f.address||str(f.address,300))&&(!f.hours||array(f.hours,14,x=>str(x,100)))&&(!f.specs||array(f.specs,14,x=>object(x)&&Object.entries(x).every(([k,v])=>['dayOfWeek','opens','closes','validFrom','validThrough'].includes(k)&&(str(v,100)||array(v,7,z=>str(z,100))))));
  const hintNames={hours:'公開時間',closed:'休館・休園日',fee:'料金',walk:'徒歩・登城時間',height:'標高・比高',history:'史料内の年号',remains:'遺構の記載',entrance:'登城口・経路',museum:'展示の記載',stamp:'御城印・スタンプ',safety:'冬季・規制の記載'};
  const guideNames={history:'歴史',remains:'遺構・見どころ',museum:'資料館・展示',visit:'利用条件',access:'交通・登城口',stamp:'御城印・スタンプ',safety:'冬季・通行規制'};
- const sourceValid=s=>object(s)&&safe(s.url)&&array(s.kinds,12,k=>Object.hasOwn(kinds,k))&&Object.hasOwn(states,s.state)&&date(s.checkedAt)&&date(s.lastSuccess)&&array(s.facts,3,factValid)&&(!s.hints||array(s.hints,45,h=>object(h)&&Object.hasOwn(hintNames,h.kind)&&str(h.value,100)))&&(!s.guideLinks||array(s.guideLinks,16,h=>object(h)&&Object.hasOwn(guideNames,h.kind)&&str(h.label,100)&&safe(h.url)));
+ const segmentValid=r=>object(r)&&['station','bus','trailhead'].includes(r.from)&&['castle','summit','trailhead','museum'].includes(r.to)&&Number.isInteger(r.minutes)&&Number.isInteger(r.maxMinutes)&&r.minutes>=0&&r.minutes<=r.maxMinutes&&r.maxMinutes<=300;
+ const evalFields=['public','access','learning','walk','position'],signalNames={public:'公開・休館',access:'交通・登城経路',learning:'歴史・遺構・展示',terrain:'地形・高低差',fee:'料金',stamp:'御城印・スタンプ',safety:'冬季・規制'};
+ const scoreNames={walk:'駅・停留所から城までの徒歩区間',hike:'登城口から城・山上まで',trailhead:'駅・停留所から登城口まで',museum:'資料館までの区間'},gradeNames=['未判定','短い','標準','長い','非常に長い'];
+ function evaluationValid(x,n){const refs=(v,max)=>array(v,max,i=>Number.isInteger(i)&&i>=0&&i<n);return object(x)&&x.schema===1&&['recommended','conditional','caution','not_recommended','unknown'].includes(x.beginner)&&['verified','walk','distance','pending'].includes(x.accessKind)&&Number.isInteger(x.accessGrade)&&x.accessGrade>=0&&x.accessGrade<=4&&array(x.coverage,5,k=>evalFields.includes(k))&&['pending','conditions','burden','partial'].includes(x.candidate)&&object(x.signals)&&Object.entries(x.signals).every(([k,v])=>Object.hasOwn(signalNames,k)&&refs(v,4))&&object(x.measurements)&&Object.entries(x.measurements).every(([k,v])=>Object.hasOwn(scoreNames,k)&&object(v)&&Number.isInteger(v.min)&&Number.isInteger(v.max)&&v.min>=0&&v.min<=v.max&&v.max<=300&&Number.isInteger(v.gradeMin)&&Number.isInteger(v.gradeMax)&&v.gradeMin>=1&&v.gradeMin<=v.gradeMax&&v.gradeMax<=4&&refs(v.sources,8))&&refs(x.reviewSources,8);}
+ const sourceValid=s=>object(s)&&safe(s.url)&&array(s.kinds,12,k=>Object.hasOwn(kinds,k))&&Object.hasOwn(states,s.state)&&date(s.checkedAt)&&date(s.lastSuccess)&&array(s.facts,3,factValid)&&(!s.hints||array(s.hints,45,h=>object(h)&&Object.hasOwn(hintNames,h.kind)&&str(h.value,100)))&&(!s.guideLinks||array(s.guideLinks,16,h=>object(h)&&Object.hasOwn(guideNames,h.kind)&&str(h.label,100)&&safe(h.url)))&&(!s.routes||array(s.routes,10,segmentValid));
  const referenceValid=r=>r===null||object(r)&&r.kind==='national_reference'&&/^https:\/\/kunishitei\.bunka\.go\.jp\/heritage\/detail\/\d+\/\d+\/?$/.test(r.url)&&r.policy==='https://kunishitei.bunka.go.jp/top/policy'&&str(r.credit,200)&&hex(r.digest)&&array(r.paragraphs,5,x=>str(x,900));
- const rowValid=r=>object(r)&&str(r.name,500)&&str(r.area,200)&&array(r.sources,24,sourceValid)&&array(r.candidates,8,x=>object(x)&&['safety','museum','access','timetable'].includes(x.kind)&&str(x.label,100)&&safe(x.url)&&safe(x.from))&&referenceValid(r.reference);
+ const rowValid=r=>object(r)&&str(r.name,500)&&str(r.area,200)&&array(r.sources,24,sourceValid)&&array(r.candidates,8,x=>object(x)&&['safety','museum','access','timetable'].includes(x.kind)&&str(x.label,100)&&safe(x.url)&&safe(x.from))&&referenceValid(r.reference)&&(!r.evaluation||evaluationValid(r.evaluation,r.sources.length));
  const hash=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
  let current=null,loading=null,running=null,lastAttempt=0,lastSuccess=0,liveIndex=null,liveIndexAt=0,liveIndexTask=null;const shardTasks=new Map();
  const memo=new Map(),listeners=new Set();
@@ -121,6 +125,21 @@
  }
  const el=(t,v)=>{const n=document.createElement(t);if(v!=null)n.textContent=v;return n};
  function link(root,text,url){if(!safe(url))return;const a=el('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';root.append(a);}
+ function mountEvaluation(root,c,facility=false){
+  if(root.querySelector('.auto-visit-evaluation'))return;
+  const section=el('details');section.className='auto-visit-evaluation beginner-evidence';const summary=el('summary','自動評価・最新の判断材料');section.append(summary);const body=el('div');section.append(body);root.append(section);
+  let seq=0,life=null;const render=async()=>{const token=++seq;let row;try{row=await get(c,facility,{fresh:true});}catch{}if(token!==seq||!section.isConnected)return;body.replaceChildren();const e=row?.evaluation;
+   if(!e){body.append(el('p','自動評価の配信データは未取得です。収録評価は維持しています。'));return;}
+   const status={pending:'判断材料不足',conditions:'冬季・通行規制などの記載を要確認',burden:'歩行負担の大きい候補経路あり',partial:'短い徒歩区間・公開条件・学べる内容の候補あり'};
+   summary.textContent='自動評価：'+status[e.candidate];body.append(el('strong',status[e.candidate]),el('p','収録資料の根拠 '+e.coverage.length+'/5項目。自動取得は参考情報であり、現在の公開・安全・運行状況を保証しません。'));
+   const used=new Set();function sources(indices){for(const i of indices){const s=row.sources[i];if(!s||used.has(i))continue;used.add(i);link(body,'出典 '+new URL(s.url).hostname+'（'+(s.lastSuccess?new Date(s.lastSuccess).toLocaleDateString('ja-JP'):'取得日不明')+'・'+states[s.state]+'）',s.url);body.append(el('p',''));}}
+   for(const [k,x] of Object.entries(e.measurements)){body.append(el('p',scoreNames[k]+'：'+x.min+(x.min!==x.max?'〜'+x.max:'')+'分（'+gradeNames[x.gradeMin]+(x.gradeMin!==x.gradeMax?'〜'+gradeNames[x.gradeMax]:'')+'・経路候補）'));sources(x.sources);}
+   for(const [k,indices] of Object.entries(e.signals)){body.append(el('p',signalNames[k]+'：関連記載あり・原資料で確認'));sources(indices);}
+   if(e.reviewSources.length){body.append(el('p','変更または取得失敗の出典あり。従来の評価は再照合が必要です。'));sources(e.reviewSources);}
+   if(e.accessKind!=='verified')body.append(el('small','総合交通評価：平日・休日の往復時刻表、乗換・登城路の照合が揃うまでは未確定。'));
+  };
+  const refresh=()=>{if(!section.isConnected){listeners.delete(refresh);return;}if(section.open)render();};section.addEventListener('toggle',refresh);listeners.add(refresh);queueMicrotask(()=>{if(section.isConnected)render()});if(listeners.size>128)for(const f of [...listeners])try{f()}catch{}
+ }
  function mount(root,c,facility=false){
   const section=el('details');section.className='offline-research-card';section.append(el('summary','資料・公式案内（通信時に自動取得）'));const body=el('div');section.append(body);root.append(section);
   let generation=0;const render=async()=>{const token=++generation;let row;try{row=await get(c,facility)}catch{}if(token!==generation||!section.isConnected)return;body.replaceChildren();
@@ -142,7 +161,7 @@
   if(listeners.size>128){for(const f of [...listeners])try{f()}catch{}}
  }
  function start(){const auto=()=>{const now=Date.now();if(!document.hidden&&networkOK(false)&&!running&&now-lastAttempt>=900000&&now-lastSuccess>=6*3600000&&(!current||now-Date.parse(current.generatedAt)>=6*3600000))check(false).catch(()=>{});};const resume=()=>{if(!document.hidden){auto();notify();}};window.addEventListener('online',resume);document.addEventListener('visibilitychange',resume);document.getElementById('info-sync-mode')?.addEventListener('change',auto);(navigator.connection||navigator.mozConnection||navigator.webkitConnection)?.addEventListener?.('change',auto);setInterval(auto,60000);init().then(()=>setTimeout(auto,30000));}
- window.CASTLE_OFFLINE_RESEARCH={start,check,get,mount,getState:()=>current?.counts||null,manifestValid};
+ window.CASTLE_OFFLINE_RESEARCH={start,check,get,mount,mountEvaluation,evaluationValid,getState:()=>current?.counts||null,manifestValid};
 })();
 
 
