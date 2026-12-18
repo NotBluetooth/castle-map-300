@@ -3,9 +3,10 @@ Machine observations are not a reviewed opening-hours/timetable update.
 """
 import concurrent.futures, datetime, hashlib, html.parser, ipaddress, json, pathlib, re, socket, threading, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 from source_scheduler import collect_sources
+from tools.visit_source_hints import extract as visit_hints
 import official_video_auto
 ROOT=pathlib.Path(__file__).resolve().parent
-UA='CastleArchiveSourceCheck/1.1 (+https://github.com/azutaku202/castle-map-300)'
+UA='CastleArchiveSourceCheck/1.1 (+https://github.com/NotBluetooth/castle-map-300)'
 MAX=3_000_000
 locks={}; robots={}; master=threading.Lock()
 def now(): return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
@@ -155,7 +156,7 @@ def observe(p,final):
             if x not in walking:walking.append(x)
     return {'title':' '.join(' '.join(p.title).split())[:160],'links':out[:24],'walking':walking[:12]}
 
-def check(item,old):
+def check(item,old,collect_visit=False):
     url,names=item;previous=old.get(url,{});stamp=now();base={'url':url,'checkedAt':stamp}
     # Timetable site restricts automated copying/processing; retain a human review link.
     if urllib.parse.urlsplit(url).hostname=='timetables.jreast.co.jp':
@@ -173,6 +174,7 @@ def check(item,old):
         elif 'pdf' in content or raw.startswith(b'%PDF'): digest=hashlib.sha256(raw).hexdigest()
         elif 'json' in content: digest=hashlib.sha256(raw).hexdigest()
         else: raise ValueError('unsupported response type')
+        if collect_visit and 'html' in content:observed['visitHints']=visit_hints(p,final,local_candidate)
         old_digest=previous.get('digest');changed=bool(old_digest and old_digest!=digest)
         return {**base,'state':'changed' if changed else 'unchanged' if old_digest else 'baseline','digest':digest,'lastSuccess':stamp,'changedAt':stamp if changed else previous.get('changedAt'),'lastModified':str(h.get('Last-Modified',''))[:100],'facts':facts,'observed':observed}
     except Exception as e:

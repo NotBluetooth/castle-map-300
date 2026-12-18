@@ -33,6 +33,15 @@ for(const [type,list] of [['castle',[...CASTLES,...CASTLE_PREMIUM_DATA,...CASTLE
  for(const u of [c.historySource,a.historySource,a.timelineSource,d.historySource,c.source])add(u,'history');
  for(const u of [c.positionSource])add(u,'position');
  for(const u of [...(c.sources||[]),...(a.extraSources||[]),...(d.extraSources||[])])add(u,'reference');
+ // Use the current curated guide, not only the independently refreshed legacy registry.
+ if(type==='castle'){
+  const g=CASTLE_VISIT_GUIDE.build({site:c,addition:a,research:d});
+  for(const x of (g.fields||[]).filter(f=>f.status==='sourced'))for(const u of x.sources||[])add(u,x.key==='restricted'?'safety':x.key==='school'?'history':x.key==='remains'?'history':'access');
+  for(const x of g.transit||[])for(const u of [x.source,...(x.sources||[])])add(u,'access');
+  if(g.service)for(const u of [g.service.source,...(g.service.sources||[])])add(u,'visit');
+  for(const x of g.practical||[])for(const u of [x.source,...(x.sources||[])])add(u,'visit');
+  for(const x of [...(a.museums||[]),...(d.museums||[])])for(const u of [x.official,...(x.sources||[])])add(u,'museum');
+ }
  const registered=type==='castle'?registry.castles?.[String(c.id)]?.sources:registry.standaloneMuseums?.[String(c.id)]?.sources;
  for(const x of registered||[]){if(typeof x==='string')add(x,'visit');else for(const k of x.kinds||[])add(x.url,k==='official'?'visit':k)}
  const compiled=history.records?.[id],ref=reference(c,compiled);
@@ -43,5 +52,6 @@ for(const [type,list] of [['castle',[...CASTLES,...CASTLE_PREMIUM_DATA,...CASTLE
  sites[id]={name,area,sources,reference:ref};
 }
 assert(Object.keys(sites).length>=300);
+assert.equal(Object.keys(sites).filter(k=>k.startsWith("castle:")).length,CASTLES.length+CASTLE_PREMIUM_DATA.length+CASTLE_DIRECTORY_DATA.length,"all castle IDs included");
 fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify({schema:1,sites,urls}));
 console.log(JSON.stringify({sites:Object.keys(sites).length,uniqueUrls:Object.keys(urls).length,sourceLinked:Object.values(sites).filter(x=>x.sources.length).length,reusableNationalReferences:Object.values(sites).filter(x=>x.reference).length}));
