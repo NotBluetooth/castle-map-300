@@ -1,5 +1,5 @@
 {
-  "version": "10.2.120",
+  "version": "10.2.121",
   "files": [
     "./",
     "./index.html",
@@ -75,7 +75,7 @@
   "assets": {
     "index.html": {
       "bytes": 92074,
-      "sha256": "7884b37ef81477327d9e956739061148bea79ac5f9358d68fbe5110e2d936052"
+      "sha256": "21d9337720e7d71c0f06c894d1742307faba3bfa345a292f839791120e7b3eb9"
     },
     "style.css": {
       "bytes": 139176,
@@ -83,7 +83,7 @@
     },
     "app.js": {
       "bytes": 224563,
-      "sha256": "3a5f3f4134831a2c663bb0795102dcaec30be7eac1423ec812b25ea3c3c730f0"
+      "sha256": "732223b8998d8f1d26b1b65638b4f59ce410eeb99853cb0ed0e0d70ad5826cf9"
     },
     "data.js": {
       "bytes": 221390,
@@ -246,8 +246,8 @@
       "sha256": "5f7d342b6f7335025501dad4a4e19e8b0681117ce6572a47d093cfb60b5e3d06"
     },
     "shared-map.js": {
-      "bytes": 128694,
-      "sha256": "eb7f1fe63b4f405075b3a14bca9d36385aada073d579e4d08576aa54e878ae23"
+      "bytes": 128879,
+      "sha256": "04874ab71a2a5b5dc1b85d643d74d40a575e87a492bc0e898b0cf85393802d02"
     },
     "map-shoreline-z6.js": {
       "bytes": 160047,
@@ -294,8 +294,8 @@
       "sha256": "67753e0bc8c266656204f32b69f171dbe453c348dbb627b81aabbf97d9a72355"
     },
     "castle-directory-data.js": {
-      "bytes": 492923,
-      "sha256": "0a31591ddbc4643c940b793284df9bfdbcdd34b37d0ddc3815f60b167684cecb"
+      "bytes": 492519,
+      "sha256": "b6f0f0c239bf2191d8616cc2272db2897816de6e512b0adef41f72c57d7d6eb6"
     },
     "power-regions.js": {
       "bytes": 10874,

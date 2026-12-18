@@ -716,6 +716,7 @@ function mapLabelRank(p,layer,info,res){
  const tags=[kind,detail,p.historic,p.tourism,p.amenity].map(x=>String(x||'').toLowerCase());
  const historical=tags.some(x=>/^(castle|ruins|archaeological_site|museum|monument|historic|memorial|fort|fortress)$/.test(x))||['城','遺跡','博物館','史跡','記念碑'].includes(info?.kind);
  const poi=layer==='pois'||layer==='public_transport',name=H.cleanName(p);
+ if([name,info?.name,p.name,p['name:ja'],p.name_ja,p['name:en'],p.name_en].some(n=>/^(お菓子の城|熱海城|Atami Castle|Okashi no Shiro)$/.test(String(n||'').trim())))return null;
  if(Number.isFinite(p.min_zoom)&&z+0.35<p.min_zoom)return null;
  if(layer==='public_transport'||group==='transport'&&poi)return res<=120?1:null;
  if(layer==='place_labels'||layer==='places'){
