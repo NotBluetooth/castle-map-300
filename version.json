@@ -1,5 +1,5 @@
 {
-  "version": "10.2.124",
+  "version": "10.2.125",
   "files": [
     "./",
     "./index.html",
@@ -75,7 +75,7 @@
   "assets": {
     "index.html": {
       "bytes": 92074,
-      "sha256": "9aa8fe6d8a3a6d65d60e0de80218cce7154279468d4b617e54e662d8e731bbf5"
+      "sha256": "3b5e879e1d5760f9d35a1295f2ef44625fdb52b3df83460ed064e78d5971f905"
     },
     "style.css": {
       "bytes": 139176,
@@ -83,7 +83,7 @@
     },
     "app.js": {
       "bytes": 224563,
-      "sha256": "9a6c4ff01071d60a485572cb177339281b216aebb26903910486de9f4c29b01f"
+      "sha256": "cb44b0cf22ac8aec95417f9294ca379ab10416175fd7e18033f775494306cef7"
     },
     "data.js": {
       "bytes": 221390,
@@ -326,8 +326,8 @@
       "sha256": "6fe35c317ff5cebe90209b518d290db7db99a8d0ac41f25d695f42141ea9bb8f"
     },
     "universal-ui.css": {
-      "bytes": 54816,
-      "sha256": "8cac3cf9636d5f53fa992aea6d67433864b654792f0a203b1a83555bc3ea1aee"
+      "bytes": 55016,
+      "sha256": "b934ec2497fb4fd1dcb866c1beb49bae23c94add515ee11e04e275a991287ce3"
     },
     "offline-download.js": {
       "bytes": 8174,
