@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 global.window=global;
-for(const f of ['data.js','premium-data.js','research.js','extras.js','accuracy-data.js','museum-data.js','guide-data.js','guide.js','museums.js'])require('./'+f);
+for(const f of ['data.js','premium-data.js','research.js','extras.js','accuracy-data.js','museum-data.js','castle-directory-data.js','historic-spots.js','guide-data.js','guide.js','museums.js'])require('./'+f);
 const rows={};
 for(const c of [...CASTLES,...CASTLE_PREMIUM_DATA.map(c=>({...c,group:4}))]){
  const review=CASTLE_GUIDE.audit(c);const a=CASTLE_GUIDE_ADDITIONS[c.id]||{},d=CASTLE_RESEARCH[c.id]||{},r=CASTLE_GUIDE.access(c),h=CASTLE_GUIDE.history(c),m=CASTLE_GUIDE.facilities(c);const map=new Map();
@@ -11,8 +11,7 @@ for(const c of [...CASTLES,...CASTLE_PREMIUM_DATA.map(c=>({...c,group:4}))]){
  for(const x of [a.official,d.official,a.museumStatusSource,d.noticeSource])add(x,'official');for(const x of [...(a.extraSources||[]),...(d.extraSources||[])])add(x,'official');for(const x of d.temporary||[])add(x.source,'official');
  rows[String(c.id)]={name:c.name,position:{lat:c.lat,lon:c.lon},aliases:[...new Set([c.name,c.group===3?c.place?.split(',')[0].trim():null].filter(Boolean))],needs:{museum:!review.museum||review.missing.includes('museum-details')||review.missing.includes('museum-current-status'),walk:!review.walk||review.missing.includes('route-scope'),rating:!review.rating},review,sources:[...map.values()]};
 }
-if(Object.keys(rows).length!==CASTLES.length+CASTLE_PREMIUM_DATA.length)throw Error('Castle inventory mismatch');const standalone={};for(const m of CASTLE_MUSEUM_LAYER.catalogue().filter(m=>!m.castleIds.length)){const sources=[...new Set([m.official,...(m.sources||[])].filter(u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password&&!x.port}catch{return false}}))];standalone[m.id]={name:m.name,sources};}// Keep the original source-registry scope intact. Expand only the video catalogue.
-for(const f of ['castle-directory-data.js','historic-spots.js'])require('./'+f);
+if(Object.keys(rows).length!==CASTLES.length+CASTLE_PREMIUM_DATA.length)throw Error('Castle inventory mismatch');const standalone={},museumIds=new Set(CASTLE_MUSEUMS.map(m=>m.id));for(const m of CASTLE_MUSEUM_LAYER.catalogue().filter(m=>!m.castleIds.length&&museumIds.has(m.id))){const sources=[...new Set([m.official,...(m.sources||[])].filter(u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password&&!x.port}catch{return false}}))];standalone[m.id]={name:m.name,sources};}// Keep source collection limited to the original museum inventory; the full catalogue is used for videos.
 const videoSites={};
 const videoSource=u=>{try{const x=new URL(u);if(x.protocol!=='https:'||x.username||x.password||x.port)return null;x.hash='';return x.href;}catch{return null;}};
 function addVideoSite(c,kind){if(!c?.name||c.id==null||!c.area)return;const id=kind+'|'+String(c.id),a=CASTLE_GUIDE_ADDITIONS[c.id]||{},d=CASTLE_RESEARCH[c.id]||{};const sources=[...(rows[String(c.id)]?.sources||[]).map(x=>x.url),c.official,c.source,c.historySource,c.addressSource,c.accessSource,a.official,a.historySource,a.accessSource,d.official,d.historySource,d.accessSource,...(Array.isArray(c.sources)?c.sources:[])];const urls=[...new Set(sources.map(videoSource).filter(Boolean))];videoSites[id]={name:c.name,area:c.area,sources:urls};}
