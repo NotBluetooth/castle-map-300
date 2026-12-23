@@ -1,0 +1,20 @@
+/* Snap start/end to real directed road segments; no invented connections. */
+(()=>{'use strict';
+function projection(p,a,b){const c=Math.cos(p[1]*Math.PI/180),x=(a[0]-p[0])*c,y=a[1]-p[1],dx=(b[0]-a[0])*c,dy=b[1]-a[1],n=dx*dx+dy*dy,t=n?Math.max(0,Math.min(1,-(x*dx+y*dy)/n)):0;return {t,p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}}
+function segments(g){const out=new Map();for(const [u,edges] of g.adj)for(const [v,w] of edges){if(u===v||!Number.isFinite(w)||w<=0||!g.coords.has(u)||!g.coords.has(v))continue;const a=u<v?u:v,b=u<v?v:u,k=JSON.stringify([a,b]);let e=out.get(k);if(!e){e={a,b,p:g.coords.get(a),q:g.coords.get(b),ab:Infinity,ba:Infinity};out.set(k,e)}if(u===a)e.ab=Math.min(e.ab,w);else e.ba=Math.min(e.ba,w)}return [...out.values()]}
+function snap(p,edges,dist){let best=null;for(const e of edges){const q=projection(p,e.p,e.q),d=dist(p,q.p);if(!best||d<best.d)best={e,...q,d}}return best}
+class MinHeap{constructor(){this.a=[]}push(x){let a=this.a,i=a.length;a.push(x);while(i){let p=(i-1)>>1;if(a[p][0]<=x[0])break;a[i]=a[p];i=p}a[i]=x}pop(){const a=this.a,first=a[0],last=a.pop();if(a.length){let i=0;while(i*2+1<a.length){let j=i*2+1;if(j+1<a.length&&a[j+1][0]<a[j][0])j++;if(a[j][0]>=last[0])break;a[i]=a[j];i=j}a[i]=last}return first}}
+function route(a,b,g,dist){const es=segments(g),s=snap(a,es,dist),t=snap(b,es,dist);if(!s||!t||s.d>80||t.d>80)throw Error('徒歩道路から80m以内の地点を選んでください。未収録区間は推測しません。');const START=Symbol('start'),END=Symbol('end'),extra=new Map();const add=(u,v,w)=>{if(!Number.isFinite(w)||w<0)return;if(!extra.has(u))extra.set(u,[]);extra.get(u).push([v,w])};const near=(x,y)=>Math.abs(x-y)<1e-10;
+// Endpoint equality permits all roads at that actual shared node, even for one-way edges.
+if(near(s.t,0))add(START,s.e.a,0);if(near(s.t,1))add(START,s.e.b,0);if(near(t.t,0))add(t.e.a,END,0);if(near(t.t,1))add(t.e.b,END,0);
+if(Number.isFinite(s.e.ab))add(START,s.e.b,(1-s.t)*s.e.ab);if(Number.isFinite(s.e.ba))add(START,s.e.a,s.t*s.e.ba);if(Number.isFinite(t.e.ab))add(t.e.a,END,t.t*t.e.ab);if(Number.isFinite(t.e.ba))add(t.e.b,END,(1-t.t)*t.e.ba);if(s.e===t.e){if(near(s.t,t.t))add(START,END,0);else if(t.t>s.t&&Number.isFinite(s.e.ab))add(START,END,(t.t-s.t)*s.e.ab);else if(t.t<s.t&&Number.isFinite(s.e.ba))add(START,END,(s.t-t.t)*s.e.ba)}
+const costs=new Map([[START,0]]),prev=new Map(),heap=new MinHeap();heap.push([0,START]);let expanded=0;while(heap.a.length){const [c,id]=heap.pop();if(costs.get(id)!==c)continue;if(++expanded>1500000)throw Error('経路探索の処理上限に達しました');if(id===END){const ids=[END];while(ids.at(-1)!==START)ids.push(prev.get(ids.at(-1)));const points=ids.reverse().map(id=>id===START?s.p:id===END?t.p:g.coords.get(id)).filter((p,i,a)=>!i||dist(p,a[i-1])>.005);return {points,distance:c,snapStart:s.d,snapEnd:t.d,startRoad:s.p,endRoad:t.p}}for(const [next,w] of [...(g.adj.get(id)||[]),...(extra.get(id)||[])]){const n=c+w;if(n>=(costs.get(next)??Infinity))continue;costs.set(next,n);prev.set(next,id);heap.push([n,next])}}throw Error('保存済み徒歩道路だけでは経路が見つかりません。')}
+function guide(points,p,dist){
+ if(points.length<2||dist(p,points.at(-1))<22)return {message:'目的地付近に到着しました。'};
+ let best=null;for(let i=0;i<points.length-1;i++){const q=projection(p,points[i],points[i+1]),d=dist(p,q.p);if(!best||d<best.d)best={...q,d,i};}
+ if(best.d>80)return {message:'保存経路から離れています（約'+Math.round(best.d)+'m）。道路上の地点から再計算してください。'};
+ let remaining=dist(best.p,points[best.i+1]);for(let j=best.i+2;j<points.length;j++){const a=points[j-2],b=points[j-1],c=points[j],k=Math.cos(b[1]*Math.PI/180),u=Math.atan2((b[0]-a[0])*k,b[1]-a[1]),v=Math.atan2((c[0]-b[0])*k,c[1]-b[1]),turn=Math.atan2(Math.sin(v-u),Math.cos(v-u));if(Math.abs(turn)>Math.PI/5)return {message:'約'+Math.round(remaining)+'m先を'+(turn>0?'右':'左')+'へ'};remaining+=dist(b,c);}
+ return {message:'目的地まで約'+Math.round(remaining)+'m、経路に沿って進んでください。'};
+}
+const api={projection,segments,snap,route,guide};if(typeof window!=='undefined')window.OFFLINE_ROUTE396=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})();

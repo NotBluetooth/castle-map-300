@@ -1,6 +1,6 @@
 'use strict';
 /* Private, explicitly saved OSM vector extracts. Never download OSM public raster tiles.
-   No inferred roads, buildings, boundaries or walking routes. ODbL attribution:
+   No inferred roads, buildings, boundaries or missing walking links. ODbL attribution:
    https://www.openstreetmap.org/copyright ; API: https://overpass-api.de/
    Store only processed local geometry and source metadata, separately from app releases. */
 (()=>{
@@ -24,7 +24,7 @@ function bounds(lon,latitude,km){
 }
 function query(b){
  const a=b.join(','), filters=['[highway]','[railway~"^(rail|light_rail|subway|tram|narrow_gauge|monorail|funicular)$"]','[building][building!=no]','[waterway~"^(river|stream|canal|ditch|drain)$"]','[natural=water]','[water]','[natural=wood]','[landuse~"^(forest|grass|meadow|recreation_ground|village_green)$"]','[leisure=park]'];
- return '[out:json][timeout:25][maxsize:33554432];('+filters.map(f=>'way'+f+'('+a+');').join('')+');out geom;';
+ return '[out:json][timeout:25][maxsize:33554432];('+filters.map(f=>'way'+f+'('+a+');').join('')+'node[barrier]('+a+'););out geom;';
 }
 function type(t,closed){
  if(t.highway&&t.area!=='yes'&&!['construction','proposed','abandoned','razed','platform','raceway'].includes(t.highway)){
@@ -53,7 +53,8 @@ function compile(data){
  }
  if(!ways)throw Error('この範囲に描画できる地物がありません。');
  if(ORDER.reduce((n,k)=>n+paths[k].length,0)>MAX_PACK)throw Error('保存量の上限を超えました。0.5 kmを選んでください。');
- return {paths,ways,points,sourceDate:typeof data.osm3s?.timestamp_osm_base==='string'?data.osm3s.timestamp_osm_base:null};
+ let walk=null,walkError='';try{walk=window.CASTLE_WALK_ROUTE.record(data);}catch(e){walkError=String(e.message||e);}
+ return {paths,ways,points,walk,walkError,sourceDate:typeof data.osm3s?.timestamp_osm_base==='string'?data.osm3s.timestamp_osm_base:null};
 }
 let dbPromise=null,packs=[],ready=false,unavailable=false,view=null,hooks=null,layer=null,credit=null,panel=null,button=null,request=null,lastRequest=0,signature='',revision=0;
 function openDB(){
@@ -127,7 +128,7 @@ async function save(batch=null){
  if(Date.now()-lastRequest<120000){say('地図提供元への負荷を抑えるため、前回の要求から2分以上空けてください。');return result(false,'周辺地図：再取得間隔の制限');}
  const t=target();if(!t){say('保存する場所を選択してください。');return result(false,'周辺地図：保存場所なし');}
  const km=Number($('offline-detail-size').value);let b;try{b=bounds(t.lon,t.lat,km);}catch(e){return say(e.message);}
- const id=t.region+':'+b.join(','),already=packs.some(p=>p.id===id);if(batch&&already)return result(true,'周辺地図：保存済み');
+ const id=t.region+':'+b.join(','),already=packs.some(p=>p.id===id);if(batch&&already&&window.CASTLE_WALK_ROUTE.valid(packs.find(p=>p.id===id)?.walk))return result(true,'周辺地図：保存済み');
  if(!already&&packs.length>=MAX_PACKS)return say('保存上限です。不要な地域を削除してから保存してください。');
  const net=navigator.connection||navigator.webkitConnection||navigator.mozConnection;
  if(net?.type==='cellular')return say('Wi-Fiに接続してから保存してください。');
@@ -138,8 +139,9 @@ async function save(batch=null){
   const r=await fetch(END,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query(b)),credentials:'omit',signal:ac.signal});
   const raw=await limitedJSON(r);if(ac.signal.aborted)throw Error('取得を中止しました。');
   const compiled=compile(raw),p={id,b,km,region:t.region,name:t.name==='地図中心'?'地図中心 '+t.lat.toFixed(3)+', '+t.lon.toFixed(3):t.name,savedAt:Date.now(),...compiled};
+  if(window.CASTLE_WALK_ROUTE.valid(packs.find(x=>x.id===id)?.walk)&&!window.CASTLE_WALK_ROUTE.valid(p.walk))throw Error('新しい経路用道路データを検証できませんでした。既存データを維持します。');
   await transaction('readwrite',s=>s.put(p));packs=[p,...packs.filter(x=>x.id!==id)];revision++;renderList();hooks?.redraw();
-  say('保存完了：'+p.ways.toLocaleString()+'地物。機内モードでも表示できます。OSMデータの収録時点：'+(p.sourceDate||'不明'));return result(true,'周辺地図：保存完了');
+  say('保存完了：'+p.ways.toLocaleString()+'地物。機内モードでも表示できます。OSMデータの収録時点：'+(p.sourceDate||'不明')+(window.CASTLE_WALK_ROUTE.valid(p.walk)?'／徒歩案内対応':'／徒歩案内用データ未保存：'+(p.walkError||'対象道路なし')));return result(true,'周辺地図：保存完了');
  }catch(e){say(ac.signal.aborted?'取得を中止しました。保存済み地図は維持されます。':(e.message||'地図を取得できませんでした。')+' 保存済み地図は維持されます。');return result(false,'周辺地図：未取得・中断');}
  finally{batch?.signal?.removeEventListener('abort',externalCancel);clearTimeout(timeout);request=null;updateControls();}
 }
@@ -189,7 +191,19 @@ function preview(root,c){
  for(const k of ORDER)if(p.paths[k]){const fill=['green','waterArea','building'].includes(k);group.append(svg('path',{d:p.paths[k],fill:fill?colors[k]:'none',stroke:colors[k],'stroke-width':fill ? .5:k==='main'?1.7:1,'vector-effect':'non-scaling-stroke','fill-rule':'evenodd','stroke-linejoin':'round'}));}
  const radius=Math.max(width,height)*.022;group.append(svg('circle',{cx:c.lon,cy:merc(c.lat),r:radius,fill:'#a53f35',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke'}));map.append(group);
  root.append(map,node('p','赤い点＝'+c.name+'の収録座標。地図は取得時点の地物で、登城口・通行可否・現況は保証しません。',{class:'guide-note'}),node('small','取得：'+new Date(p.savedAt).toLocaleDateString('ja-JP')+' ／ OSMデータ：'+(p.sourceDate||'不明')));
- root.append(node('a','© OpenStreetMap contributors / ODbL',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener noreferrer'}));return true;
+ root.append(node('a','© OpenStreetMap contributors / ODbL',{href:'https://www.openstreetmap.org/copyright',target:'_blank',rel:'noopener noreferrer'}));
+ const api=window.CASTLE_WALK_ROUTE,routePacks=packs.filter(x=>x.region===region&&api.valid(x.walk)),canRoute=routePacks.some(x=>x.b[0]<=c.lat&&x.b[2]>=c.lat&&x.b[1]<=c.lon&&x.b[3]>=c.lon);
+ const routeBtn=node('button','現在地から徒歩案内',{type:'button'}),routeStatus=node('p',canRoute?'保存した徒歩道路から検索します。目的地は収録座標で、入口とは限りません。':'経路用道路データが未保存です。この周辺地図を再保存してください。',{role:'status'});routeBtn.disabled=!canRoute||!navigator.geolocation;root.append(routeBtn,routeStatus);
+ let watch=null,observer=null,routeLine=null,routeData=null;
+ const stop=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;observer?.disconnect();observer=null;document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',stop);routeBtn.textContent='現在地から徒歩案内';};
+ const hide=()=>{if(document.hidden)stop();};
+ routeBtn.onclick=()=>{if(watch!==null){stop();return;}if(!canRoute)return;const g=api.graph(packs.filter(x=>x.region===region&&api.valid(x.walk)));routeData=null;routeLine?.remove();routeLine=null;
+ routeStatus.textContent='現在地を取得中…';routeBtn.textContent='案内停止';
+ if(typeof MutationObserver!=='undefined'){observer=new MutationObserver(()=>{if(!routeBtn.isConnected||routeBtn.closest('dialog:not([open])'))stop();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});}
+ document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',stop,{once:true});
+ watch=navigator.geolocation.watchPosition(pos=>{if(!routeBtn.isConnected){stop();return;}const here=[pos.coords.longitude,pos.coords.latitude];try{if(!routeData){routeData=api.route(here,[c.lon,c.lat],g);routeLine=svg('polyline',{points:routeData.points.map(q=>q[0]+','+merc(q[1])).join(' '),fill:'none',stroke:'#087ed3','stroke-width':4,'vector-effect':'non-scaling-stroke','stroke-linecap':'round','stroke-linejoin':'round'});group.append(routeLine);}
+ routeStatus.textContent='道路距離 '+Math.round(routeData.distance)+'m・'+api.guide(routeData.points,here).message+'（GPS精度 ±'+Math.round(pos.coords.accuracy)+'m）';
+ }catch(e){routeStatus.textContent=e.message;stop();}},e=>{routeStatus.textContent='現在地を取得できません：'+e.message;stop();},{enableHighAccuracy:true,timeout:15000,maximumAge:5000});};return true;
 }
 function init(b){
  hooks=b;layer=svg('g',{id:'offline-vector-layer','pointer-events':'none','aria-hidden':'true'});$('atlas').insertBefore(layer,$('online-tiles'));

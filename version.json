@@ -1,5 +1,5 @@
 {
-  "version": "10.2.125",
+  "version": "10.2.126",
   "files": [
     "./",
     "./index.html",
@@ -48,6 +48,8 @@
     "./castle-game.js",
     "./castle-game.css",
     "./offline-detail.js",
+    "./map-route396.js",
+    "./castle-walk-route.js",
     "./shared-map.js",
     "./terrain-overview.js",
     "./terrain.js",
@@ -74,8 +76,8 @@
   ],
   "assets": {
     "index.html": {
-      "bytes": 92074,
-      "sha256": "3b5e879e1d5760f9d35a1295f2ef44625fdb52b3df83460ed064e78d5971f905"
+      "bytes": 92169,
+      "sha256": "895a20cc02c599f57cc5f15a3699f9190ddb0182296a4796ff5aff2d522a4fde"
     },
     "style.css": {
       "bytes": 139176,
@@ -83,7 +85,7 @@
     },
     "app.js": {
       "bytes": 224563,
-      "sha256": "cb44b0cf22ac8aec95417f9294ca379ab10416175fd7e18033f775494306cef7"
+      "sha256": "b066df45ffef03e6788d78ce04c830c0f24ae3edc8657d6144d46cd1b4fb9d48"
     },
     "data.js": {
       "bytes": 221390,
@@ -234,8 +236,8 @@
       "sha256": "ae84ccc51655313ae1345efab7614d7fd4b3d222cc8927f961c2f3e744e86633"
     },
     "offline-detail.js": {
-      "bytes": 19903,
-      "sha256": "f83303eee3b98deb45b602c21b65dade53287122b49152d95010fec2fe30b008"
+      "bytes": 22979,
+      "sha256": "ba3373ac0f4929b6b8886ba268c32ca0f9c5bf43c77c551ff6fad9b8f553d286"
     },
     "terrain.js": {
       "bytes": 39952,
@@ -344,6 +346,14 @@
     "ai-anonymous.js": {
       "bytes": 29732,
       "sha256": "3f86401790aec406f7e5f5c2fba6e3eb62c4d3f605eac7221bfc6dfb67fb0cdb"
+    },
+    "map-route396.js": {
+      "bytes": 4307,
+      "sha256": "b8d9bc68f727d5c811bf10a565fa1793a9256b643253266511f1282bb4f63cb9"
+    },
+    "castle-walk-route.js": {
+      "bytes": 3773,
+      "sha256": "571f96eae53b98fd9ad958328847d6802a8bba48c4fef3e206215180bc1b62d7"
     }
   }
 }

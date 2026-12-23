@@ -1,0 +1,18 @@
+(function(root){
+'use strict';
+const route=typeof module!=='undefined'?require('./map-route396.js'):root.OFFLINE_ROUTE396;
+const dist=(a,b)=>{const rad=Math.PI/180,d=(b[1]-a[1])*rad,l=(b[0]-a[0])*rad,h=Math.sin(d/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(l/2)**2;return 12742017.6*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))))};
+const deny=['no','private','customers','permit','destination'];
+function pedestrian(t){if(t.area==='yes'||t.construction||['construction','proposed','motorway','motorway_link','trunk','trunk_link','raceway','bus_guideway'].includes(t.highway))return false;if([...deny,'use_sidepath','discouraged'].includes(t.foot))return false;if(deny.includes(t.access)&&!['yes','designated','permissive'].includes(t.foot))return false;return ['footway','path','pedestrian','steps','living_street','residential','service','unclassified','tertiary','tertiary_link','secondary','secondary_link','primary','primary_link','track','cycleway','road'].includes(t.highway)&&!(t.highway==='cycleway'&&!['yes','designated','permissive'].includes(t.foot));}
+function record(raw){const ways=[],blocked=[];let count=0;for(const e of raw.elements||[]){const t=e.tags||{};if(e.type==='node'&&Number.isSafeInteger(e.id)&&t.barrier&&(!['gate','entrance','bollard','cycle_barrier','kerb'].includes(t.barrier)||deny.includes(t.access)||deny.includes(t.foot)))blocked.push(e.id);
+ if(e.type!=='way'||!Number.isSafeInteger(e.id)||!pedestrian(t)||!Array.isArray(e.nodes)||!Array.isArray(e.geometry)||e.nodes.length!==e.geometry.length||e.nodes.length<2||!e.nodes.every(Number.isSafeInteger)||!e.geometry.every(p=>p&&Number.isFinite(p.lon)&&Number.isFinite(p.lat)&&Math.abs(p.lon)<180&&Math.abs(p.lat)<85))continue;
+ const forward=t['oneway:foot']!=='-1'&&t['foot:forward']!=='no',backward=!['yes','1','true'].includes(t['oneway:foot'])&&t['foot:backward']!=='no';if(!forward&&!backward)continue;
+ count+=e.nodes.length;if(count>130000)throw Error('徒歩経路データが多すぎます。範囲を小さくしてください。');ways.push([e.id,forward?1:0,backward?1:0,e.nodes.map((id,i)=>[id,Number(e.geometry[i].lon.toFixed(6)),Number(e.geometry[i].lat.toFixed(6))])]);
+ }const r={version:1,ways,blocked};if(JSON.stringify(r).length>2*1024*1024)throw Error('徒歩経路データの保存上限を超えました。範囲を小さくしてください。');return r;}
+function valid(r){return r?.version===1&&Array.isArray(r.blocked)&&r.blocked.every(Number.isSafeInteger)&&Array.isArray(r.ways)&&r.ways.length>0&&r.ways.every(w=>Array.isArray(w)&&Number.isSafeInteger(w[0])&&[0,1].includes(w[1])&&[0,1].includes(w[2])&&Array.isArray(w[3])&&w[3].length>1&&w[3].every(p=>Array.isArray(p)&&p.length===3&&Number.isSafeInteger(p[0])&&Number.isFinite(p[1])&&Number.isFinite(p[2])&&Math.abs(p[1])<180&&Math.abs(p[2])<85));}
+function graph(packs){const adj=new Map(),coords=new Map(),ways=new Map(),blocked=new Set();for(const p of [...packs].sort((a,b)=>a.savedAt-b.savedAt)){if(!valid(p.walk))continue;for(const id of p.walk.blocked)blocked.add(id);for(const w of p.walk.ways)ways.set(w[0],w);}
+ const edge=(a,b,d)=>{if(!adj.has(a))adj.set(a,[]);adj.get(a).push([b,d]);};
+ for(const [id,f,b,ps] of ways.values())for(let i=1;i<ps.length;i++){const [u,...a]=ps[i-1],[v,...z]=ps[i];if(u===v||blocked.has(u)||blocked.has(v))continue;const d=dist(a,z);if(!(d>0))continue;coords.set(String(u),a);coords.set(String(v),z);if(f)edge(String(u),String(v),d);if(b)edge(String(v),String(u),d);}
+ return {adj,coords};}
+const api={record,valid,graph,dist,pedestrian,route:(a,b,g)=>route.route(a,b,g,dist),guide:(points,p)=>route.guide(points,p,dist)};if(root)root.CASTLE_WALK_ROUTE=api;if(typeof module!=='undefined')module.exports=api;
+})(typeof window!=='undefined'?window:null);
