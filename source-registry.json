@@ -1102,7 +1102,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -1133,7 +1133,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt1600/1600040.html",
@@ -1141,7 +1141,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0913/0913050.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0913/0913051.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -1255,7 +1257,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -1279,7 +1281,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0675/0675050.html",
@@ -1287,7 +1289,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1188/1188020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt1188/1188021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -1500,7 +1504,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -1524,7 +1528,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0869/0869030.html",
@@ -1532,7 +1536,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0847/0847020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0847/0847021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -1625,7 +1631,7 @@
       "needs": {
         "museum": true,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -1686,7 +1692,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0204/0204070.html",
@@ -1695,7 +1701,8 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1471/1471021.html"
         ],
         "missing": [
-          "museum-details"
+          "museum-details",
+          "rating"
         ]
       },
       "sources": [
@@ -1874,7 +1881,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -1898,7 +1905,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0052/0052010.html",
@@ -1906,7 +1913,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0401/0401060.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0401/0401061.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -2365,7 +2374,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -2410,7 +2419,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0989/0989010.html",
@@ -2418,7 +2427,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0739/0739020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0739/0739021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -2577,7 +2588,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -2615,7 +2626,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0204/0204100.html",
@@ -2623,7 +2634,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1039/1039120.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt1039/1039121.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -2850,7 +2863,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -2888,7 +2901,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt1039/1039100.html",
@@ -2896,7 +2909,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0382/0382040.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0382/0382041.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -3028,7 +3043,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -3059,7 +3074,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0931/0931010.html",
@@ -3067,7 +3082,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0671/0671020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0671/0671021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -3146,7 +3163,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -3177,7 +3194,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0931/0931010.html",
@@ -3185,7 +3202,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0671/0671020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0671/0671021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -3573,7 +3592,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -3597,7 +3616,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0774/0774010.html",
@@ -3605,7 +3624,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1444/1444030.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt1444/1444031.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -4013,7 +4034,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -4037,13 +4058,15 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://www.city.nanao.lg.jp/kikaku-s/aramashi/shisetsu/b-jikoku/nanao/marin.html",
           "https://www.city.nanao.lg.jp/syougai/nanaojoushi/sansaku.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -6515,7 +6538,7 @@
       "needs": {
         "museum": true,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -6564,14 +6587,15 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://kensaku.osakametro.co.jp/timetable/ja/subway/dia/station/26137/1020/1",
           "https://kensaku.osakametro.co.jp/timetable/subway/dia/station/26032/1020/2"
         ],
         "missing": [
-          "museum-details"
+          "museum-details",
+          "rating"
         ]
       },
       "sources": [
@@ -10238,7 +10262,7 @@
       "needs": {
         "museum": true,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -10287,14 +10311,15 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://subway.city.fukuoka.lg.jp/pdf/daiya/hakata.pdf",
           "https://subway.city.fukuoka.lg.jp/pdf/daiya/akasaka.pdf"
         ],
         "missing": [
-          "museum-details"
+          "museum-details",
+          "rating"
         ]
       },
       "sources": [
@@ -12317,7 +12342,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -12341,7 +12366,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0025/0025010.html",
@@ -12349,7 +12374,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1124/1124010.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt1124/1124011.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -12529,7 +12556,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -12553,7 +12580,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt1352/1352040.html",
@@ -12561,7 +12588,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0850/0850020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0850/0850021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -13227,7 +13256,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -13251,7 +13280,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt1471/1471020.html",
@@ -13259,7 +13288,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1011/1011010.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt1011/1011011.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -13433,7 +13464,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -13457,7 +13488,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0934/0934050.html",
@@ -13465,7 +13496,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0680/0680020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0680/0680021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -13565,7 +13598,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -13589,7 +13622,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0934/0934050.html",
@@ -13597,7 +13630,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1194/1194020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt1194/1194021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -14057,7 +14092,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -14081,7 +14116,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0989/0989010.html",
@@ -14089,7 +14124,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0781/0781020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0781/0781021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -14453,7 +14490,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -14477,7 +14514,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt1276/1276010.html",
@@ -14485,7 +14522,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0696/0696020.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0696/0696021.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -14839,7 +14878,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -14863,7 +14902,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0736/0736040.html",
@@ -14871,7 +14910,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0226/0226010.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0226/0226011.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -14942,7 +14983,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -14966,7 +15007,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0774/0774030.html",
@@ -14974,7 +15015,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0492/0492010.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0492/0492011.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -17876,7 +17919,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -17900,7 +17943,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://www.town.wakasa.tottori.jp/material/files/group/1/wakasatetudoujikokuhyou.pdf",
@@ -17908,7 +17951,9 @@
           "https://timetable.jr-odekake.net/line-timetable/2405",
           "https://timetable.jr-odekake.net/line-timetable/2408"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -29541,7 +29586,7 @@
       "needs": {
         "museum": false,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -29572,7 +29617,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0204/0204090.html",
@@ -29580,7 +29625,9 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt0934/0934070.html",
           "https://timetables.jreast.co.jp/2612/timetable/tt0934/0934071.html"
         ],
-        "missing": []
+        "missing": [
+          "rating"
+        ]
       },
       "sources": [
         {
@@ -30118,7 +30165,7 @@
       "needs": {
         "museum": true,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -30149,7 +30196,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://timetables.jreast.co.jp/2612/timetable/tt0934/0934090.html",
@@ -30158,7 +30205,8 @@
           "https://timetables.jreast.co.jp/2612/timetable/tt1417/1417021.html"
         ],
         "missing": [
-          "museum-current-status"
+          "museum-current-status",
+          "rating"
         ]
       },
       "sources": [
@@ -32988,7 +33036,7 @@
       "needs": {
         "museum": true,
         "walk": false,
-        "rating": false
+        "rating": true
       },
       "review": {
         "history": true,
@@ -33012,7 +33060,7 @@
         "walkDistance": false,
         "walkQualitative": false,
         "visitStatus": "",
-        "rating": true,
+        "rating": false,
         "ratingMonth": "2026-12",
         "ratingSources": [
           "https://jr-miyajimaferry.co.jp/timetable/?vm=r",
@@ -33021,7 +33069,8 @@
           "https://dive-hiroshima.com/explore/2377/"
         ],
         "missing": [
-          "museum-current-status"
+          "museum-current-status",
+          "rating"
         ]
       },
       "sources": [
